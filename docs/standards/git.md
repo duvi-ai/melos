@@ -47,3 +47,17 @@ Every pull request that people who host Melos would notice adds a line under "Un
 - Start with `permissions: {}` and give each job only what it needs.
 - Never put `${{ }}` with text from outside into a `run:`. Pass it through `env:`.
 - Never use `pull_request_target`.
+
+## New versions of packages
+
+Dependabot opens one pull request a week for the small updates of each kind, and one for each big jump. Merge them only when every check passes.
+
+It leaves these alone, because they can't move on their own:
+
+| What                           | Moves when                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| Python, Node and `@types/node` | We decide to. The image, the types, the workflows and the docs change together |
+| `eslint` and `typescript`      | `eslint-config-next` and the plugins it brings support the next big version    |
+| `mermaid`                      | `vitepress-plugin-mermaid` supports the next big version                       |
+
+When one of them can move, remove it from `ignore` in `.github/dependabot.yml` in the same pull request.
