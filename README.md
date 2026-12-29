@@ -1,10 +1,19 @@
-<img src="docs/public/logo-3d.png" alt="" width="140">
+<p align="center">
+  <img src="docs/public/logo-3d.png" alt="" width="140">
+</p>
 
-# Melos
+<h1 align="center">Melos</h1>
+
+<p align="center">Your team's work, told in everyone's own voice</p>
+
+<p align="center">
+  <a href="https://duvi-ai.github.io/melos/">Docs</a> ·
+  <a href="#run-it-on-your-laptop">Run it</a> ·
+  <a href="docs/build/index.md">Build plan</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
 In today's world, everyone is working with AI agents. These agents tend to develop things at such a pace that we can neither remember everything we shipped, nor market it fast enough. We face this problem daily at our own offices. Somewhere, development with AI agents has lost the human touch. In this project, we want to somehow bring the two together, with our own personal agents, who we talk to daily, guiding a central system to write the content for us. All of this is built on a codebase curated by the depth of understanding our team has developed over the years, by the community, and of course by these AI agents.
-
-Your team's work, told in everyone's own voice.
 
 Melos turns finished work into LinkedIn posts. Coding agents such as Claude Code, Cursor and Codex send a sentence or two when something is done. Each person has one private agent that reads those updates, plans when to post, and drafts the post in that person's voice. They edit it, copy it and post it themselves.
 
