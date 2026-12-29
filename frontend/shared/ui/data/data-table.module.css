@@ -1,0 +1,173 @@
+.scroller {
+  --table-surface: var(--color-bg-plane);
+
+  width: calc(100% + 2 * var(--space-3));
+  margin-inline: calc(-1 * var(--space-3));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-meta);
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  overflow: hidden;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.table tbody th,
+.table tbody td {
+  height: 2.75rem;
+  color: var(--color-text-muted);
+  background: var(--row-state, transparent);
+}
+
+.table[data-two-line] tbody :is(th, td) {
+  height: 3.75rem;
+}
+
+.table th:first-child,
+.table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.table tbody th:first-child,
+.table tbody td:first-child {
+  background:
+    linear-gradient(
+      var(--row-state, transparent),
+      var(--row-state, transparent)
+    ),
+    var(--table-surface);
+}
+
+.table tbody :is(th, td):first-child {
+  border-start-start-radius: var(--radius-control);
+  border-end-start-radius: var(--radius-control);
+}
+
+.table tbody :is(th, td):last-child {
+  border-start-end-radius: var(--radius-control);
+  border-end-end-radius: var(--radius-control);
+}
+
+.table thead th {
+  height: 2.25rem;
+  padding-block: 0;
+  background: var(--table-surface);
+  font-family: var(--font-family-ui);
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-meta);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-subtle);
+}
+
+.table .num {
+  text-align: right;
+}
+
+.table td.num {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.table td.num[data-muted] {
+  color: var(--color-text-faint);
+}
+
+.openRow {
+  cursor: pointer;
+}
+
+.openRow:hover {
+  --row-state: var(--color-state-subtle);
+}
+
+.openRow[data-open] {
+  --row-state: var(--color-state-hover);
+}
+
+.openRow:active {
+  --row-state: var(--color-state-active);
+}
+
+.openRow:has(.openLink:focus-visible) {
+  outline: var(--border-emphasis-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--border-emphasis-width) * -1);
+}
+
+.openRow:has(.openLink:focus-visible) > :first-child {
+  position: static;
+}
+
+.table .openCell {
+  padding-inline: 0 var(--space-3);
+}
+
+.openLink {
+  display: flex;
+  justify-content: flex-end;
+  color: var(--color-text-subtle);
+  outline: none;
+}
+
+.openLink > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.openRow:hover .openLink,
+.openRow[data-open] .openLink {
+  color: var(--color-text-primary);
+}
+
+.skeletonEnd {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.iconLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.pressName {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}

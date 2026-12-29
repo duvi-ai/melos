@@ -1,0 +1,55 @@
+# Limits
+
+Every number in one place. In code, each is a constant with a name, next to what uses it. The ones without a source are our choice. Changing one is a small pull request.
+
+## Text
+
+| What                                                         | Most                                                                                        |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Post                                                         | 3,000 characters, [LinkedIn's limit](https://www.linkedin.com/help/linkedin/answer/a528176) |
+| Update: headline, detail                                     | 160, 600                                                                                    |
+| Feature's name                                               | 60                                                                                          |
+| Topic, angle, reason for a day                               | 80, 200, 200                                                                                |
+| Comment, quoted words                                        | 400, 160                                                                                    |
+| Note                                                         | 280                                                                                         |
+| Chat message                                                 | 4,000                                                                                       |
+| Voice sample                                                 | 3,000 each, 5 in total                                                                      |
+| Writing rules, facts of a launch                             | 2,000, 4,000                                                                                |
+| Names of people, organizations, teams, connections, launches | 80                                                                                          |
+| Banned words, private words                                  | 100 each, 60 characters a word                                                              |
+
+A post may be saved while it is too long, so nobody loses text. It can't be marked as posted.
+
+## Files
+
+| What        | Most                                    |
+| ----------- | --------------------------------------- |
+| In one post | 20 images, or one video, or one graphic |
+| Image       | 10 MB. PNG, JPEG, WebP                  |
+| Video       | 200 MB. MP4                             |
+
+## Time
+
+| What                                    | How long                                   |
+| --------------------------------------- | ------------------------------------------ |
+| Sign-in link, invite                    | 15 minutes, 7 days                         |
+| Session                                 | 30 days                                    |
+| OAuth code, access token, refresh token | 1 minute, 1 hour, 90 days                  |
+| Hold on a job, renewed every            | 2 minutes, 30 seconds                      |
+| Done jobs, `model_calls`                | 30 days, 1 year. `jobs.clean` deletes both |
+| One sitting of typing                   | Until 5 quiet minutes                      |
+| The same update sent again              | Ignored for 24 hours                       |
+| Stopping a worker                       | 1 minute to finish                         |
+
+## Amounts
+
+| What                                  | How many                     |
+| ------------------------------------- | ---------------------------- |
+| A page of a list                      | 25 if not said, 100 at most  |
+| Close updates                         | 8, at most 3 from one person |
+| Results of a `look_up` or search      | 20                           |
+| Rounds in one run of the agent        | 12                           |
+| Messages it sends without being asked | 1 a day                      |
+| Tries of a failing job                | 5                            |
+| Sign-in links for one address         | 5 an hour                    |
+| People in one launch                  | 8                            |

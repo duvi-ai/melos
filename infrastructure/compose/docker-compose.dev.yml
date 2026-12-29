@@ -1,0 +1,91 @@
+name: melos-dev
+
+services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    depends_on:
+      - frontend
+      - backend
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - ../proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+      target: dev
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_URL: http://backend:8000
+      PUBLIC_URL: http://localhost:3000
+      SECRET_KEY: only-for-this-laptop
+    develop:
+      watch:
+        - action: sync
+          path: ../../frontend
+          target: /app
+          ignore:
+            - .next/
+            - node_modules/
+        - action: rebuild
+          path: ../../frontend/package-lock.json
+
+  backend:
+    build: &backend-build
+      context: ../..
+      dockerfile: infrastructure/docker/backend.Dockerfile
+      target: dev
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment: &backend-environment
+      DATABASE_URL: postgresql+asyncpg://melos:only-for-this-laptop@postgres:5432/melos
+    ports:
+      - '127.0.0.1:8000:8000'
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    develop:
+      watch:
+        - action: sync
+          path: ../../backend/app
+          target: /app/app
+        - action: rebuild
+          path: ../../backend/uv.lock
+
+  migrate:
+    build: *backend-build
+    command: ['alembic', 'upgrade', 'head']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: *backend-environment
+
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_USER: melos
+      POSTGRES_DB: melos
+      POSTGRES_PASSWORD: only-for-this-laptop
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U melos -d melos']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres-data:

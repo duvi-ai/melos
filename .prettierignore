@@ -1,0 +1,9 @@
+.next/
+.venv/
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+package-lock.json
+uv.lock
+LICENSE
+CODE_OF_CONDUCT.md

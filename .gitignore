@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.idea/
+.next/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.vscode/
+__pycache__/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+next-env.d.ts
+node_modules/
+*.tsbuildinfo
