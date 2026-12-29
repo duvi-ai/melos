@@ -63,6 +63,22 @@ services:
         - action: rebuild
           path: ../../backend/uv.lock
 
+  worker:
+    build: *backend-build
+    command: ['python', '-m', 'app.worker']
+    stop_grace_period: 70s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment: *backend-environment
+    develop:
+      watch:
+        - action: sync
+          path: ../../backend/app
+          target: /app/app
+        - action: rebuild
+          path: ../../backend/uv.lock
+
   migrate:
     build: *backend-build
     command: ['alembic', 'upgrade', 'head']
