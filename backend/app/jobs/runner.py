@@ -92,14 +92,19 @@ async def _execute_job(job: Job) -> None:
     hold_lost = asyncio.Event()
     work = asyncio.create_task(handler.function(job))
     renewer = asyncio.create_task(_renew_loop(job.id, token, work, hold_lost))
-    cancelled = False
     try:
         await work
     except asyncio.CancelledError:
-        cancelled = True
+        renewer.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await renewer
         if hold_lost.is_set():
             logger.warning("job cancelled hold lost job_id=%s", job.id)
             return
+        if not work.done():
+            work.cancel()
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await asyncio.shield(work)
         with contextlib.suppress(Exception):
             await asyncio.shield(_release_safely(job.id, token, refund_attempt=True))
         raise
@@ -171,10 +176,6 @@ async def _execute_job(job: Job) -> None:
         if not saved:
             logger.warning("job finish skipped hold lost job_id=%s", job.id)
     finally:
-        if cancelled and not work.done():
-            work.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await work
         renewer.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await renewer
