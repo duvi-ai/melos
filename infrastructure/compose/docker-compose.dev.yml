@@ -44,6 +44,9 @@ services:
         condition: service_completed_successfully
     environment: &backend-environment
       DATABASE_URL: postgresql+asyncpg://melos:only-for-this-laptop@postgres:5432/melos
+      PUBLIC_URL: http://localhost:3000
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: Melos <melos@example.com>
     ports:
       - '127.0.0.1:8000:8000'
     healthcheck:
@@ -102,6 +105,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - '127.0.0.1:8025:8025'
 
 volumes:
   postgres-data:

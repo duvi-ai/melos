@@ -1,0 +1,50 @@
+from uuid import UUID
+
+from app.database import AsyncSession
+from app.errors import AppError
+from app.users import repository as users_repo
+from app.users.models import User
+
+
+def normalize_email(email: str) -> str:
+    return email.strip().lower()
+
+
+async def get_by_id(session: AsyncSession, user_id: UUID) -> User | None:
+    return await users_repo.get_by_id(session, user_id)
+
+
+async def get_by_email(session: AsyncSession, email: str) -> User | None:
+    return await users_repo.get_by_email(session, normalize_email(email))
+
+
+async def create_if_missing(
+    session: AsyncSession,
+    email: str,
+    *,
+    name: str | None = None,
+    time_zone: str = "UTC",
+) -> User:
+    normalized = normalize_email(email)
+    fallback_name = (name or normalized.split("@", 1)[0]).strip()[:80] or "User"
+    return await users_repo.insert_if_missing(
+        session,
+        email=normalized,
+        name=fallback_name,
+        time_zone=time_zone,
+    )
+
+
+async def update_me(
+    session: AsyncSession,
+    user_id: UUID,
+    *,
+    name: str | None = None,
+    time_zone: str | None = None,
+) -> User:
+    if time_zone is not None and not await users_repo.is_valid_time_zone(session, time_zone):
+        raise AppError("VALIDATION_FAILED", "time_zone must be a valid IANA time zone", 422)
+    updated = await users_repo.update_user(session, user_id, name=name, time_zone=time_zone)
+    if updated is None:
+        raise AppError("UNAUTHORIZED", "Sign in to continue", 401)
+    return updated
