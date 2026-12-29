@@ -1,6 +1,6 @@
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
-FROM python:3.13.18-slim-trixie AS base
+FROM python:3.15.2-slim-trixie AS base
 COPY --from=uv /uv /bin/
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -19,7 +19,7 @@ FROM base AS build
 RUN uv sync --frozen --no-dev
 COPY backend/ ./
 
-FROM python:3.13.18-slim-trixie AS runtime
+FROM python:3.15.2-slim-trixie AS runtime
 ENV PYTHONUNBUFFERED=1 \
     PATH=/app/.venv/bin:$PATH
 RUN groupadd --system --gid 1001 app && useradd --system --uid 1001 --gid app --no-create-home app
