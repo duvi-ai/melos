@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
 const DASHES = /[\u2013\u2014]/;
-const BINARY = /\.(ico|png|jpg|webp|woff2)$/;
+const BINARY = /\.(blend|ico|png|jpg|webp|woff2)$/;
 const VERBATIM = new Set(['LICENSE', 'CODE_OF_CONDUCT.md']);
 
 const files = execFileSync(

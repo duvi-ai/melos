@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { defineConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 
+const BASE = process.env.DOCS_BASE ?? '/';
+const SITE = 'https://duvi-ai.github.io/melos';
 const REPO = 'https://github.com/duvi-ai/melos';
 const BUILD = join(import.meta.dirname, '../build');
 
@@ -19,7 +21,7 @@ export default withMermaid(
     title: 'Melos',
     description: "Your team's work, told in everyone's own voice",
     lang: 'en-US',
-    base: process.env.DOCS_BASE ?? '/',
+    base: BASE,
     cleanUrls: true,
     mermaid: {
       sequence: { wrap: true, width: 140, actorMargin: 36 },
@@ -28,7 +30,12 @@ export default withMermaid(
     ignoreDeadLinks: 'localhostLinks',
     lastUpdated: true,
     appearance: 'dark',
-    head: [['meta', { name: 'theme-color', content: '#0d0f10' }]],
+    head: [
+      ['meta', { name: 'theme-color', content: '#0d0f10' }],
+      ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}logo.svg` }],
+      ['meta', { property: 'og:image', content: `${SITE}/social.png` }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ],
     vite: {
       optimizeDeps: {
         include: [
@@ -41,6 +48,7 @@ export default withMermaid(
       },
     },
     themeConfig: {
+      logo: '/logo.svg',
       search: { provider: 'local' },
       outline: 'deep',
       socialLinks: [{ icon: 'github', link: REPO }],

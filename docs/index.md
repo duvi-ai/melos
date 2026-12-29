@@ -4,6 +4,9 @@ hero:
   name: Melos
   text: Your team's work, told in everyone's own voice
   tagline: Coding agents say what was finished. Each person's agent plans and drafts the post. People post it.
+  image:
+    src: /logo-3d.png
+    alt: The Melos logo, a friendly blue m with a face
   actions:
     - theme: brand
       text: The product

@@ -1,6 +1,6 @@
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 
-import { SITE_NAME } from '@/shared/config/site';
 import styles from './AuthShell.module.css';
 
 export function AuthShell({
@@ -21,9 +21,13 @@ export function AuthShell({
       <div className={styles.column}>
         <div className={styles.top}>
           {badge ?? (
-            <span className={styles.brand} aria-hidden="true">
-              {SITE_NAME.charAt(0)}
-            </span>
+            <Image
+              src="/icon.svg"
+              alt=""
+              width={48}
+              height={48}
+              loading="eager"
+            />
           )}
           <h1 className={styles.title}>{title}</h1>
           {lede && <p className={styles.lede}>{lede}</p>}

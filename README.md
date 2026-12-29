@@ -1,3 +1,5 @@
+<img src="docs/public/logo-3d.png" alt="" width="140">
+
 # Melos
 
 In today's world, everyone is working with AI agents. These agents tend to develop things at such a pace that we can neither remember everything we shipped, nor market it fast enough. We face this problem daily at our own offices. Somewhere, development with AI agents has lost the human touch. In this project, we want to somehow bring the two together, with our own personal agents, who we talk to daily, guiding a central system to write the content for us. All of this is built on a codebase curated by the depth of understanding our team has developed over the years, by the community, and of course by these AI agents.
