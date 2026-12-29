@@ -27,22 +27,6 @@
   margin-bottom: var(--space-8);
 }
 
-.brand {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  overflow: hidden;
-  border: var(--border-hairline-width) solid var(--color-border-soft);
-  border-radius: var(--radius-panel);
-  background: var(--color-bg-raised);
-  color: var(--color-text-primary);
-  font-family: var(--font-family-display);
-  font-size: var(--font-size-heading-small);
-  font-weight: var(--font-weight-semibold);
-  line-height: 1;
-}
-
 .title {
   font-family: var(--font-family-display);
   font-size: var(--font-size-heading-medium);

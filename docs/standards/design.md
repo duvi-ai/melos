@@ -4,6 +4,26 @@ How every screen looks and behaves. The values are in `frontend/app/tokens/`, an
 
 Before you design a screen, open the ones that exist. A new one should look like it was always there. **Every button, note and badge has to earn its place.** When in doubt, leave it out.
 
+## The logo
+
+The logo is an m with a face. It is the agent people work with, so it is friendly and never a robot.
+
+| File                          | For                                              |
+| ----------------------------- | ------------------------------------------------ |
+| `docs/public/logo.svg`        | The docs, and anything small or printed          |
+| `frontend/app/icon.svg`       | The browser tab and the sign-in pages. Same file |
+| `frontend/app/apple-icon.png` | A phone's home screen                            |
+| `docs/public/logo-3d.png`     | The README, the docs' first page, announcements  |
+| `docs/public/social.png`      | The picture under a shared link                  |
+| `docs/brand/melos.blend`      | The source of the 3D one, for Blender            |
+
+- The blue is `#1069cf`, and the face is white. On that blue, swap them.
+- Use the 3D one only at 100 pixels and up.
+- Keep a quarter of its width free around it. Never stretch, tilt or outline it, or give it another face.
+- Inside the app, the menu shows the organization's name, not our logo.
+
+[TRADEMARK.md](https://github.com/duvi-ai/melos/blob/main/TRADEMARK.md) says who may use it.
+
 ## Order on a screen
 
 Every screen has one job, and the eye lands on it first.
