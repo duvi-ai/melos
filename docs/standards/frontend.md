@@ -1,0 +1,101 @@
+# Frontend
+
+Next.js 16 App Router, React 19, TypeScript and CSS Modules. No other styling, state or component library.
+
+::: tip Read the docs that match
+This version is newer than most models know. Its own docs come with the package, in `frontend/node_modules/next/dist/docs/`.
+:::
+
+## Layers
+
+`app` → `views` → `widgets` → `features` → `entities` → `shared`. Each imports only from the ones after it, through `index.ts`, `server.ts` or `client.ts`. ESLint checks it. Two features never import each other. The view puts them together.
+
+## What is already here
+
+Look here before you build anything.
+
+| In `shared/ui` | Has                                                                                                                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `action/`      | `Button`, `IconButton`, `LinkButton`, `ConfirmButton`, `CopyButton`, `PanelButton`, `ActionMenu`, `RowMenu`, `Segmented`                                                                             |
+| `data/`        | `Row`, `OpenRow`, `PressRow`, `DataTable`, `TableCaption`, `TableSkeletonRows`, `ListMore`, `SearchField`, `SearchEmpty`, `Avatar`, `Thumbnail`, `DateTime`, `DayDivider`, `Markdown`, `CodeSnippet` |
+| `field/`       | `Field`, `Input`, `Textarea`, `Select`, `FilterSelect`, `Switch`                                                                                                                                     |
+| `form/`        | `Form`, `FormField`, `FormError`, `SubmitButton`                                                                                                                                                     |
+| `layout/`      | `SettingsSection` and its rows and cards, `Panel`, `Tabs`, `ThreadScroll`, `WorkspaceHeader`, `EmptyState`                                                                                           |
+| `overlay/`     | `Modal`, `Drawer`, `ConfirmDialog`                                                                                                                                                                   |
+| `status/`      | `Badge`, `Count`, `Callout`, `NoValue`, `Skeleton`, `SkeletonText`, `SkeletonControl`, `Spinner`                                                                                                     |
+
+| Elsewhere            | Has                                                                                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/lib`         | `useWrite`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, the clock and time zone, `format`, `safeNext` |
+| `shared/api`         | `apiFetch` and `openEvents` for the browser, `callBackend` for the server, `cursorQuery`                                                                   |
+| `shared/session`     | `readSession`, `writeSession`, `clearSession`                                                                                                              |
+| `widgets/app-shell`  | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationBrand`, the sidebar and its keys                                                                        |
+| `widgets/auth-shell` | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                  |
+| `features/chat`      | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the frame, with no data behind it yet                                                                     |
+
+If something is nearly right, change it for everyone or ask. Don't copy it.
+
+## Reading
+
+The page's first data is read on the server, so it arrives finished:
+
+```tsx
+export async function UpdatesPage() {
+  const first = await readUpdates();
+  return <UpdatesFeed first={first} />;
+}
+```
+
+`readUpdates` lives in `entities/update/api/`, starts with `import 'server-only'`, and uses `callBackend` with the session's token. Two reads that don't need each other run together with `Promise.all`.
+
+The list then keeps going in the browser with `useCursorPage`, and `ListMore` loads the next page when it scrolls into view.
+
+## Changing
+
+```tsx
+const { pending, error, run } = useWrite();
+
+await run(
+  () =>
+    apiFetch(`/organizations/${organizationId}/posts/${post.id}`, {
+      method: 'DELETE',
+    }),
+  'Unable to delete this post. Try again.',
+);
+```
+
+- `useWrite` stops double presses, shows the error, and refreshes the page's data.
+- The error stays beside the button that failed. Give a message of its own to a code people can do something about, such as `POST_CHANGED`.
+- Never show something as saved before it is.
+
+## The browser and the token
+
+Everything goes to `/api/backend/...` on the same site. The route there adds the token from the cookie. Never pass a token to a client component, and never add a second route to the backend. Signing in is the one exception, because it writes the cookie.
+
+## Live updates
+
+One `openEvents` in the app shell listens for the whole app. On a signal, the list it belongs to calls `revalidate()`. Nothing polls. `onOpen` runs at the first connection and at every one after it. Load again there, because signals were missed.
+
+## Styles
+
+- One `Name.module.css` beside `Name.tsx`.
+- Every colour, font, radius, duration and gap comes from a token: `var(--space-4)`, never `1rem`. Only the size of one part, such as an icon or a column, or a nudge smaller than `--space-1`, may be plain in its own file. `npm run check:tokens` checks that the tokens you use exist and that the colours have enough contrast. The rest is read in review.
+- Sizes in `rem`, so text size settings work.
+- Animate only `transform`, `opacity` and colour, with the motion tokens.
+
+## TypeScript
+
+- No `any`, no `!`, and no `as` to get past an error.
+- The type of what the API returns lives in `entities/<thing>/model/`, with the API's own `snake_case` names.
+- `'use client'` as low in the tree as it goes.
+- An effect is for something outside React. What can be worked out while rendering isn't state.
+
+## Accessibility
+
+- A real `button` for an action and a real `a` for a link.
+- Every field has a label. Every icon button has a name.
+- Everything works with the keyboard, in the order it is read, with a ring that can be seen.
+- Dialogs hold the focus and give it back. The kit does this.
+- New messages and finished work are announced with `aria-live="polite"`.
+
+More in [Design](./design).

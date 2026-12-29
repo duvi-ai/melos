@@ -1,0 +1,21 @@
+.spinner {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-round);
+  border: 1.5px solid color-mix(in srgb, currentcolor 30%, transparent);
+  border-top-color: currentcolor;
+  animation: spinner-turn var(--motion-duration-turn) linear infinite;
+}
+
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

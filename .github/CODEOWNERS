@@ -1,0 +1,6 @@
+*                        @info-arnav
+/.github/                @info-arnav
+/backend/app/auth/       @info-arnav
+/backend/app/oauth/      @info-arnav
+/backend/app/mcp/        @info-arnav
+/backend/alembic/        @info-arnav

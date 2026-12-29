@@ -1,0 +1,8 @@
+.divider {
+  flex: none;
+  align-self: center;
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-meta);
+  color: var(--color-text-subtle);
+}

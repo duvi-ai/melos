@@ -1,0 +1,72 @@
+# Build Plan
+
+Every task for version 1, in order. Each stands on the ones before it, and ends with something you can run and look at.
+
+**Today:** the website, the API and the database start and reach each other. The checks, the design kit and the frame of the app are in place. No feature exists yet.
+
+## How to take one
+
+1. Take the lowest number that isn't done. Open an issue with the Task form, and a branch.
+2. Read the page, and everything under "Read first".
+3. Build what it says, and only that. The names of tables, routes and tools are fixed in [Data Model](/architecture/data-model), [Routes](/reference/routes) and [Tools](/reference/tools).
+4. If something is missing, wrong or contradicts another page, **stop and ask**. A wrong page is a bug, and finding it is part of the work.
+5. Do everything under "Done when" and paste the real output in the pull request.
+6. In the same pull request, tick the task below and update the pages that now describe something real.
+
+[Working with an AI Agent](/getting-started/working-with-ai) has prompts that work.
+
+## The tasks
+
+### Ground
+
+- [ ] [01 The Job Queue](./01-jobs)
+- [ ] [02 Signing In](./02-sign-in)
+- [ ] [03 Organizations and People](./03-organizations)
+- [ ] [04 The App Opens](./04-app)
+- [ ] [05 Live Updates](./05-live-updates)
+
+### Updates from coding agents
+
+- [ ] [06 Features and Updates](./06-updates)
+- [ ] [07 The MCP Server](./07-mcp)
+- [ ] [08 Browser Sign-in for Coding Agents](./08-oauth)
+- [ ] [09 The Updates and Connections Pages](./09-updates-page)
+
+**After this:** a team can connect its coding agents and watch the work arrive.
+
+### Understanding them
+
+- [ ] [10 Calling a Model](./10-model)
+- [ ] [11 Search and Close Updates](./11-search)
+- [ ] [12 The Map of Close Updates](./12-map)
+
+### Posts
+
+- [ ] [13 Posts, Versions and Comments](./13-posts)
+- [ ] [14 The Write Page](./14-write-page)
+- [ ] [15 Images and Video](./15-media)
+- [ ] [16 Profile, Voice and Notes](./16-profile)
+
+**After this:** people can write, discuss and copy posts by hand.
+
+### The agent
+
+- [ ] [17 The Agent's Loop](./17-agent)
+- [ ] [18 The Chat](./18-chat)
+- [ ] [19 Drafting and Editing](./19-drafting)
+- [ ] [20 Planning](./20-planning)
+- [ ] [21 The Calendar](./21-calendar)
+
+**After this:** Melos does what it is for. Use it for two weeks with three people before going on, and answer the [open questions](/architecture/open-questions).
+
+### The rest
+
+- [ ] [22 Reading the Web](./22-web)
+- [ ] [23 Graphics](./23-graphics)
+- [ ] [24 Launches](./24-launches)
+- [ ] [25 The Claude Code Plugin](./25-plugin)
+- [ ] [26 The First Release](./26-release)
+
+## Not in version 1
+
+Posting to LinkedIn or reading from it. Google sign-in. Billing. Slack. A phone app. Several languages in the interface. Reading email or source code. Summaries of a feature. Results of a post.

@@ -1,0 +1,212 @@
+.dock {
+  position: relative;
+  z-index: 45;
+  flex: none;
+  width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg-deep);
+  pointer-events: none;
+  transition: width var(--motion-duration-reveal) var(--motion-ease-out);
+}
+
+.dock[data-open] {
+  width: var(--layout-chat-width);
+  pointer-events: auto;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: var(--layout-chat-width);
+  min-width: 0;
+  height: 100%;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  height: var(--layout-header-height);
+  padding: 0 var(--space-3) 0 var(--space-4);
+}
+
+.headTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-heading);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: none;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  transition:
+    color var(--motion-duration-hover) var(--motion-ease-out),
+    background var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.close:hover {
+  color: var(--color-text-primary);
+  background: var(--color-state-hover);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding-inline: var(--space-4);
+}
+
+.composer {
+  flex: none;
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.composerSurface {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: var(--border-hairline-width) solid var(--color-border-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-plane);
+}
+
+.composerSurface:focus-within {
+  border-color: var(--color-border);
+}
+
+.composerSurface:has(.input:focus-visible) {
+  outline: var(--border-emphasis-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.input {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 7rem;
+  max-height: 8rem;
+  overflow-y: auto;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  resize: none;
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.input:disabled {
+  opacity: 0.6;
+}
+
+.composerHint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: var(--color-action-primary);
+  color: var(--color-action-primary-text);
+  cursor: pointer;
+  transition: opacity var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.send:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.send:disabled {
+  background: var(--color-state-hover);
+  color: var(--color-text-subtle);
+  cursor: default;
+}
+
+.panel {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg-deep);
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+.mobilePanel {
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg-deep);
+  color: var(--color-text-primary);
+}
+
+@media (pointer: coarse) {
+  .send,
+  .close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .input {
+    font-size: var(--font-size-input);
+    line-height: var(--line-height-input);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    transition: none;
+  }
+}
+
+.mobilePanel .panel {
+  width: 100%;
+}

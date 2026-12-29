@@ -1,0 +1,141 @@
+# Design
+
+How every screen looks and behaves. The values are in `frontend/app/tokens/`, and the parts are in [the kit](./frontend#what-is-already-here).
+
+Before you design a screen, open the ones that exist. A new one should look like it was always there. **Every button, note and badge has to earn its place.** When in doubt, leave it out.
+
+## Order on a screen
+
+Every screen has one job, and the eye lands on it first.
+
+- One filled button in view. If two actions are equal, outline both.
+- Text is main or muted. There is no third grey.
+- Separate with space first, then a line. Never a card inside a card.
+- Rare actions sit behind three dots.
+
+## Text
+
+| Use                           | Font       | Computer | Touch   | Weight     |
+| ----------------------------- | ---------- | -------- | ------- | ---------- |
+| Title on sign-in and setup    | Manrope    | 26 / 32  | 22 / 28 | 600        |
+| Section heading               | Manrope    | 17 / 24  | 17 / 24 | 600        |
+| Page header                   | Manrope    | 15 / 22  | 16 / 24 | 600        |
+| Setting heading               | Geist      | 15 / 22  | 16 / 24 | 500        |
+| The text of a post            | Geist      | 15 / 24  | 16 / 26 | 400        |
+| Buttons, menus, labels, lists | Geist      | 13 / 20  | 13 / 20 | 500        |
+| Supporting text               | Geist      | 13 / 20  | 13 / 20 | 400, muted |
+| Fields                        | Geist      | 13 / 20  | 16 / 24 | 400        |
+| Commands                      | Geist Mono | 13 / 20  | 13 / 20 | 400        |
+
+Fields are 16 on touch because iPhones zoom in on anything smaller. Never shrink text to make it fit.
+
+## Colour
+
+Each colour means one thing. Use the token named after the meaning.
+
+- The main action, focus and links share the accent. Orange needs attention. Green is done. Red deletes, or failed.
+- **Never colour alone.** A status always has a word.
+- A person's colour marks whose something is. It never fills a page or a button.
+- Text has a contrast of at least 4.5 to 1, and the focus ring 3 to 1. Everything you can press or type in shows the ring.
+- Light and dark follow the computer.
+
+## Sizes
+
+Everything sits on a 4 pixel grid.
+
+| What                     | Computer | Touch   |
+| ------------------------ | -------- | ------- |
+| Buttons and fields       | 36 high  | 44 high |
+| Menu rows                | 30 high  | 44 high |
+| Page header              | 44 high  | 44 high |
+| Page edge                | 24       | 16      |
+| Between related controls | 8        | 8       |
+| Between groups           | 28       | 28      |
+
+Hover and press change the colour, never the size or place.
+
+## Buttons and fields
+
+- The label says what happens and starts with a verb: Copy post.
+- A busy button shows a spinner, keeps its width, and can't be pressed twice.
+- An icon alone is for actions people already know: back, undo, close. It always has a spoken name and a tooltip.
+- A label sits above every field. The text inside it is an example, never the label.
+- An error goes right under its field, says how to fix it, and clears when you type.
+- Menus open from the button that was pressed, on phones too.
+
+## The pages
+
+**Lists** have one row shape: who, what, status. The whole row is the button. More loads as you scroll, with no "Show more".
+
+**Settings pages** (Profile, Connections, People, Settings) are one centred column, 768 wide. A group is a heading, at most one line under it, and one card. Adding something is the card's last row.
+
+**The editor** is the one raised card on Write. The post looks like it will on LinkedIn, and the tools around it are clearly not part of it. A box under it asks for a change, so writing by hand and asking never mix. Details, Comments and History sit at the side.
+
+- "Edit text" puts the cursor in the post and turns into "Done". Never hide editing behind a hover.
+- The character count shows only in the last 300. Over the limit, "Copy post" is off.
+- History underlines added words and strikes out removed ones, so it works without colour.
+
+**The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen.
+
+**The Updates page** is a feed, newest first, grouped by day. One row: the person, the headline, the feature. Opening one shows the detail and the closest others as a small map, where a line means close and the next press walks on. The same list is there as text for the keyboard and screen readers.
+
+## One person to hundreds
+
+A screen shows people, teams and filters only when there are enough of them to need it.
+
+- Alone: no names, no filters, no comments tab.
+- Many: the person's own first, then search and filters. Never a menu with hundreds of names.
+- Only admins and owners see invites, role menus and removing. Everyone else sees the same page without them.
+
+## Every state
+
+| State   | Looks like                                                                   |
+| ------- | ---------------------------------------------------------------------------- |
+| Empty   | What is missing and the next step. No picture                                |
+| Loading | Grey shapes in the final layout, so nothing jumps                            |
+| Error   | Beside what failed: "Unable to copy. Try again." Typed text is never lost    |
+| Long    | Three times the usual text, wrapped or cut with the full text one press away |
+| Many    | A thousand rows still open at once                                           |
+
+Ask before deleting, removing or disconnecting. Name the thing, and repeat the verb on the button. Everything else has Undo instead of a question. A message at the edge of the screen appears only if the result can't be seen on the page.
+
+## Widths
+
+| Width        | What changes                                   |
+| ------------ | ---------------------------------------------- |
+| 1240 and up  | Menu, list, post and side together             |
+| 1100 to 1240 | The side moves under the post                  |
+| Under 1100   | The menu slides in                             |
+| Under 900    | List and post become two pages                 |
+| Under 560    | Buttons and fields that sat side by side stack |
+
+Nothing is removed on a phone, and a page never scrolls sideways.
+
+## Keyboard
+
+| Key                       | Does                               |
+| ------------------------- | ---------------------------------- |
+| Tab, Shift Tab            | Through the page, in reading order |
+| Up, Down                  | Through a list                     |
+| Enter, Space              | Presses                            |
+| Escape                    | Closes what opened last            |
+| Cmd or Ctrl J             | Chat                               |
+| Cmd or Ctrl B             | Menu                               |
+| Cmd or Ctrl Z, with Shift | Undo and redo in the post          |
+
+After an action the focus stays where it was. After a delete it goes to the next row.
+
+## Movement
+
+Movement explains a change and never decorates: colours 140 ms, the switch 150 ms, the menu on a phone 180 ms. With Reduce Motion on, all of it stops.
+
+## Words
+
+| Write                      | Not                         |
+| -------------------------- | --------------------------- |
+| Copy post                  | Export                      |
+| Needs an answer            | Pending input               |
+| Unable to copy. Try again. | Oops, something went wrong! |
+| Delete post                | Are you sure? Yes / No      |
+
+Sentence case, no exclamation marks, no long dashes. One name for one thing, from [Words We Use](/reference/glossary). Say what the person gets, not how it works inside.

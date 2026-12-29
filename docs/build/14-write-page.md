@@ -1,0 +1,46 @@
+# 14 The Write Page
+
+**Goal:** the page people spend their time on: their posts, the editor, and Details, Comments and History beside it.
+
+This is the biggest screen. Two pull requests are fine: the list and the editor first, the side after.
+
+## Read first
+
+- [Design](/standards/design), all of it
+- [Versions](/architecture/posts#versions), [When two changes meet](/architecture/posts#when-two-changes-meet), [Comments](/architecture/posts#comments)
+
+## Build
+
+1. **The list:** your posts by week, with day, topic and status. Teammates' posts are one press away. "New post" at the top. All posts, with search and Deleted, behind it.
+2. **The editor:** the topic, "Edit text" and "Done", undo and redo, "Copy post".
+   - Saves shortly after a pause, and says "Saved".
+   - The character count in the last 300.
+   - On `POST_CHANGED`, both versions side by side, and the person picks or joins them.
+3. **After copying:** "I've posted it". Not a pop-up, only the button that comes next.
+4. **Details:** the day, with a way to move it, the reason for the day, and the updates it was written from.
+5. **Comments:** on the post or on selected words, Done, and the finished ones folded away. Pressing one marks its words.
+6. **History:** every version and event, what changed, Restore.
+7. **Someone else's post:** the same page, to read and comment.
+8. **The bell** in the sidebar, and `O/bell`.
+
+## Traps
+
+- **Use a plain `textarea`** that grows, with `useAutosize`. LinkedIn has no bold and no headings, so a rich editor only brings trouble. Marks for comments go on a layer behind it, with the same text, font and width.
+- **The browser's own undo** breaks as soon as code sets the value. Keep a list of texts, one for each pause, for this sitting. After that, History does it.
+- **Saves must not overtake each other.** One at a time, always with the newest text. `coalesce` does that.
+- **Leaving with unsaved text:** save when the page is hidden, with `fetch(..., { keepalive: true })`. `beforeunload` doesn't run on phones.
+- **A live signal about your own save** must not put the old text back while you type. Never replace text in a field that has the focus. Show a quiet note instead.
+- **Copying needs a real press** in Safari. Call `navigator.clipboard.writeText` in the handler, before any `await`.
+- **Finding the quote** in the text: once, the nearest of several, or none, as in [Posts](/architecture/posts#comments).
+- **An input method** for Hindi or Japanese sends keys while composing. Don't save or react to Enter then. `isSendKey` shows how.
+- **What changed** is worked out by word, not by letter. Underline and strike out, so colour isn't needed.
+
+## Done when
+
+- [ ] Write a post, reload, and nothing is missing. Close the tab right after typing, and it is still there.
+- [ ] The same post in two tabs, typing in both: nothing is lost, and it is clear what happened.
+- [ ] Paste a copied post into LinkedIn's box, without posting it. The line breaks are the same.
+- [ ] A comment on words that then change, change back, and appear twice.
+- [ ] Undo and redo, by button and by key.
+- [ ] All of it on a real phone, with its own keyboard open.
+- [ ] Screenshots: writing, comments, history, someone else's post, an empty week, two versions side by side. Both widths, light and dark.

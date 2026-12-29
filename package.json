@@ -1,0 +1,37 @@
+{
+  "name": "melos",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "docs": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "format": "prettier --write . && npm run backend -- ruff format .",
+    "backend": "uv run --directory backend",
+    "prepare": "husky",
+    "test": "npm run backend -- pytest -q"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,tsx,css,json,md,yml}": "prettier --write",
+    "backend/**/*.py": "uv run --project backend ruff format"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@fontsource-variable/geist": "6.0.1",
+    "@fontsource-variable/geist-mono": "6.0.1",
+    "@fontsource-variable/manrope": "6.0.0",
+    "cspell": "10.7.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
+    "mermaid": "11.17.2",
+    "prettier": "3.10.3",
+    "vitepress": "1.6.4",
+    "vitepress-plugin-mermaid": "2.0.17"
+  }
+}
