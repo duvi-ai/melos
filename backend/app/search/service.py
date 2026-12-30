@@ -1,0 +1,218 @@
+import logging
+import math
+import re
+from collections import Counter, defaultdict
+from collections.abc import AsyncGenerator
+from dataclasses import dataclass
+from datetime import timedelta
+from uuid import UUID
+
+from app.clients import embeddings
+from app.clients.embeddings import Vector
+from app.config import DEFAULT_EMBEDDING_MODEL, get_settings
+from app.database import AsyncSession, transaction
+from app.errors import AppError
+from app.jobs.errors import Blocked, Outside, TryLater
+from app.search import repository as search_repo
+from app.updates import service as updates
+from app.updates import service_search as ranked
+from app.updates.service import UpdateFilters, UpdateRow
+
+logger = logging.getLogger(__name__)
+
+MOST_FOUND = 20
+MOST_RANKED = 50
+RANK_OFFSET = 60
+LEAST_MEANING = {DEFAULT_EMBEDDING_MODEL: 0.60}
+
+MOST_CLOSE = 8
+MOST_CLOSE_FROM_ONE_PERSON = 3
+LEAST_CLOSE = 0.30
+MEANING_SHARE = 0.7
+ENOUGH_FOR_AN_AVERAGE = 30
+
+REEMBED_BATCH = 64
+BEHIND_AFTER = timedelta(minutes=10)
+
+
+@dataclass(frozen=True)
+class Question:
+    text: str
+    vector: Vector | None
+
+
+async def read_question(text: str) -> Question:
+    try:
+        return Question(text, await embeddings.embed_query(text))
+    except (Blocked, Outside, TryLater) as error:
+        logger.warning("Searching by words only reason=%s", error)
+        return Question(text, None)
+
+
+async def _can_compare(session: AsyncSession) -> bool:
+    return await search_repo.get_model_everywhere(session) == get_settings().embedding_model
+
+
+async def needs_reembedding(session: AsyncSession) -> bool:
+    made_with = await search_repo.get_model_everywhere(session)
+    return made_with is not None and made_with != get_settings().embedding_model
+
+
+async def is_behind(session: AsyncSession, organization_id: UUID) -> bool:
+    return await ranked.has_unembedded(session, organization_id, older_than=BEHIND_AFTER)
+
+
+def _fuse(rankings: list[list[UUID]]) -> list[UUID]:
+    scores: defaultdict[UUID, float] = defaultdict(float)
+    for ranking in rankings:
+        for rank, found in enumerate(ranking, start=1):
+            scores[found] += 1 / (RANK_OFFSET + rank)
+    return sorted(scores, key=lambda found: scores[found], reverse=True)[:MOST_FOUND]
+
+
+async def find(
+    session: AsyncSession,
+    organization_id: UUID,
+    question: Question,
+    filters: UpdateFilters,
+) -> list[UpdateRow]:
+    rankings = [
+        await ranked.rank_by_words(
+            session, organization_id, filters, query=question.text, limit=MOST_RANKED
+        )
+    ]
+    if question.vector is not None and await _can_compare(session):
+        rankings.append(
+            await ranked.rank_by_meaning(
+                session,
+                organization_id,
+                filters,
+                vector=question.vector,
+                least=LEAST_MEANING.get(get_settings().embedding_model, 0.0),
+                limit=MOST_RANKED,
+            )
+        )
+    return await updates.list_by_ids(session, organization_id, _fuse(rankings))
+
+
+async def list_page(
+    session: AsyncSession,
+    organization_id: UUID,
+    question: Question | None,
+    filters: UpdateFilters,
+    *,
+    offset_id: UUID | None = None,
+    limit: int,
+) -> tuple[list[UpdateRow], bool, UUID | None]:
+    if question is None:
+        return await updates.list_page(
+            session, organization_id, filters, offset_id=offset_id, limit=limit
+        )
+    if offset_id is not None:
+        raise AppError("VALIDATION_FAILED", "A search has one page", 422)
+    return await find(session, organization_id, question, filters), False, None
+
+
+def _weigh_words(texts: list[set[str]]) -> dict[str, float]:
+    used_by = Counter(word for words in texts for word in words)
+    return {word: math.log(len(texts) / times) ** 2 for word, times in used_by.items()}
+
+
+def _share_words(weights: dict[str, float], one: set[str], other: set[str]) -> float:
+    def weigh(words: set[str]) -> float:
+        return sum(weights[word] for word in words)
+
+    size = math.sqrt(weigh(one) * weigh(other))
+    return weigh(one & other) / size if size else 0.0
+
+
+async def close_to(
+    session: AsyncSession, organization_id: UUID, update_id: UUID
+) -> list[tuple[UpdateRow, float]]:
+    await updates.get(session, organization_id, update_id)
+    if not await _can_compare(session):
+        return []
+    near = await ranked.list_near(
+        session,
+        organization_id,
+        update_id,
+        enough=ENOUGH_FOR_AN_AVERAGE,
+        limit=MOST_RANKED + 1,
+    )
+    stems = {row[0].id: set(words) for row, _, words in near}
+    opened = stems.get(update_id)
+    if opened is None:
+        return []
+
+    weights = _weigh_words(list(stems.values()))
+    scored = [
+        (
+            row,
+            MEANING_SHARE * meaning
+            + (1 - MEANING_SHARE) * _share_words(weights, opened, stems[row[0].id]),
+        )
+        for row, meaning, _ in near
+        if row[0].id != update_id
+    ]
+    scored.sort(key=lambda found: found[1], reverse=True)
+
+    close: list[tuple[UpdateRow, float]] = []
+    from_person: Counter[UUID] = Counter()
+    for row, score in scored:
+        sender = row[2].id
+        if score < LEAST_CLOSE or len(close) == MOST_CLOSE:
+            break
+        if from_person[sender] < MOST_CLOSE_FROM_ONE_PERSON:
+            from_person[sender] += 1
+            close.append((row, score))
+    return close
+
+
+def _without_name(text: str, feature: str) -> str:
+    name = r"\s+".join(re.escape(word) for word in feature.split())
+    rest = re.sub(rf"(?<!\w){name}(?:e?s)?(?!\w)", " ", text, flags=re.IGNORECASE)
+    return " ".join(rest.split()) or text
+
+
+def _to_text(update: ranked.Unembedded) -> str:
+    return _without_name(f"{update.headline}\n{update.detail}", update.feature)
+
+
+async def _save(update: ranked.Unembedded, model: str, vector: Vector) -> bool:
+    async with transaction() as session:
+        if await search_repo.hold_model_everywhere(session, model) != model:
+            return False
+        return await ranked.save_embedding(session, update.organization_id, update.id, vector)
+
+
+async def embed_update(organization_id: UUID, update_id: UUID) -> None:
+    async with transaction() as session:
+        if await needs_reembedding(session):
+            return
+        update = await ranked.get_unembedded(session, organization_id, update_id)
+    if update is None:
+        return
+    model = get_settings().embedding_model
+    [vector] = await embeddings.embed_texts([_to_text(update)])
+    await _save(update, model, vector)
+
+
+async def reembed() -> AsyncGenerator[int]:
+    model = get_settings().embedding_model
+    async with transaction() as session:
+        if await search_repo.change_model_everywhere(session, model):
+            await ranked.forget_embeddings(session)
+
+    after: UUID | None = None
+    while True:
+        async with transaction() as session:
+            batch = await ranked.list_unembedded(session, after=after, limit=REEMBED_BATCH)
+        if not batch:
+            return
+        vectors = await embeddings.embed_texts([_to_text(update) for update in batch])
+        saved = [
+            await _save(update, model, vector)
+            for update, vector in zip(batch, vectors, strict=True)
+        ]
+        after = batch[-1].id
+        yield sum(saved)

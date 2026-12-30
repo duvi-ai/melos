@@ -14,10 +14,10 @@ from app.features.schemas import FeatureName
 from app.oauth import service as oauth
 from app.organizations import service as orgs
 from app.schemas import Text
+from app.search import service as search
 from app.updates import service as updates
 from app.updates.schemas import Day, Detail, Headline
 
-MOST_RESULTS = 20
 NOTHING_FOUND = "No updates found."
 
 SEND_UPDATE = """\
@@ -34,7 +34,9 @@ Call it once when something is finished, not while you work."""
 
 LIST_FEATURES = "The names of the features in use, most recently used first, at most 100."
 
-SEARCH_UPDATES = "Find what anyone in the organization finished, newest first, at most 20."
+SEARCH_UPDATES = """\
+Find what anyone in the organization finished, at most 20. With a query, by its words and its \
+meaning, best first. Without one, newest first."""
 
 
 @asynccontextmanager
@@ -76,15 +78,17 @@ async def search_updates(
     person: Annotated[Text, Field(description="A name, or a part of one", max_length=80)] = "",
     since: Annotated[Day | None, Field(description="The first day, as YYYY-MM-DD")] = None,
 ) -> str:
+    question = await search.read_question(query) if query else None
     async with _connection() as (session, connection):
-        found = await updates.search(
+        filters = await updates.read_filters(
+            session, connection.organization_id, feature=feature, person=person, from_day=since
+        )
+        found, _, _ = await search.list_page(
             session,
             connection.organization_id,
-            query=query,
-            feature=feature,
-            person=person,
-            since=since,
-            limit=MOST_RESULTS,
+            question,
+            filters,
+            limit=search.MOST_FOUND,
         )
         zone = await orgs.get_time_zone(session, connection.organization_id)
         return (

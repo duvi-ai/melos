@@ -29,7 +29,7 @@ ROOT_FILES = {
 SQL_ROLES = {"repository", "models", "database"}
 SPLIT_ROLES = {"service", "repository"}
 ACROSS_ORGANIZATIONS = "_everywhere"
-MODEL_FILES = {"model.py", "embeddings.py"}
+CLIENT_PACKAGES = {"aiosmtplib", "fastembed", "httpx", "langchain", "openai"}
 ALLOWED_COMMENTS = ("# pyright: ignore[", "# noqa: ", "# fmt: skip")
 
 
@@ -70,8 +70,8 @@ def check_imports(path: Path, tree: ast.AST) -> Iterator[tuple[int, str]]:
         target = name.split(".")
         if target[0] == "sqlalchemy" and role(path) not in SQL_ROLES:
             yield line, "uses SQLAlchemy outside a repository or model"
-        if name.startswith("langchain") and (folder != "clients" or path.name not in MODEL_FILES):
-            yield line, "uses LangChain outside clients/model.py and clients/embeddings.py"
+        if target[0].partition("_")[0] in CLIENT_PACKAGES and folder != "clients":
+            yield line, f"uses {target[0]} outside clients/"
         if len(target) < 3 or target[0] != "app":
             continue
         is_repository = target[2].split("_")[0] == "repository"

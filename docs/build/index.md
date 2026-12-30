@@ -2,7 +2,7 @@
 
 Every task for version 1, in order. Each stands on the ones before it, and ends with something you can run and look at.
 
-**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People and Updates change by themselves when someone else changes them. Coding agents connect from Connections, through the browser or with a personal key, and what they finish shows up in Updates. Nothing about posts exists.
+**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People and Updates change by themselves when someone else changes them. Coding agents connect from Connections, through the browser or with a personal key, and what they finish shows up in Updates, where search also finds it by its meaning. Nothing about posts exists.
 
 ## How to take one
 
@@ -37,7 +37,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 ### Understanding them
 
 - [ ] [10 Calling a Model](./10-model)
-- [ ] [11 Search and Close Updates](./11-search)
+- [x] [11 Search and Close Updates](./11-search)
 - [ ] [12 The Map of Close Updates](./12-map)
 
 ### Posts

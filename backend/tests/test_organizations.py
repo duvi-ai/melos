@@ -13,7 +13,9 @@ from app.main import app
 from app.oauth.models import Connection
 from app.organizations import repository as orgs_repo
 from app.organizations.models import Invite, Membership, Organization, Role, Team
+from app.search import service as search
 from app.updates import service as updates
+from app.updates import service_search as ranked
 from app.users import service as users
 
 
@@ -335,6 +337,7 @@ async def test_updates_and_features_stay_in_their_organization(client: AsyncClie
             sent, feature = await updates.send(
                 session, connection, feature="Handover", headline=headline
             )
+        await search.embed_update(org_id, sent.id)
         org_ids.append(org_id)
         update_ids.append(sent.id)
 
@@ -343,6 +346,16 @@ async def test_updates_and_features_stay_in_their_organization(client: AsyncClie
     for params in ({}, {"query": "said"}, {"query": "handover"}):
         found = await client.get(listed, headers=_headers(token), params=params)
         assert [row["headline"] for row in found.json()["data"]["updates"]] == ["Said in the first"]
+
+    question = await search.read_question("Said in the second")
+    assert question.vector is not None
+    async with transaction() as session:
+        by_meaning = await ranked.rank_by_meaning(
+            session, first, updates.UpdateFilters(), vector=question.vector, least=0.0, limit=9
+        )
+        near = await ranked.list_near(session, first, update_ids[0], enough=30, limit=9)
+    assert by_meaning == [update_ids[0]]
+    assert [row[0].id for row, _, _ in near] == [update_ids[0]]
 
     by_feature = await client.get(
         listed, headers=_headers(token), params={"feature_id": str(feature.id)}
@@ -353,8 +366,10 @@ async def test_updates_and_features_stay_in_their_organization(client: AsyncClie
     )
     assert after.status_code == 404
 
-    for method in ("GET", "DELETE"):
-        reached = await client.request(method, f"{listed}/{update_ids[1]}", headers=_headers(token))
+    for method, path in (("GET", ""), ("GET", "/close"), ("DELETE", "")):
+        reached = await client.request(
+            method, f"{listed}/{update_ids[1]}{path}", headers=_headers(token)
+        )
         assert reached.status_code == 404
 
     names = await client.get(f"/organizations/{second}/features", headers=_headers(token))

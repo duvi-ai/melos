@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query, Response
 
 from app.auth.dependencies import CurrentUser
 from app.database import Session
+from app.health import service as health
 from app.organizations import service as orgs
 from app.organizations import service_invites as invites
 from app.organizations.dependencies import AdminMember, CurrentMember, OwnerMember
@@ -44,6 +45,7 @@ async def _organization(session: Session, member: CurrentMember) -> Data[Organiz
             writing_rules=org.writing_rules,
             private_words=org.private_words,
             role=member.role,
+            problems=await health.list_problems(session, member.organization_id, member.role),
             created_at=org.created_at,
         )
     )

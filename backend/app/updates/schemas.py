@@ -34,3 +34,12 @@ class UpdateListOut(Out):
     updates: list[UpdateOut]
     has_more: bool
     next_offset_id: UUID | None
+
+
+class CloseOut(Out):
+    update: UpdateOut
+    score: Annotated[int, Field(ge=0, le=100)]
+
+
+class CloseListOut(Out):
+    close: list[CloseOut]

@@ -21,9 +21,9 @@ Add `langchain` and the packages for Anthropic, OpenAI, Google, OpenRouter and O
    | `answer(purpose, messages, schema)` | The helpers. Gives a checked Pydantic object             |
 
 3. **The errors** from `jobs/errors.py`.
-4. **Migration `0007_model_calls`** in `agent/`, and `agent/service.py`, which wraps the two functions and saves one row for each call, also for a failed one. `clients/` stays free of the database. Everything calls a model through `agent/service.py`.
+4. **Migration `0008_model_calls`** in `agent/`, and `agent/service.py`, which wraps the two functions and saves one row for each call, also for a failed one. `clients/` stays free of the database. Everything calls a model through `agent/service.py`.
 5. **`python -m app.cli check-model`:** makes one small call of each kind, with a tool and with a schema, and says in plain words what works. This is what people run first when nothing answers. It calls `clients/model.py` directly, because it has no organization to save a row for.
-6. **`problems`** in `GET O`, for admins, and a line for each in Settings. `jobs.clean` also deletes old `model_calls`.
+6. **`MODEL_BLOCKED` in `problems`** of `GET O`, for admins, and a line for it in Settings. `jobs.clean` also deletes old `model_calls`.
 
 ## Which error means what
 

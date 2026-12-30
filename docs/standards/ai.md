@@ -4,8 +4,8 @@ Rules for everything that talks to a model. How the agent works is in [The Agent
 
 ## Calling a model
 
-- **Only `clients/model.py` and `clients/embeddings.py` know LangChain.** The rest of the code uses our own small types, so a change in LangChain touches two files.
-- **No code for one provider outside `clients/`.** Something only Claude has, such as the marker for its prompt cache, is a detail in there.
+- **Only `clients/model/` and `clients/embeddings/` know LangChain.** The rest of the code uses our own small types.
+- **One file for each provider,** named after it. Something only Claude has, such as the marker for its prompt cache, stays in Claude's file. [Clients](./structure#a-client)
 - **Never write a model's name into the code.** It comes from `MODEL`.
 - **Turn the library's retries off** with `max_retries=0`. [The queue retries](/architecture/jobs#when-a-job-fails).
 - Every call for a person has a timeout, a limit on its output, and a row in `model_calls`.

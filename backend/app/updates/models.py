@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import Computed, ForeignKey, Index, Text, text
 from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
@@ -38,6 +39,12 @@ class Update(Timestamped, Base):
             text("created_at DESC"),
             text("id DESC"),
         ),
+        Index(
+            "ix_updates_org_unembedded",
+            "organization_id",
+            "created_at",
+            postgresql_where=text("embedding IS NULL"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(
@@ -58,6 +65,7 @@ class Update(Timestamped, Base):
     )
     headline: Mapped[str] = mapped_column(Text, nullable=False)
     detail: Mapped[str] = mapped_column(Text, server_default=text("''"), nullable=False)
+    embedding: Mapped[list[float] | None] = mapped_column(VECTOR, nullable=True, deferred=True)
     search: Mapped[str] = mapped_column(
         TSVECTOR,
         Computed(_SEARCH_EXPR, persisted=True),

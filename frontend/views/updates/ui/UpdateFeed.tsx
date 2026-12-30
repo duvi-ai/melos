@@ -64,6 +64,17 @@ export function UpdateFeed({
     pushSearchParams({ open: update.id });
   }
 
+  const row = (update: Update) => (
+    <UpdateRow
+      key={update.id}
+      update={update}
+      own={update.person.id === personId}
+      dated={filters.query !== null}
+      href={withSearchParams(here, { open: update.id })}
+      onOpen={() => open(update)}
+    />
+  );
+
   function forget(updateId: string) {
     remove(updateId);
     setVisited((before) => before.filter(({ id }) => id !== updateId));
@@ -87,22 +98,16 @@ export function UpdateFeed({
           filtered={isFiltered(filters)}
         />
       )}
-      {byDay(items, timeZone).map(({ day, at, updates }) => (
-        <section key={day} className={styles.day}>
-          <DayDivider at={at} />
-          <SettingsCard>
-            {updates.map((update) => (
-              <UpdateRow
-                key={update.id}
-                update={update}
-                own={update.person.id === personId}
-                href={withSearchParams(here, { open: update.id })}
-                onOpen={() => open(update)}
-              />
-            ))}
-          </SettingsCard>
-        </section>
-      ))}
+      {filters.query && items.length > 0 ? (
+        <SettingsCard>{items.map(row)}</SettingsCard>
+      ) : (
+        byDay(items, timeZone).map(({ day, at, updates }) => (
+          <section key={day} className={styles.day}>
+            <DayDivider at={at} />
+            <SettingsCard>{updates.map(row)}</SettingsCard>
+          </section>
+        ))
+      )}
       <ListMore
         more={cursor !== null}
         pending={pending}

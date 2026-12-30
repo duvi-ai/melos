@@ -64,6 +64,25 @@ A domain has these files and no others. Start with the ones you need.
 
 No `utils.py`, `helpers.py` or `common.py`. A function belongs to the domain whose words it uses.
 
+### A client
+
+A client is the only place that knows one outside service: its package, its address and its errors.
+
+- **One way to do it is one file:** `clients/web.py`.
+- **Two or more is a folder,** with one file for each provider:
+
+```text
+clients/embeddings/
+├── __init__.py    what the rest of Melos calls. It picks the provider from the settings
+├── local.py       FastEmbed, on our own server
+├── openai.py      OpenAI, and every server that speaks like it
+└── vectors.py     our own type, and its arithmetic
+```
+
+- Nothing outside the folder asks which provider is in use.
+- A provider's file turns its errors into those of `jobs/errors.py`.
+- **A new provider needs a person who will use it** and a real key to try it with. First see whether an address setting is enough, because many services speak like OpenAI.
+
 ### Which folder owns which table
 
 Only its owner writes to a table.

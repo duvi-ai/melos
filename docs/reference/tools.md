@@ -41,7 +41,7 @@ No input. Read only.
 | `person`  | Optional. A name, or a part of one. Also of someone who left |
 | `since`   | Optional. The first day, as `2026-12-30`                     |
 
-> Find what anyone in the organization finished, newest first, at most 20.
+> Find what anyone in the organization finished, at most 20. With a query, by its words and its meaning, best first. Without one, newest first.
 
 Each line has the day, person, feature, headline and detail. Read only.
 

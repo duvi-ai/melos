@@ -7,11 +7,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.users.schemas import Email
 
+DEFAULT_EMBEDDING_MODEL = "local:BAAI/bge-small-en-v1.5"
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(extra="ignore")
+    model_config = SettingsConfigDict(
+        extra="ignore", env_ignore_empty=True, hide_input_in_errors=True
+    )
 
     database_url: str
     redis_url: str
@@ -22,6 +25,9 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     mail_from: str
     owner_email: Email
+    embedding_model: str = Field(default=DEFAULT_EMBEDDING_MODEL, pattern=r"^(local|openai):\S+$")
+    embedding_api_key: str = ""
+    embedding_base_url: str = Field(default="", pattern=r"^(https?://\S+)?$")
 
     @field_validator("redis_url")
     @classmethod
@@ -50,6 +56,13 @@ class Settings(BaseSettings):
     def check_smtp_sign_in(self) -> Self:
         if bool(self.smtp_username) != bool(self.smtp_password):
             raise ValueError("Set both SMTP_USERNAME and SMTP_PASSWORD, or neither")
+        return self
+
+    @model_validator(mode="after")
+    def check_embedding_access(self) -> Self:
+        has_access = self.embedding_api_key or self.embedding_base_url
+        if self.embedding_model.startswith("openai:") and not has_access:
+            raise ValueError("Set EMBEDDING_API_KEY, or EMBEDDING_BASE_URL for your own server")
         return self
 
 
