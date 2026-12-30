@@ -2,7 +2,7 @@
 
 **Goal:** the page people spend their time on: their posts, the editor, and Details, Comments and History beside it.
 
-This is the biggest screen. Two pull requests are fine: the list and the editor first, the side after.
+This is the biggest screen, so it comes in two pull requests. The list, the editor, and reading someone else's post are there. Details, Comments, History and the bell come next.
 
 ## Read first
 
@@ -26,9 +26,9 @@ This is the biggest screen. Two pull requests are fine: the list and the editor 
 
 ## Traps
 
-- **Use a plain `textarea`** that grows, with `useAutosize`. LinkedIn has no bold and no headings, so a rich editor only brings trouble. Marks for comments go on a layer behind it, with the same text, font and width.
+- **Use a plain `textarea`** that grows, with `useAutosize`. A LinkedIn post is plain text, so a rich editor adds weight and nothing else. Marks for comments show while reading, where the text is ordinary HTML, and pressing a comment leaves editing first. Never fake them with a layer behind the field. Move to [Tiptap](https://tiptap.dev) only when LinkedIn officially has bold, or when marks are needed while typing.
 - **The browser's own undo** breaks as soon as code sets the value. Keep a list of texts, one for each pause, for this sitting. After that, History does it.
-- **Saves must not overtake each other.** One at a time, always with the newest text. `coalesce` does that. Each answer brings a new `updated_at` for `based_on`, so send it back exactly as it came: a JavaScript `Date` drops the last three digits, and the next save is refused.
+- **Saves must not overtake each other.** One at a time, always with the newest text. `useSaves` does that, and Copy, "I've posted it" and Delete wait in the same line. Each answer brings a new `updated_at` for `based_on`, so send it back exactly as it came: a JavaScript `Date` drops the last three digits, and the next save is refused.
 - **Leaving with unsaved text:** save when the page is hidden, with `fetch(..., { keepalive: true })`. `beforeunload` doesn't run on phones.
 - **A live signal about your own save** must not put the old text back while you type. Never replace text in a field that has the focus. Show a quiet note instead.
 - **Copying needs a real press** in Safari. Call `navigator.clipboard.writeText` in the handler, before any `await`.

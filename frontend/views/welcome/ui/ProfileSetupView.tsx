@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
 import { apiFetch } from '@/shared/api/browser';
+import { localTimeZone } from '@/shared/lib/time-zone';
 import { useWrite } from '@/shared/lib/use-write';
 import { Melos } from '@/shared/ui/brand/Melos';
 import { Form } from '@/shared/ui/form/Form';
@@ -34,7 +35,7 @@ export function ProfileSetupView({
     const result = await run(async () => {
       await apiFetch('/me', {
         method: 'PATCH',
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name, time_zone: localTimeZone() }),
       });
       await apiFetch(`/organizations/${organizationId}/members/${personId}`, {
         method: 'PATCH',
