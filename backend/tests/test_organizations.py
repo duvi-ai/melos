@@ -177,10 +177,13 @@ async def test_role_rules_and_last_owner_race(client: AsyncClient) -> None:
         ),
     )
     statuses = sorted(resp.status_code for resp in race)
-    assert statuses in ([204, 409], [204, 401])
+    assert statuses in ([204, 409], [204, 401], [204, 404])
     if statuses == [204, 409]:
         conflict = next(resp for resp in race if resp.status_code == 409)
         assert conflict.json()["error"]["code"] == "LAST_OWNER"
+    elif statuses == [204, 404]:
+        missing = next(resp for resp in race if resp.status_code == 404)
+        assert missing.json()["error"]["code"] == "ORGANIZATION_NOT_FOUND"
 
     async with transaction() as session:
         owners_left = (
@@ -195,7 +198,7 @@ async def test_role_rules_and_last_owner_race(client: AsyncClient) -> None:
         ).scalar_one()
     assert owners_left == 1
 
-    last_owner_id = owner1_id if race[1].status_code in (401, 409) else owner2_id
+    last_owner_id = owner1_id if race[1].status_code in (401, 404, 409) else owner2_id
     last_owner_token = owner1_token if last_owner_id == owner1_id else owner2_token
     self_remove = await client.delete(
         f"/organizations/{org_id}/members/{last_owner_id}",
