@@ -296,3 +296,20 @@ async def list_active_everywhere(session: AsyncSession) -> list[Job]:
         .order_by(Job.state, Job.run_at, Job.id)
     )
     return list(result.scalars().all())
+
+
+async def delete_waiting_for_member(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+) -> int:
+    result = await session.execute(
+        delete(Job)
+        .where(
+            Job.organization_id == organization_id,
+            Job.user_id == user_id,
+            Job.state == "waiting",
+        )
+        .returning(Job.id)
+    )
+    return len(result.scalars().all())

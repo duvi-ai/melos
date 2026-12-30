@@ -139,3 +139,11 @@ async def enqueue_clock_jobs(session: AsyncSession) -> int:
 
 async def list_active(session: AsyncSession) -> list[Job]:
     return await jobs_repo.list_active_everywhere(session)
+
+
+async def delete_waiting_for_member(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+) -> int:
+    return await jobs_repo.delete_waiting_for_member(session, organization_id, user_id)

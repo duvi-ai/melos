@@ -1,0 +1,136 @@
+from datetime import datetime
+from enum import StrEnum
+from typing import Literal
+from uuid import UUID
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Text, UniqueConstraint, text
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database import Base, Timestamped
+
+RoleName = Literal["member", "lead", "admin", "owner"]
+
+
+class Role(StrEnum):
+    MEMBER = "member"
+    LEAD = "lead"
+    ADMIN = "admin"
+    OWNER = "owner"
+
+
+ROLE_ORDER: dict[Role, int] = {
+    Role.MEMBER: 0,
+    Role.LEAD: 1,
+    Role.ADMIN: 2,
+    Role.OWNER: 3,
+}
+
+
+class Organization(Timestamped, Base):
+    __tablename__ = "organizations"
+
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    time_zone: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        server_default=text("'UTC'"),
+        default="UTC",
+    )
+    writing_rules: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        server_default=text("''"),
+        default="",
+    )
+    private_words: Mapped[list[str]] = mapped_column(
+        ARRAY(Text),
+        nullable=False,
+        server_default=text("'{}'::text[]"),
+        default=list,
+    )
+
+
+class Team(Timestamped, Base):
+    __tablename__ = "teams"
+    __table_args__ = (Index("ix_teams_org_name", "organization_id", "name"),)
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class Membership(Timestamped, Base):
+    __tablename__ = "memberships"
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('member', 'lead', 'admin', 'owner')",
+            name="ck_memberships_role",
+        ),
+        UniqueConstraint("organization_id", "user_id", name="uq_memberships_org_user"),
+        Index("ix_memberships_org_created_id", "organization_id", "created_at", "id"),
+        Index("ix_memberships_user_id", "user_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    role: Mapped[RoleName] = mapped_column(Text, nullable=False)
+    team_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("teams.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    job_title: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        server_default=text("''"),
+        default="",
+    )
+    bell_opened_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+
+class Invite(Timestamped, Base):
+    __tablename__ = "invites"
+    __table_args__ = (
+        CheckConstraint("email = lower(email)", name="ck_invites_email_lower"),
+        CheckConstraint(
+            "role IN ('member', 'lead', 'admin', 'owner')",
+            name="ck_invites_role",
+        ),
+        UniqueConstraint("token_hash", name="uq_invites_token_hash"),
+        Index(
+            "uq_invites_org_email_pending",
+            "organization_id",
+            "email",
+            unique=True,
+            postgresql_where=text("accepted_at IS NULL"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    email: Mapped[str] = mapped_column(Text, nullable=False)
+    role: Mapped[RoleName] = mapped_column(Text, nullable=False)
+    team_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("teams.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    invited_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    token_hash: Mapped[str | None] = mapped_column(Text, nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

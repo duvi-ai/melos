@@ -10,6 +10,7 @@ from app.auth.router import router as auth_router
 from app.database import engine
 from app.errors import install_error_handlers
 from app.health.router import router as health_router
+from app.organizations.router import router as organizations_router
 from app.request_id import RequestId
 from app.users.router import router as users_router
 
@@ -33,3 +34,4 @@ install_error_handlers(app)
 app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(users_router)
+app.include_router(organizations_router)

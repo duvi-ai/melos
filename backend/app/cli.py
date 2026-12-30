@@ -1,9 +1,9 @@
 import asyncio
 import sys
 
-from app.auth import service as auth
 from app.database import engine, transaction
 from app.jobs import service as jobs
+from app.organizations import service as orgs
 
 
 async def show_jobs() -> int:
@@ -28,10 +28,10 @@ async def show_jobs() -> int:
     return 0
 
 
-async def create_owner(email: str) -> int:
+async def create_owner(email: str, organization: str) -> int:
     try:
         async with transaction() as session:
-            url = await auth.create_owner_link(session, email)
+            url = await orgs.create_owner_with_org(session, email, organization)
     finally:
         await engine.dispose()
 
@@ -42,9 +42,9 @@ async def create_owner(email: str) -> int:
 def main(argv: list[str]) -> int:
     if argv == ["jobs"]:
         return asyncio.run(show_jobs())
-    if len(argv) == 2 and argv[0] == "create-owner":
-        return asyncio.run(create_owner(argv[1]))
-    sys.stderr.write("Usage: python -m app.cli <jobs | create-owner EMAIL>\n")
+    if len(argv) == 3 and argv[0] == "create-owner":
+        return asyncio.run(create_owner(argv[1], argv[2]))
+    sys.stderr.write("Usage: python -m app.cli <jobs | create-owner EMAIL ORGANIZATION>\n")
     return 2
 
 

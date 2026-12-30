@@ -35,6 +35,10 @@ async def create_if_missing(
     )
 
 
+async def is_valid_time_zone(session: AsyncSession, time_zone: str) -> bool:
+    return await users_repo.is_valid_time_zone(session, time_zone)
+
+
 async def update_me(
     session: AsyncSession,
     user_id: UUID,

@@ -1,0 +1,317 @@
+import asyncio
+import re
+from uuid import UUID, uuid4
+
+from fastapi.routing import APIRoute, iter_route_contexts
+from httpx import AsyncClient
+from sqlalchemy import func, select
+
+from app.auth import service as auth
+from app.database import transaction
+from app.jobs.models import Job
+from app.main import app
+from app.organizations import repository as orgs_repo
+from app.organizations.models import Invite, Membership, Organization, Role, Team
+from app.users import service as users
+
+
+async def _make_user_and_token(client: AsyncClient) -> tuple[UUID, str, str]:
+    email = f"org-{uuid4().hex[:8]}@example.com"
+    async with transaction() as session:
+        user = await users.create_if_missing(session, email)
+        url = await auth.create_link_for_user(session, email)
+        user_id = user.id
+    resp = await client.post("/auth/sessions", json={"token": url.split("#token=", 1)[1]})
+    assert resp.status_code == 201
+    return user_id, email, str(resp.json()["data"]["token"])
+
+
+def _headers(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _body_for(method: str, path: str) -> dict[str, object] | None:
+    if method in {"GET", "HEAD", "OPTIONS"}:
+        return None
+    if path.endswith("/invites") and method == "POST":
+        return {"email": "nobody@example.com", "role": "member"}
+    if path.endswith("/teams") or path.endswith("/teams/{team_id}"):
+        return {"name": "Core"}
+    if path.endswith("/organizations/{organization_id}") and method == "DELETE":
+        return {"name": "Target"}
+    if path.endswith("/members/{user_id}") and method == "PATCH":
+        return {"job_title": "Engineer"}
+    if path.endswith("/organizations/{organization_id}") and method == "PATCH":
+        return {"name": "Renamed"}
+    return {}
+
+
+async def test_every_organization_route_returns_404_to_another_organization(
+    client: AsyncClient,
+) -> None:
+    _, _, owner_token = await _make_user_and_token(client)
+    _, _, outsider_token = await _make_user_and_token(client)
+
+    target_org = await client.post(
+        "/organizations",
+        headers=_headers(owner_token),
+        json={"name": f"Target-{uuid4().hex[:6]}"},
+    )
+    assert target_org.status_code == 201
+    target_org_id = str(target_org.json()["data"]["id"])
+
+    outsider_org = await client.post(
+        "/organizations",
+        headers=_headers(outsider_token),
+        json={"name": f"Outsider-{uuid4().hex[:6]}"},
+    )
+    assert outsider_org.status_code == 201
+
+    checked = 0
+    for ctx in iter_route_contexts(app.routes):
+        route = ctx.route
+        if not isinstance(route, APIRoute) or "{organization_id}" not in route.path:
+            continue
+        url = re.sub(
+            r"\{([a-z_]+)\}",
+            lambda m: target_org_id if m.group(1) == "organization_id" else str(uuid4()),
+            route.path,
+        )
+        for method in sorted(route.methods or ()):
+            if method in {"HEAD", "OPTIONS"}:
+                continue
+            checked += 1
+            body = _body_for(method, route.path)
+            response = await client.request(
+                method,
+                url,
+                headers=_headers(outsider_token),
+                json=body,
+            )
+            assert response.status_code == 404, (
+                f"{method} {route.path} returned {response.status_code}"
+            )
+            assert response.json()["error"]["code"] == "ORGANIZATION_NOT_FOUND"
+
+    assert checked >= 10
+
+
+async def test_role_rules_and_last_owner_race(client: AsyncClient) -> None:
+    owner1_id, _, owner1_token = await _make_user_and_token(client)
+    owner2_id, _, owner2_token = await _make_user_and_token(client)
+    admin_id, _, admin_token = await _make_user_and_token(client)
+    member_id, _, member_token = await _make_user_and_token(client)
+
+    org_resp = await client.post(
+        "/organizations",
+        headers=_headers(owner1_token),
+        json={"name": f"Roles-{uuid4().hex[:6]}"},
+    )
+    org_id = UUID(org_resp.json()["data"]["id"])
+
+    async with transaction() as session:
+        user2 = await users.get_by_id(session, owner2_id)
+        admin_user = await users.get_by_id(session, admin_id)
+        member_user = await users.get_by_id(session, member_id)
+        assert user2 is not None
+        assert admin_user is not None
+        assert member_user is not None
+        await orgs_repo.add_membership(session, org_id, owner2_id, role=Role.OWNER)
+        await orgs_repo.add_membership(session, org_id, admin_id, role=Role.ADMIN)
+        await orgs_repo.add_membership(session, org_id, member_id, role=Role.MEMBER)
+
+    own_role = await client.patch(
+        f"/organizations/{org_id}/members/{admin_id}",
+        headers=_headers(admin_token),
+        json={"role": "owner"},
+    )
+    assert own_role.status_code == 409
+    assert own_role.json()["error"]["code"] == "OWN_ROLE"
+
+    self_title = await client.patch(
+        f"/organizations/{org_id}/members/{member_id}",
+        headers=_headers(member_token),
+        json={"job_title": "Backend Engineer"},
+    )
+    assert self_title.status_code == 200
+    assert self_title.json()["data"]["job_title"] == "Backend Engineer"
+
+    admin_to_lead = await client.patch(
+        f"/organizations/{org_id}/members/{member_id}",
+        headers=_headers(admin_token),
+        json={"role": "lead"},
+    )
+    assert admin_to_lead.status_code == 200
+    assert admin_to_lead.json()["data"]["role"] == "lead"
+
+    admin_to_admin = await client.patch(
+        f"/organizations/{org_id}/members/{member_id}",
+        headers=_headers(admin_token),
+        json={"role": "admin"},
+    )
+    assert admin_to_admin.status_code == 403
+
+    admin_touch_owner = await client.patch(
+        f"/organizations/{org_id}/members/{owner1_id}",
+        headers=_headers(admin_token),
+        json={"role": "member"},
+    )
+    assert admin_touch_owner.status_code == 403
+
+    me = await client.get("/me", headers=_headers(member_token))
+    assert me.status_code == 200
+    assert me.json()["data"]["organizations"][0]["id"] == str(org_id)
+    assert me.json()["data"]["organizations"][0]["role"] == "lead"
+    assert me.json()["data"]["organizations"][0]["job_title"] == "Backend Engineer"
+
+    race = await asyncio.gather(
+        client.delete(
+            f"/organizations/{org_id}/members/{owner2_id}",
+            headers=_headers(owner1_token),
+        ),
+        client.delete(
+            f"/organizations/{org_id}/members/{owner1_id}",
+            headers=_headers(owner2_token),
+        ),
+    )
+    statuses = sorted(resp.status_code for resp in race)
+    assert statuses in ([204, 409], [204, 401], [204, 404])
+    if statuses == [204, 409]:
+        conflict = next(resp for resp in race if resp.status_code == 409)
+        assert conflict.json()["error"]["code"] == "LAST_OWNER"
+    elif statuses == [204, 404]:
+        missing = next(resp for resp in race if resp.status_code == 404)
+        assert missing.json()["error"]["code"] == "ORGANIZATION_NOT_FOUND"
+
+    async with transaction() as session:
+        owners_left = (
+            await session.execute(
+                select(func.count())
+                .select_from(Membership)
+                .where(
+                    Membership.organization_id == org_id,
+                    Membership.role == Role.OWNER.value,
+                )
+            )
+        ).scalar_one()
+    assert owners_left == 1
+
+    last_owner_id = owner1_id if race[1].status_code in (401, 404, 409) else owner2_id
+    last_owner_token = owner1_token if last_owner_id == owner1_id else owner2_token
+    self_remove = await client.delete(
+        f"/organizations/{org_id}/members/{last_owner_id}",
+        headers=_headers(last_owner_token),
+    )
+    assert self_remove.status_code == 409
+    assert self_remove.json()["error"]["code"] == "LAST_OWNER"
+
+
+async def test_deleting_an_organization_requires_name_and_cascades(client: AsyncClient) -> None:
+    _, _, owner_token = await _make_user_and_token(client)
+    name = f"Cascade-{uuid4().hex[:6]}"
+    org_resp = await client.post(
+        "/organizations",
+        headers=_headers(owner_token),
+        json={"name": name},
+    )
+    org_id = UUID(org_resp.json()["data"]["id"])
+
+    team = await client.post(
+        f"/organizations/{org_id}/teams",
+        headers=_headers(owner_token),
+        json={"name": "Platform"},
+    )
+    assert team.status_code == 201
+    invite = await client.post(
+        f"/organizations/{org_id}/invites",
+        headers=_headers(owner_token),
+        json={"email": f"inv-{uuid4().hex[:6]}@example.com", "role": "member"},
+    )
+    assert invite.status_code == 201
+
+    wrong = await client.request(
+        "DELETE",
+        f"/organizations/{org_id}",
+        headers=_headers(owner_token),
+        json={"name": "Wrong"},
+    )
+    assert wrong.status_code == 403
+
+    deleted = await client.request(
+        "DELETE",
+        f"/organizations/{org_id}",
+        headers=_headers(owner_token),
+        json={"name": name},
+    )
+    assert deleted.status_code == 204
+
+    async with transaction() as session:
+        assert (
+            await session.execute(
+                select(func.count()).select_from(Organization).where(Organization.id == org_id)
+            )
+        ).scalar_one() == 0
+        assert (
+            await session.execute(
+                select(func.count()).select_from(Team).where(Team.organization_id == org_id)
+            )
+        ).scalar_one() == 0
+        assert (
+            await session.execute(
+                select(func.count()).select_from(Invite).where(Invite.organization_id == org_id)
+            )
+        ).scalar_one() == 0
+        assert (
+            await session.execute(
+                select(func.count()).select_from(Job).where(Job.organization_id == org_id)
+            )
+        ).scalar_one() == 0
+
+
+async def test_sixty_members_page_without_gaps_or_duplicates(client: AsyncClient) -> None:
+    _, _, owner_token = await _make_user_and_token(client)
+    org_resp = await client.post(
+        "/organizations",
+        headers=_headers(owner_token),
+        json={"name": f"Page-{uuid4().hex[:6]}"},
+    )
+    org_id = UUID(org_resp.json()["data"]["id"])
+
+    async with transaction() as session:
+        for i in range(59):
+            email = f"m-{i:02d}-{uuid4().hex[:6]}@example.com"
+            user = await users.create_if_missing(session, email, name=f"Member {i:02d}")
+            await orgs_repo.add_membership(session, org_id, user.id, role=Role.MEMBER)
+
+    bad_cursor = await client.get(
+        f"/organizations/{org_id}/members",
+        headers=_headers(owner_token),
+        params={"offset_id": str(uuid4()), "limit": 25},
+    )
+    assert bad_cursor.status_code == 404
+    assert bad_cursor.json()["error"]["code"] == "CURSOR_NOT_FOUND"
+
+    collected: list[str] = []
+    offset_id: str | None = None
+    pages = 0
+    while True:
+        params: dict[str, str | int] = {"limit": 25}
+        if offset_id is not None:
+            params["offset_id"] = offset_id
+        resp = await client.get(
+            f"/organizations/{org_id}/members",
+            headers=_headers(owner_token),
+            params=params,
+        )
+        assert resp.status_code == 200
+        data = resp.json()["data"]
+        collected.extend(item["user_id"] for item in data["members"])
+        pages += 1
+        if not data["has_more"]:
+            assert data["next_offset_id"] is None
+            break
+        offset_id = str(data["next_offset_id"])
+
+    assert pages == 3
+    assert len(collected) == 60
+    assert len(set(collected)) == 60
