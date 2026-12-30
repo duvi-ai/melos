@@ -28,7 +28,8 @@ async def insert_connection(
     user_id: UUID,
     *,
     name: str,
-    key_hash: str,
+    key_hash: str | None = None,
+    client_id: str | None = None,
 ) -> Connection:
     connection = Connection(
         id=uuid4(),
@@ -36,6 +37,7 @@ async def insert_connection(
         user_id=user_id,
         name=name,
         key_hash=key_hash,
+        client_id=client_id,
     )
     session.add(connection)
     await session.flush()
@@ -88,6 +90,14 @@ async def remove_connection(
         .returning(Connection.id)
     )
     return result.scalar_one_or_none() is not None
+
+
+async def end_connection_everywhere(session: AsyncSession, connection_id: UUID) -> None:
+    await session.execute(
+        update(Connection)
+        .where(Connection.id == connection_id, Connection.removed_at.is_(None))
+        .values(removed_at=func.now())
+    )
 
 
 async def get_by_key_hash_everywhere(session: AsyncSession, key_hash: str) -> Connection | None:

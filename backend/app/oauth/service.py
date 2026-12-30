@@ -1,13 +1,24 @@
 import secrets
+from datetime import datetime
+from typing import NamedTuple
 from uuid import UUID
 
 from app.auth.service import hash_token
+from app.config import get_settings
 from app.database import AsyncSession
 from app.errors import AppError
-from app.oauth import repository as oauth_repo
+from app.oauth import repository as connections_repo
+from app.oauth import repository_oauth as oauth_repo
 from app.oauth.models import Connection
 
 KEY_PREFIX = "melos_"
+SCOPE = "updates"
+
+
+class UsedToken(NamedTuple):
+    connection: Connection
+    resource: str
+    expires_at: datetime | None
 
 
 def _found(connection: Connection | None) -> Connection:
@@ -23,7 +34,7 @@ async def create_key(
     name: str,
 ) -> tuple[Connection, str]:
     key = f"{KEY_PREFIX}{secrets.token_urlsafe(32)}"
-    connection = await oauth_repo.insert_connection(
+    connection = await connections_repo.insert_connection(
         session,
         organization_id,
         user_id,
@@ -38,7 +49,7 @@ async def list_connections(
     organization_id: UUID,
     user_id: UUID,
 ) -> list[Connection]:
-    return await oauth_repo.list_connections(session, organization_id, user_id)
+    return await connections_repo.list_connections(session, organization_id, user_id)
 
 
 async def rename_connection(
@@ -49,7 +60,9 @@ async def rename_connection(
     name: str,
 ) -> Connection:
     return _found(
-        await oauth_repo.rename_connection(session, organization_id, user_id, connection_id, name)
+        await connections_repo.rename_connection(
+            session, organization_id, user_id, connection_id, name
+        )
     )
 
 
@@ -59,16 +72,26 @@ async def remove_connection(
     user_id: UUID,
     connection_id: UUID,
 ) -> None:
-    if not await oauth_repo.remove_connection(session, organization_id, user_id, connection_id):
+    if not await connections_repo.remove_connection(
+        session, organization_id, user_id, connection_id
+    ):
         raise AppError("CONNECTION_NOT_FOUND", "Connection not found", 404)
 
 
-async def use_token(session: AsyncSession, token: str) -> Connection | None:
-    connection = await oauth_repo.get_by_key_hash_everywhere(session, hash_token(token))
-    if connection is not None:
-        await oauth_repo.touch_connection(session, connection.id)
-    return connection
+async def _find_token(session: AsyncSession, token: str) -> UsedToken | None:
+    if token.startswith(KEY_PREFIX):
+        connection = await connections_repo.get_by_key_hash_everywhere(session, hash_token(token))
+        return UsedToken(connection, get_settings().mcp_url, None) if connection else None
+    found = await oauth_repo.get_by_access_hash(session, hash_token(token))
+    return UsedToken(found[0], found[1].resource, found[1].expires_at) if found else None
+
+
+async def use_token(session: AsyncSession, token: str) -> UsedToken | None:
+    used = await _find_token(session, token)
+    if used is not None:
+        await connections_repo.touch_connection(session, used.connection.id)
+    return used
 
 
 async def get_connection(session: AsyncSession, connection_id: UUID) -> Connection:
-    return _found(await oauth_repo.get_by_id_everywhere(session, connection_id))
+    return _found(await connections_repo.get_by_id_everywhere(session, connection_id))

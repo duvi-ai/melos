@@ -16,12 +16,12 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 
 ## The signed-in person
 
-| Route                                                     | Does                                               | Since                 |
-| --------------------------------------------------------- | -------------------------------------------------- | --------------------- |
-| `DELETE /auth/sessions/current`                           | Signs out                                          | Now                   |
-| `GET /me`, `PATCH /me`                                    | Name, time zone, and the organizations they are in | Now                   |
-| `POST /organizations`                                     | A new one, with them as owner                      | Now                   |
-| `GET /connect/{request_id}`, `POST /connect/{request_id}` | What a coding agent asks for, and Allow or Cancel  | [08](/build/08-oauth) |
+| Route                                                     | Does                                               | Since |
+| --------------------------------------------------------- | -------------------------------------------------- | ----- |
+| `DELETE /auth/sessions/current`                           | Signs out                                          | Now   |
+| `GET /me`, `PATCH /me`                                    | Name, time zone, and the organizations they are in | Now   |
+| `POST /organizations`                                     | A new one, with them as owner                      | Now   |
+| `GET /connect/{request_id}`, `POST /connect/{request_id}` | What a coding agent asks for, and Allow or Cancel  | Now   |
 
 ## Organization and people
 
@@ -89,12 +89,12 @@ Only the author changes a post. Everyone in the organization reads it and commen
 
 At the root, because the [MCP spec](https://modelcontextprotocol.io/specification/latest/basic/authorization) says where. These follow the standards' own shapes, not ours.
 
-| Route                                                             | Since                 |
-| ----------------------------------------------------------------- | --------------------- |
-| `/mcp`                                                            | Now                   |
-| `GET /.well-known/oauth-protected-resource/mcp`                   | Now                   |
-| `GET /.well-known/oauth-authorization-server`                     | [08](/build/08-oauth) |
-| `GET /oauth/authorize`, `POST /oauth/token`, `POST /oauth/revoke` | [08](/build/08-oauth) |
+| Route                                                             | Since |
+| ----------------------------------------------------------------- | ----- |
+| `/mcp`                                                            | Now   |
+| `GET /.well-known/oauth-protected-resource/mcp`                   | Now   |
+| `GET /.well-known/oauth-authorization-server`                     | Now   |
+| `GET /oauth/authorize`, `POST /oauth/token`, `POST /oauth/revoke` | Now   |
 
 ## Not reachable from outside
 

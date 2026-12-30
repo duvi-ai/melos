@@ -26,3 +26,23 @@ class ConnectionCreatedOut(ConnectionOut):
 
 class ConnectionListOut(Out):
     connections: list[ConnectionOut]
+
+
+class RequestOrganizationOut(Out):
+    id: UUID
+    name: str
+
+
+class RequestOut(Out):
+    client_name: str
+    client_host: str
+    redirect_host: str
+    organizations: list[RequestOrganizationOut]
+
+
+class AnswerIn(Body):
+    organization_id: UUID | None
+
+
+class AnswerOut(Out):
+    redirect_to: str

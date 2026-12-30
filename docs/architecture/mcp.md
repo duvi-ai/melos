@@ -58,16 +58,20 @@ sequenceDiagram
 
 From the [authorization spec](https://modelcontextprotocol.io/specification/latest/basic/authorization), its [client registration](https://modelcontextprotocol.io/specification/latest/basic/authorization/client-registration) and [security](https://modelcontextprotocol.io/specification/latest/basic/authorization/security-considerations) pages, protocol version 2026-07-28:
 
-| Requirement                                                        | How we meet it                                                               |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Protected resource metadata (RFC 9728)                             | The Python SDK serves it                                                     |
-| Only accept tokens meant for this server                           | Each token stores its `resource`, and `validate_token_resource=True`         |
-| Never pass a client's token on                                     | We call nothing with it                                                      |
-| PKCE with `S256`                                                   | The SDK's authorize route accepts nothing else                               |
-| `code_challenge_methods_supported` in the metadata                 | Without it, clients must refuse to go on                                     |
-| Client ID Metadata Documents, where the client id is a web address | Yes, and the metadata says `client_id_metadata_document_supported: true`     |
-| Dynamic Client Registration                                        | Deprecated in this version. Added only if an agent we support still needs it |
-| Check the `Origin` header                                          | The SDK's `TransportSecuritySettings`                                        |
+| Requirement                                                        | How we meet it                                                                                      |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Protected resource metadata (RFC 9728)                             | The Python SDK serves it                                                                            |
+| Only accept tokens meant for this server                           | Each token stores its `resource`, and `validate_token_resource=True`                                |
+| Never pass a client's token on                                     | We call nothing with it                                                                             |
+| PKCE with `S256`                                                   | The SDK's authorize route accepts nothing else                                                      |
+| `code_challenge_methods_supported` in the metadata                 | Without it, clients must refuse to go on                                                            |
+| Client ID Metadata Documents, where the client id is a web address | Yes, and the metadata says `client_id_metadata_document_supported: true`                            |
+| Dynamic Client Registration                                        | Deprecated in this version. Added only if an agent we support still needs it                        |
+| Show where the person goes next                                    | The Allow page names the host of the redirect address, and warns when it is this computer           |
+| Say who answered (RFC 9207)                                        | `iss` goes back with every code and every Cancel, and the metadata says so                          |
+| Redirect addresses are safe to open                                | Only `https`, or `http` on `localhost`, `127.0.0.1` and `[::1]`. Any other in a document is dropped |
+| The Allow page can't be framed                                     | `frame-ancestors 'none'` on every page                                                              |
+| Check the `Origin` header                                          | The SDK's `TransportSecuritySettings`                                                               |
 
 ## Who does what
 
@@ -81,6 +85,8 @@ From the [authorization spec](https://modelcontextprotocol.io/specification/late
 
 `oauth/` and `mcp/` stay two separate parts that meet only at the tokens. The SDK can also run sign-in inside the MCP server, with `auth_server_provider=`. Don't: its docs say ["new servers should not reach for it"](https://py.sdk.modelcontextprotocol.io/run/authorization/).
 
+A metadata document is read again after a day. If the agent's website is down then, the stored copy is used, so nobody is signed out by someone else's outage.
+
 ## Four settings that are easy to miss
 
 1. **The session manager must run in FastAPI's lifespan.** Joining an MCP app to ours turns off its own. Without `mcp.session_manager.run()`, the first call fails. ([Mounting](https://py.sdk.modelcontextprotocol.io/run/asgi/))
@@ -93,3 +99,9 @@ From the [authorization spec](https://modelcontextprotocol.io/specification/late
 - Claude on the web, desktop and phone connects from Anthropic's servers, so Melos must be [on the public internet, port 443](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). Claude Code runs on the person's own computer and also reaches a private network.
 - Browser sign-in needs HTTPS, or `localhost`.
 - The `proxy` container sends `/mcp`, `/oauth` and `/.well-known/oauth-*` to the backend, and everything else to the frontend. So there is one address, also on your laptop: `http://localhost:3000`. That matters, because an agent refuses to sign in when the address it was given and the one in the metadata differ.
+
+## Which agents we tried
+
+Browser sign-in works with Claude Code 2.1.358 and Codex 0.180.0. Both use metadata documents.
+
+We found no sign that Cursor supports metadata documents, and haven't tried it. Until someone does, Cursor connects with a personal key.

@@ -133,8 +133,11 @@ async def clean_old_done(session: AsyncSession) -> int:
 
 async def enqueue_clock_jobs(session: AsyncSession) -> int:
     today = await jobs_repo.current_utc_date_everywhere(session)
-    added = await add(session, CLEAN_KIND, once_key=f"{CLEAN_KIND}:{today.isoformat()}")
-    return 1 if added is not None else 0
+    added = [
+        await add(session, kind, once_key=f"{kind}:{today.isoformat()}")
+        for kind in registry.daily_kinds()
+    ]
+    return sum(job is not None for job in added)
 
 
 async def list_active(session: AsyncSession) -> list[Job]:

@@ -17,6 +17,7 @@ from app.health.router import router as health_router
 from app.mcp.server import mcp_app
 from app.mcp.server import server as mcp_server
 from app.oauth.router import router as oauth_router
+from app.oauth.routes import oauth_routes
 from app.organizations.router import router as organizations_router
 from app.request_id import RequestId
 from app.updates.router import router as updates_router
@@ -50,6 +51,7 @@ app.include_router(features_router)
 app.include_router(updates_router)
 app.include_router(oauth_router)
 
+app.router.routes.extend(oauth_routes)
 for route in mcp_app.routes:
     if isinstance(route, Route):
         app.router.routes.append(Route(route.path, endpoint=mcp_app))

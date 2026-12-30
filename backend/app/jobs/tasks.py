@@ -8,7 +8,7 @@ from app.jobs.registry import Lane, handles
 logger = logging.getLogger(__name__)
 
 
-@handles(jobs.CLEAN_KIND, lane=Lane.PLAN)
+@handles(jobs.CLEAN_KIND, lane=Lane.PLAN, daily=True)
 async def clean_old_jobs(job: Job) -> None:
     async with transaction() as session:
         removed = await jobs.clean_old_done(session)

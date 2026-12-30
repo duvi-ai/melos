@@ -29,6 +29,7 @@ class RegisteredHandler:
     kind: str
     lane: Lane
     repeats: bool
+    daily: bool
     function: Handler
 
 
@@ -40,6 +41,7 @@ def handles(
     *,
     lane: Lane,
     repeats: bool = False,
+    daily: bool = False,
 ) -> Callable[[Handler], Handler]:
     def decorator(function: Handler) -> Handler:
         existing = _HANDLERS.get(kind)
@@ -49,6 +51,7 @@ def handles(
             kind=kind,
             lane=lane,
             repeats=repeats,
+            daily=daily,
             function=function,
         )
         return function
@@ -69,3 +72,7 @@ def lookup(kind: str) -> RegisteredHandler | None:
 
 def repeating_kinds() -> list[str]:
     return [entry.kind for entry in _HANDLERS.values() if entry.repeats]
+
+
+def daily_kinds() -> list[str]:
+    return [entry.kind for entry in _HANDLERS.values() if entry.daily]
