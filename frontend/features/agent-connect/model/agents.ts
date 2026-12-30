@@ -7,6 +7,11 @@ type Agent = {
   key?: (url: string, key: string) => Step[];
 };
 
+const SEND_BY_ITSELF: Step = {
+  text: 'Add this line to ~/.codex/AGENTS.md, so Codex sends updates by itself',
+  code: 'When you finish a fix, a feature or a decision, send one short update with the melos send_update tool before your last message.',
+};
+
 export const AGENTS: readonly Agent[] = [
   {
     id: 'claude-code',
@@ -47,6 +52,7 @@ export const AGENTS: readonly Agent[] = [
         code: `codex mcp add melos --url ${url}`,
       },
       { text: 'Sign in in the browser that opens' },
+      SEND_BY_ITSELF,
     ],
     key: (url, key) => [
       {
@@ -57,6 +63,7 @@ export const AGENTS: readonly Agent[] = [
         text: 'Run this in the same terminal',
         code: `codex mcp add melos --url ${url} --bearer-token-env-var MELOS_KEY`,
       },
+      SEND_BY_ITSELF,
     ],
   },
   {

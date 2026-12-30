@@ -52,7 +52,8 @@ Add `mcp`, version 2 or newer. Most examples on the web are for version 1, where
 - **`allowed_hosts` needs the port** in development: `localhost:3000`. A 421 means this.
 - **The database's transaction is ours to open.** `Session` doesn't work here.
 - **Never print the key again.** Not in a list, a log or an error.
-- `list_features` and `search_updates` get `read_only_hint=True`, so agents don't ask for permission each time.
+- `list_features` and `search_updates` get `read_only_hint=True`, so agents don't ask for permission each time. `send_update` says that it only adds and stays inside Melos: without `destructive_hint=False` and `open_world_hint=False` Codex asks before every update.
+- **Agents send nothing unless the server's instructions ask for it.** We tried without: 0 of 6. With them, Claude Code did the right thing in 21 of 21 steps, a question and a rename among them. Codex doesn't treat them as a rule: 0 of 3, and 3 of 3 with a line in `AGENTS.md`.
 
 ## Done when
 

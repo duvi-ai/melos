@@ -26,7 +26,7 @@ What changed in each release, for people who run Melos. A new major version mean
 - People, with roles, teams and invites.
 - The website has its pages: sign in, join from an invite, Updates, Connections, People and Settings. The other pages say what will be on them.
 - People and Updates change by themselves when someone else changes them. Use HTTP/2 at your proxy, because every open tab keeps one connection.
-- Coding agents send updates and search them at `/mcp`. They connect through the browser, where you press Allow, or with a personal key from Connections.
+- Coding agents send updates and search them at `/mcp`. They connect through the browser, where you press Allow, or with a personal key from Connections. Claude Code sends an update by itself when something is finished. Codex does too, with one line that Connections shows you, and no longer asks before each update.
 - **`PUBLIC_URL` must start with `https://`,** or be `http://localhost`. The server refuses to start otherwise.
 - `/` opens the app now. The page that says "Melos is running" moved to `/status`.
 - The website, the API and the database start and reach each other.
