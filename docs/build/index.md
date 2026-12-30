@@ -2,7 +2,7 @@
 
 Every task for version 1, in order. Each stands on the ones before it, and ends with something you can run and look at.
 
-**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People changes by itself when someone else changes it. Nothing about updates or posts exists yet.
+**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People changes by itself when someone else changes it. Updates can be saved, searched and deleted, but nothing sends one yet. Nothing about posts exists.
 
 ## How to take one
 
@@ -27,7 +27,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 
 ### Updates from coding agents
 
-- [ ] [06 Features and Updates](./06-updates)
+- [x] [06 Features and Updates](./06-updates)
 - [ ] [07 The MCP Server](./07-mcp)
 - [ ] [08 Browser Sign-in for Coding Agents](./08-oauth)
 - [ ] [09 The Updates and Connections Pages](./09-updates-page)

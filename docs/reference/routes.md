@@ -40,14 +40,14 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 
 ## Work
 
-| Route                                                 | Does                                                    | Since                   |
-| ----------------------------------------------------- | ------------------------------------------------------- | ----------------------- |
-| `GET O/features`                                      |                                                         | [06](/build/06-updates) |
-| `GET O/updates?query=&feature_id=&user_id=&from=&to=` |                                                         | [06](/build/06-updates) |
-| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                              | [06](/build/06-updates) |
-| `GET O/updates/{update_id}/close`                     | The closest others                                      | [11](/build/11-search)  |
-| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once | [07](/build/07-mcp)     |
-| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                         | [07](/build/07-mcp)     |
+| Route                                                 | Does                                                    | Since                  |
+| ----------------------------------------------------- | ------------------------------------------------------- | ---------------------- |
+| `GET O/features`                                      |                                                         | Now                    |
+| `GET O/updates?query=&feature_id=&user_id=&from=&to=` |                                                         | Now                    |
+| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                              | Now                    |
+| `GET O/updates/{update_id}/close`                     | The closest others                                      | [11](/build/11-search) |
+| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once | [07](/build/07-mcp)    |
+| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                         | [07](/build/07-mcp)    |
 
 ## Posts
 

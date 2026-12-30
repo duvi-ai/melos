@@ -115,7 +115,7 @@ async def list_members(
     rows, has_more, next_offset_id, cursor_missing = await orgs_repo.list_members(
         session,
         organization_id,
-        query=query.strip() if query else None,
+        query=query,
         team_id=team_id,
         offset_id=offset_id,
         limit=limit,

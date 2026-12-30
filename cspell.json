@@ -81,6 +81,7 @@
     "Riya",
     "selectinload",
     "sessionmaker",
+    "setweight",
     "smallint",
     "smtps",
     "sqlalchemy",

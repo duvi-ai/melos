@@ -1,7 +1,7 @@
 from typing import Annotated, Any
 from unicodedata import category
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints, field_validator
 
 LINE_BREAKING = {"Cc", "Zl", "Zp"}
 
@@ -18,8 +18,8 @@ def _one_line(value: str) -> str:
     return value
 
 
-Text = Annotated[str, AfterValidator(_refuse_null)]
-Line = Annotated[str, AfterValidator(_one_line)]
+Text = Annotated[str, StringConstraints(strip_whitespace=True), AfterValidator(_refuse_null)]
+Line = Annotated[str, StringConstraints(strip_whitespace=True), AfterValidator(_one_line)]
 
 
 class Body(BaseModel):

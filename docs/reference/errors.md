@@ -14,6 +14,7 @@ Every `code` the API can return. Add a new one here with the change that adds it
 | `LINK_EXPIRED`           | 410      | The sign-in link or invite was used or is too old                         |
 | `TOO_MANY_LINKS`         | 429      | More than 5 an hour for one address                                       |
 | `ORGANIZATION_NOT_FOUND` | 404      | Doesn't exist, or you aren't in it                                        |
+| `<THING>_NOT_FOUND`      | 404      | `MEMBER_`, `TEAM_`, `INVITE_`, `UPDATE_`                                  |
 | `FORBIDDEN`              | 403      | Your role may not                                                         |
 | `LAST_OWNER`             | 409      | It would leave nobody in charge                                           |
 | `OWN_ROLE`               | 409      | Nobody changes their own role                                             |
@@ -24,13 +25,13 @@ The website itself adds `UNAUTHORIZED` (401) when there is no session, and `UNEX
 
 ## Planned
 
-| Code                  | Status | When                                                                                                                   | Task                     |
-| --------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `<THING>_NOT_FOUND`   | 404    | `UPDATE_`, `FEATURE_`, `POST_`, `COMMENT_`, `MEDIA_`, `NOTE_`, `LAUNCH_`, `CONNECTION_`, `MEMBER_`, `TEAM_`, `INVITE_` | Each                     |
-| `POST_CHANGED`        | 409    | It changed since you opened it. The page asks for the post again and shows both                                        | [13](/build/13-posts)    |
-| `POST_TOO_LONG`       | 422    | Over 3,000 characters when marking it posted                                                                           | [13](/build/13-posts)    |
-| `NOT_YOUR_POST`       | 403    | Only the author does this                                                                                              | [13](/build/13-posts)    |
-| `MEDIA_NOT_SUPPORTED` | 422    | Not a kind of file we take, whatever its name says                                                                     | [15](/build/15-media)    |
-| `MEDIA_TOO_LARGE`     | 413    |                                                                                                                        | [15](/build/15-media)    |
-| `ALREADY_UNDONE`      | 409    |                                                                                                                        | [19](/build/19-drafting) |
-| `CANNOT_UNDO`         | 409    | Something changed since, so undoing would lose it                                                                      | [19](/build/19-drafting) |
+| Code                  | Status | When                                                                            | Task                     |
+| --------------------- | ------ | ------------------------------------------------------------------------------- | ------------------------ |
+| `<THING>_NOT_FOUND`   | 404    | `POST_`, `COMMENT_`, `MEDIA_`, `NOTE_`, `LAUNCH_`, `CONNECTION_`                | Each                     |
+| `POST_CHANGED`        | 409    | It changed since you opened it. The page asks for the post again and shows both | [13](/build/13-posts)    |
+| `POST_TOO_LONG`       | 422    | Over 3,000 characters when marking it posted                                    | [13](/build/13-posts)    |
+| `NOT_YOUR_POST`       | 403    | Only the author does this                                                       | [13](/build/13-posts)    |
+| `MEDIA_NOT_SUPPORTED` | 422    | Not a kind of file we take, whatever its name says                              | [15](/build/15-media)    |
+| `MEDIA_TOO_LARGE`     | 413    |                                                                                 | [15](/build/15-media)    |
+| `ALREADY_UNDONE`      | 409    |                                                                                 | [19](/build/19-drafting) |
+| `CANNOT_UNDO`         | 409    | Something changed since, so undoing would lose it                               | [19](/build/19-drafting) |
