@@ -107,6 +107,8 @@ Hover and press change the colour, never the size or place.
 
 **Lists** have one row shape: who, what, status. The whole row is the button. More loads as you scroll, with no "Show more".
 
+**The list on Write** shows last week and the five after it, by week. Yours or Everyone, and search, stand above it. All posts and Deleted are quiet links under it. On a narrow screen the list and the post are two pages, with back in the header.
+
 **Settings pages** (Profile, Connections, People, Settings) are one centred column, 768 wide. A group is a heading, at most one line under it, and one card. Adding something is the card's last row.
 
 **The editor** is the one raised card on Write. The post looks like it will on LinkedIn, and the tools around it are clearly not part of it. A box under it asks for a change, so writing by hand and asking never mix. Details, Comments and History sit at the side.

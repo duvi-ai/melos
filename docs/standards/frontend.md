@@ -25,15 +25,15 @@ Look here before you build anything.
 | `overlay/`     | `Modal`, `Drawer`, `ConfirmDialog`, `FormDialog`, `OverlayPresence`                                                                                                                                  |
 | `status/`      | `Badge`, `Count`, `Callout`, `NoValue`, `Skeleton`, `SkeletonText`, `SkeletonControl`, `Spinner`                                                                                                     |
 
-| Elsewhere                | Has                                                                                                                                                                                      |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared/lib`             | `useWrite`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, the clock and time zone, `format`, `safeNext`, `isUuid`, `pushSearchParams` |
-| `shared/api`             | `apiFetch` and `openEvents` for the browser, `fetchBackend` for the server, `toResult` and `unpack` for Server Actions, `cursorQuery`                                                    |
-| `shared/session`         | `fetchAsPerson`, `readSession`, `writeSession`, `clearSession`                                                                                                                           |
-| `widgets/app-shell`      | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                                                   |
-| `widgets/auth-shell`     | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                                                |
-| `features/agent-connect` | `ConnectDialog`, how to connect each coding agent                                                                                                                                        |
-| `features/chat`          | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the frame, with no data behind it yet                                                                                                   |
+| Elsewhere                | Has                                                                                                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/lib`             | `useWrite`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, `serial`, `diffWords`, days and weeks, the clock and time zone, `format`, `safeNext`, `isUuid`, `pushSearchParams` |
+| `shared/api`             | `apiFetch` and `openEvents` for the browser, `fetchBackend` for the server, `toResult` and `unpack` for Server Actions, `cursorQuery`                                                                                           |
+| `shared/session`         | `fetchAsPerson`, `readSession`, `writeSession`, `clearSession`                                                                                                                                                                  |
+| `widgets/app-shell`      | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                                                                                          |
+| `widgets/auth-shell`     | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                                                                                       |
+| `features/agent-connect` | `ConnectDialog`, how to connect each coding agent                                                                                                                                                                               |
+| `features/chat`          | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the frame, with no data behind it yet                                                                                                                                          |
 
 If something is nearly right, change it for everyone or ask. Don't copy it.
 

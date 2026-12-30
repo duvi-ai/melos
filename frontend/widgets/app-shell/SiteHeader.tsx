@@ -4,16 +4,23 @@ import { SidebarTrigger } from './SidebarTrigger';
 
 export function SiteHeader({
   title,
+  back,
   actions,
 }: {
   title: ReactNode;
+  back?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
     <WorkspaceHeader
       title={title}
       actions={actions}
-      leading={<SidebarTrigger />}
+      leading={
+        <>
+          <SidebarTrigger />
+          {back}
+        </>
+      }
     />
   );
 }

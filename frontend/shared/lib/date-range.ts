@@ -71,12 +71,16 @@ export function todayKey(timeZone: string, now: Date = new Date()): string {
   return calendarDay(now, timeZone);
 }
 
-function shift(key: string, days: number): string {
+export function shiftDays(key: string, days: number): string {
   return keyOf(timeOf(key) + days * DAY_MS);
 }
 
+export function startOfWeek(key: string): string {
+  return shiftDays(key, -((dateOfKey(key).getUTCDay() + 6) % 7));
+}
+
 function lastDays(today: string, days: number): DateRange {
-  return { from: shift(today, 1 - days), to: today };
+  return { from: shiftDays(today, 1 - days), to: today };
 }
 
 export function presetRange(preset: DateRangePreset, today: string): DateRange {
@@ -91,7 +95,7 @@ export function presetRange(preset: DateRangePreset, today: string): DateRange {
     case 'this-month':
       return { from: `${year}-${month}-01`, to: today };
     case 'last-month': {
-      const end = shift(`${year}-${month}-01`, -1);
+      const end = shiftDays(`${year}-${month}-01`, -1);
       return { from: `${end.slice(0, 7)}-01`, to: end };
     }
     case 'last-90':
@@ -112,7 +116,7 @@ export function rangeDays({ from, to }: DateRange): number {
 export function trailingRange(range: DateRange, days: number): DateRange {
   return rangeDays(range) <= days
     ? range
-    : { from: shift(range.to, 1 - days), to: range.to };
+    : { from: shiftDays(range.to, 1 - days), to: range.to };
 }
 
 function isValidRange(range: DateRange, today: string): boolean {
@@ -155,6 +159,15 @@ function dayLabelOf(key: string): string {
   return dateLabel(zonedTime(new Date(timeOf(key)), 'UTC'));
 }
 
+export function longDayLabel(key: string): string {
+  return dateOfKey(key).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+}
+
 export function spanLabel({ from, to }: DateRange): string {
   if (from === to) return dayLabelOf(from);
   const [start, end] = [dayLabelOf(from), dayLabelOf(to)];
@@ -184,7 +197,7 @@ export function rangeWindow(
   now: Date = new Date(),
 ): { from: string; to: string } {
   const end = Math.min(
-    startOfDay(shift(to, 1), timeZone).getTime() - 1,
+    startOfDay(shiftDays(to, 1), timeZone).getTime() - 1,
     now.getTime(),
   );
   return {
