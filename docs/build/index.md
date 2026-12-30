@@ -30,7 +30,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 - [x] [06 Features and Updates](./06-updates)
 - [x] [07 The MCP Server](./07-mcp)
 - [x] [08 Browser Sign-in for Coding Agents](./08-oauth)
-- [ ] [09 The Updates and Connections Pages](./09-updates-page)
+- [x] [09 The Updates and Connections Pages](./09-updates-page)
 
 **After this:** a team can connect its coding agents and watch the work arrive.
 

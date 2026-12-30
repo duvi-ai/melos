@@ -4,6 +4,11 @@ What changed in each release, for people who run Melos. A new major version mean
 
 ## Unreleased
 
+### 0.9 Updates and Connections pages
+
+- Added the `/updates` feed grouped by day (`DayDivider`), cursor paging on scroll (`ListMore`), search and URL-synced filters (`q`, `feature`, `person`, `days`), shareable detail drawer (`/updates?open=<id>`) with sender-only delete, scroll-aware live update banner (`coalesce` on `update` signals), empty state linking to `/connections`, and loading skeleton.
+- Added the `/connections` settings page listing connected agents and last-used times, a "Connect a coding agent" dialog (Claude Code, Claude, Codex, Cursor, and Another one) with one-time personal key creation ("Use a key instead"), Rename and Remove actions behind the three dots, and loading skeleton.
+
 ### 0.8 Browser sign-in for coding agents
 
 - Moved `httpx==0.29.0` to runtime dependencies and added `app/clients/web.py` (`https` only, port 443, public IPs only, IP-pinned TLS with SNI, up to 3 manual redirects, 10 s timeout, 2 MB limit).
