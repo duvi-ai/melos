@@ -80,9 +80,11 @@ def upgrade() -> None:
         sa.Column("post_id", sa.UUID(), nullable=False),
         sa.Column("user_id", sa.UUID(), nullable=False),
         sa.Column("text", sa.Text(), nullable=False),
+        sa.Column("parent_id", sa.UUID(), nullable=True),
         sa.Column("quote", sa.Text(), nullable=True),
         sa.Column("quote_start", sa.Integer(), nullable=True),
         sa.Column("version_number", sa.Integer(), nullable=True),
+        sa.Column("edited_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("done_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("done_by", sa.UUID(), nullable=True),
         sa.Column("id", sa.UUID(), nullable=False),
@@ -98,6 +100,7 @@ def upgrade() -> None:
             server_default=sa.text("now()"),
             nullable=False,
         ),
+        sa.ForeignKeyConstraint(["parent_id"], ["comments.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["done_by"], ["users.id"], ondelete="SET NULL"),
         sa.ForeignKeyConstraint(["organization_id"], ["organizations.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["post_id"], ["posts.id"], ondelete="CASCADE"),
@@ -108,6 +111,43 @@ def upgrade() -> None:
         "ix_comments_org_post_created_id",
         "comments",
         ["organization_id", "post_id", sa.text("created_at DESC"), sa.text("id DESC")],
+    )
+    op.create_index(
+        "ix_comments_parent_created_id",
+        "comments",
+        ["parent_id", "created_at", "id"],
+        postgresql_where=sa.text("parent_id IS NOT NULL"),
+    )
+    op.create_table(
+        "comment_reactions",
+        sa.Column("organization_id", sa.UUID(), nullable=False),
+        sa.Column("comment_id", sa.UUID(), nullable=False),
+        sa.Column("user_id", sa.UUID(), nullable=False),
+        sa.Column("kind", sa.Text(), nullable=False),
+        sa.Column("id", sa.UUID(), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "kind IN ('thumbs_up', 'heart', 'laugh', 'party', 'eyes')",
+            name="ck_comment_reactions_kind",
+        ),
+        sa.ForeignKeyConstraint(["comment_id"], ["comments.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(["organization_id"], ["organizations.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
+        sa.PrimaryKeyConstraint("id"),
+        sa.UniqueConstraint(
+            "comment_id", "user_id", "kind", name="uq_comment_reactions_comment_user_kind"
+        ),
     )
     op.create_table(
         "post_events",

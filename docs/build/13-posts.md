@@ -9,9 +9,9 @@
 
 ## Build
 
-1. **Migration `0009_posts`:** `posts`, `post_versions`, `post_events`, `post_updates`, `comments`. `media_ids` stays empty until task 15, and `launch_id` comes in task 24.
+1. **Migration `0009_posts`:** `posts`, `post_versions`, `post_events`, `post_updates`, `comments`, `comment_reactions`. `media_ids` stays empty until task 15, and `launch_id` comes in task 25.
 2. **`posts/service.py`:** create, plan, move, save the text, restore, copied, posted, not posted, delete, bring back, history.
-3. **`comments/`:** add, list, done, open again, delete.
+3. **`comments/`:** add, reply, change, react, list, done, open again, delete.
 4. **The routes** under "Posts", except media.
 5. **Signals** `post` and `comment`.
 6. **`posts.search`** is filled by the service each time a version becomes the current one, and the job from task 11 then makes `posts.embedding`.
@@ -51,6 +51,9 @@ By hand, with two people and `curl`:
 - [x] Restore version 1 of 3: there are four now, and the text is the first.
 - [x] Mark it posted, edit it, look at `posted_text`.
 - [x] Someone else can read and comment, and can't edit, move, delete or see the history.
+- [x] A reply to a reply lands under the first comment. A reply to a finished comment opens it again.
+- [x] Twelve presses on the same reaction at once count as one.
+- [x] Done, two replies and a reaction at the same moment, 25 times: no error and no reply lost. Deleting a comment while someone replies: the reply is refused or goes with it.
 - [x] Delete and bring back, with its comments.
 - [x] A post with an emoji, Hindi, and three blank lines comes back exactly the same.
 
@@ -58,5 +61,5 @@ By hand, with two people and `curl`:
 
 - **"Has anything happened since?" by the clock is wrong.** A request that waited for the lock carries the time it started, so a copy could look older than the save before it. Events now name the version they happened to.
 - **`posts/` can't ask `organizations/` or `updates/`,** because both lead back to it. [Structure](/standards/structure#who-may-call-whom) says how it gets what it needs.
-- **`post_updates` has no route yet.** The agent fills it from [task 20](./20-planning) on, through `posts.create`.
-- **Speed,** on a laptop with 200 people and 10,000 posts of 8 versions each: a week with 300 posts takes 10 ms, a save while typing 9 ms, a search 35 ms.
+- **`post_updates` has no route yet.** The agent fills it from [task 21](./21-planning) on, through `posts.create`.
+- **Speed,** on a laptop with 200 people and 10,000 posts of 8 versions each: a week with 300 posts takes 10 ms, a save while typing 9 ms, a search 35 ms. A page of 25 comments with 500 replies and their reactions takes 20 ms.

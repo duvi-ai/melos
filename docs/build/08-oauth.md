@@ -26,7 +26,7 @@ This is the most delicate task here. Take your time, and ask for a review early.
    | `register_client`                                        | Raises `NotImplementedError`                                               |
 
 3. **`oauth/router.py`:** the routes from `create_auth_routes(...)` under `/oauth`, and **our own** `/.well-known/oauth-authorization-server`: the SDK's `build_metadata(...)`, with `issuer`, `client_id_metadata_document_supported=True` and `token_endpoint_auth_methods_supported=["none"]` set.
-4. **`clients/web.py`:** opens an address safely. It needs `httpx`, which moves from the development packages to the real ones. Task 22 uses it too.
+4. **`clients/web.py`:** opens an address safely. It needs `httpx`, which moves from the development packages to the real ones. Task 23 uses it too.
 5. **The Allow page,** `/connect/[id]`: who is asking, which organization, what it may do, Allow and Cancel. Allow makes the connection and the code.
 6. **The token check** from task 07 now also knows access tokens.
 7. **A cleaning job** for old codes, requests and tokens.

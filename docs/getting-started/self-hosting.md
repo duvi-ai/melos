@@ -1,7 +1,7 @@
 # Self-hosting
 
 ::: warning There is no release yet
-This page is finished by [task 26](/build/26-release). It already says what is decided, so nothing built before then gets in its way.
+This page is finished by [task 27](/build/27-release). It already says what is decided, so nothing built before then gets in its way.
 :::
 
 ## What you will need

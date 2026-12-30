@@ -39,4 +39,4 @@ Rules:
 
 ## The bell
 
-It lists what needs this person: a new comment on their post, and a question that waits for an answer. It has no table. The list is read from open comments and posts each time, so an entry goes away when the matter is dealt with. Only `bell_opened_at` is saved, for the count.
+It lists what needs this person: a new comment on their post, a reply under a comment they wrote or answered, and a question that waits for an answer. A reaction is not in it. It has no table. The list is read from open comments and posts each time, so an entry goes away when the matter is dealt with. Only `bell_opened_at` is saved, for the count.

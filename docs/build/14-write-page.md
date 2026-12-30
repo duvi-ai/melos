@@ -18,7 +18,7 @@ This is the biggest screen. Two pull requests are fine: the list and the editor 
    - On `POST_CHANGED`, both versions side by side, and the person picks or joins them.
 3. **After copying:** "I've posted it". Not a pop-up, only the button that comes next.
 4. **Details:** the day, with a way to move it, the reason for the day, and the updates it was written from.
-5. **Comments:** on the post or on selected words, Done, and the finished ones folded away. Pressing one marks its words.
+5. **Comments:** on the post or on selected words, replies, reactions, Done, and the finished ones folded away. Pressing one marks its words. Change and delete your own. Deleting one with replies asks first and says how many go with it.
 6. **History:** every version and event, what changed, Restore.
 7. **Someone else's post:** the same page, to read and comment.
 8. **The welcome:** keep the `Melos` that `/write?welcome` shows once, right after setup.
@@ -41,6 +41,7 @@ This is the biggest screen. Two pull requests are fine: the list and the editor 
 - [ ] Write a post, reload, and nothing is missing. Close the tab right after typing, and it is still there.
 - [ ] The same post in two tabs, typing in both: nothing is lost, and it is clear what happened.
 - [ ] Paste a copied post into LinkedIn's box, without posting it. The line breaks are the same.
+- [ ] Two people reply and react at once, and both see all of it without reloading. A half typed reply is still there.
 - [ ] A comment on words that then change, change back, and appear twice.
 - [ ] Undo and redo, by button and by key.
 - [ ] All of it on a real phone, with its own keyboard open.

@@ -1,4 +1,4 @@
-# 22 Reading the Web
+# 23 Reading the Web
 
 **Goal:** the agent can search the web and read a page, and a page can't make it do anything.
 

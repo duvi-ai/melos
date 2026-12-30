@@ -1,4 +1,4 @@
-# 20 Planning
+# 21 Planning
 
 **Goal:** the agent notices finished work, picks a day, writes, and says so in one message. Or says nothing.
 

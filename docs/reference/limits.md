@@ -58,6 +58,7 @@ A post may be saved while it is too long, up to 10,000 characters, so nobody los
 | Messages it sends without being asked           | 1 a day                                 |
 | Tries of a failing job                          | 5                                       |
 | Sign-in links for one address                   | 5 an hour                               |
+| Replies under one comment                       | 100                                     |
 | People in one launch                            | 8                                       |
 | What a model may write in one call, for a draft | 8,000 tokens, 16,000, thinking included |
 | What a model in Ollama gets to read and write   | 32,768 tokens, or less if it can't      |

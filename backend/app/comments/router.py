@@ -1,29 +1,44 @@
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Response
 
 from app.comments import service as comments
-from app.comments.schemas import CommentIn, CommentListOut, CommentOut
+from app.comments.schemas import (
+    CommentIn,
+    CommentOut,
+    CommentTextIn,
+    ReactionKind,
+    ThreadListOut,
+    ThreadOut,
+)
 from app.database import Session
 from app.organizations.dependencies import CurrentMember
 from app.schemas import Data
-from app.users.schemas import PersonOut
 
 router = APIRouter(tags=["comments"])
 
 
-def _comment(row: comments.CommentRow) -> CommentOut:
-    comment, author = row
-    return CommentOut(
-        id=comment.id,
-        author=PersonOut.model_validate(author),
-        text=comment.text,
+def _comment(said: comments.Said) -> dict[str, Any]:
+    return {
+        "id": said.comment.id,
+        "author": said.author,
+        "text": said.comment.text,
+        "reactions": said.reactions,
+        "edited_at": said.comment.edited_at,
+        "created_at": said.comment.created_at,
+    }
+
+
+def _thread(thread: comments.Thread) -> ThreadOut:
+    comment = thread.first.comment
+    return ThreadOut(
+        **_comment(thread.first),
         quote=comment.quote,
         quote_start=comment.quote_start,
         version_number=comment.version_number,
         done_at=comment.done_at,
-        created_at=comment.created_at,
+        replies=[CommentOut(**_comment(reply)) for reply in thread.replies],
     )
 
 
@@ -34,7 +49,7 @@ async def list_comments(
     post_id: UUID,
     offset_id: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
-) -> Data[CommentListOut]:
+) -> Data[ThreadListOut]:
     rows, has_more, next_offset_id = await comments.list_page(
         session,
         member.organization_id,
@@ -44,8 +59,8 @@ async def list_comments(
         limit=limit,
     )
     return Data(
-        data=CommentListOut(
-            comments=[_comment(row) for row in rows],
+        data=ThreadListOut(
+            comments=[_thread(row) for row in rows],
             has_more=has_more,
             next_offset_id=next_offset_id,
         )
@@ -55,9 +70,9 @@ async def list_comments(
 @router.post("/organizations/{organization_id}/posts/{post_id}/comments", status_code=201)
 async def add_comment(
     session: Session, member: CurrentMember, post_id: UUID, body: CommentIn
-) -> Data[CommentOut]:
+) -> Data[ThreadOut]:
     return Data(
-        data=_comment(
+        data=_thread(
             await comments.add(
                 session,
                 member.organization_id,
@@ -72,12 +87,62 @@ async def add_comment(
     )
 
 
+@router.post("/organizations/{organization_id}/comments/{comment_id}/replies", status_code=201)
+async def reply_to_comment(
+    session: Session, member: CurrentMember, comment_id: UUID, body: CommentTextIn
+) -> Data[ThreadOut]:
+    return Data(
+        data=_thread(
+            await comments.reply(
+                session, member.organization_id, member.user_id, comment_id, text=body.text
+            )
+        )
+    )
+
+
+@router.patch("/organizations/{organization_id}/comments/{comment_id}")
+async def change_comment(
+    session: Session, member: CurrentMember, comment_id: UUID, body: CommentTextIn
+) -> Data[ThreadOut]:
+    return Data(
+        data=_thread(
+            await comments.change_text(
+                session, member.organization_id, member.user_id, comment_id, text=body.text
+            )
+        )
+    )
+
+
+@router.put("/organizations/{organization_id}/comments/{comment_id}/reactions/{kind}")
+async def react_to_comment(
+    session: Session, member: CurrentMember, comment_id: UUID, kind: ReactionKind
+) -> Data[ThreadOut]:
+    return Data(
+        data=_thread(
+            await comments.react(session, member.organization_id, member.user_id, comment_id, kind)
+        )
+    )
+
+
+@router.delete("/organizations/{organization_id}/comments/{comment_id}/reactions/{kind}")
+async def take_back_reaction(
+    session: Session, member: CurrentMember, comment_id: UUID, kind: ReactionKind
+) -> Data[ThreadOut]:
+    return Data(
+        data=_thread(
+            await comments.take_back_reaction(
+                session, member.organization_id, member.user_id, comment_id, kind
+            )
+        )
+    )
+
+
 @router.post("/organizations/{organization_id}/comments/{comment_id}/done")
 async def mark_comment_done(
     session: Session, member: CurrentMember, comment_id: UUID
-) -> Data[CommentOut]:
+) -> Data[ThreadOut]:
     return Data(
-        data=_comment(
+        data=_thread(
             await comments.mark_done(session, member.organization_id, member.user_id, comment_id)
         )
     )
@@ -86,9 +151,9 @@ async def mark_comment_done(
 @router.post("/organizations/{organization_id}/comments/{comment_id}/reopen")
 async def reopen_comment(
     session: Session, member: CurrentMember, comment_id: UUID
-) -> Data[CommentOut]:
+) -> Data[ThreadOut]:
     return Data(
-        data=_comment(
+        data=_thread(
             await comments.reopen(session, member.organization_id, member.user_id, comment_id)
         )
     )

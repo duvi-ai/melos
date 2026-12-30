@@ -20,6 +20,7 @@ flowchart LR
 | Wake                                                                         | When                                                                               | Uses a model             |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------ |
 | The person writes                                                            | At once                                                                            | Yes                      |
+| The person writes `@melos` in a comment on their own post                    | At once. See [Posts](/architecture/posts#asking-melos-in-a-comment)                | Yes                      |
 | New updates                                                                  | 30 minutes after the last one, so ten updates are one wake                         | Yes                      |
 | A teammate books or moves a post on the same feature within 2 days of theirs | At once                                                                            | Yes                      |
 | Morning check                                                                | 08:00 in the person's time zone. Looks at today and tomorrow: is everything ready? | Only if something is off |

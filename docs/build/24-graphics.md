@@ -1,4 +1,4 @@
-# 23 Graphics
+# 24 Graphics
 
 **Goal:** a post can have a picture made from its own words, in a few fixed designs. The agent can make one, and look at any image.
 

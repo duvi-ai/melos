@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import Field, StringConstraints, model_validator
@@ -7,11 +7,13 @@ from pydantic import Field, StringConstraints, model_validator
 from app.schemas import Body, Out
 from app.users.schemas import PersonOut
 
+ReactionKind = Literal["thumbs_up", "heart", "laugh", "party", "eyes"]
+CommentText = Annotated[str, Field(min_length=1, max_length=400)]
 Quote = Annotated[str, StringConstraints(strip_whitespace=False, min_length=1, max_length=160)]
 
 
 class CommentIn(Body):
-    text: Annotated[str, Field(min_length=1, max_length=400)]
+    text: CommentText
     version_number: Annotated[int, Field(ge=1)] | None = None
     quote: Quote | None = None
     quote_start: Annotated[int, Field(ge=0, lt=2**31)] | None = None
@@ -24,18 +26,34 @@ class CommentIn(Body):
         return self
 
 
+class CommentTextIn(Body):
+    text: CommentText
+
+
+class ReactionOut(Out):
+    kind: ReactionKind
+    count: int
+    mine: bool
+
+
 class CommentOut(Out):
     id: UUID
     author: PersonOut
     text: str
+    reactions: list[ReactionOut]
+    edited_at: datetime | None
+    created_at: datetime
+
+
+class ThreadOut(CommentOut):
     quote: str | None
     quote_start: int | None
     version_number: int | None
     done_at: datetime | None
-    created_at: datetime
+    replies: list[CommentOut]
 
 
-class CommentListOut(Out):
-    comments: list[CommentOut]
+class ThreadListOut(Out):
+    comments: list[ThreadOut]
     has_more: bool
     next_offset_id: UUID | None

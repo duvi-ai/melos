@@ -53,20 +53,24 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 
 Only the author changes a post. Everyone in the organization reads it and comments.
 
-| Route                                                                            | Does                                                                                                                                                      | Since                    |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `GET O/posts?from=&to=&user_id=&team_id=`                                        | Everything planned in those days, at most 6 weeks, all at once. For Write and Calendar                                                                    | Now                      |
-| `GET O/posts?query=&user_id=&state=`                                             | The list of all posts, newest first by `created_at`, in pages. With `query`, the best 20. `state=deleted` for your own deleted ones                       | Now                      |
-| `POST O/posts`                                                                   | An empty one, or one with a topic and a day                                                                                                               | Now                      |
-| `GET O/posts/{post_id}`, `PATCH`, `DELETE`                                       | `PATCH` changes the topic or the day                                                                                                                      | Now                      |
-| `PUT O/posts/{post_id}/text`                                                     | Saves the text. `based_on` is the `version_id` and `updated_at` the page last saw, or `null` before the first text. Media come with [15](/build/15-media) | Now                      |
-| `POST O/posts/{post_id}/copied`, `/posted`, `/not-posted`, `/recover`            |                                                                                                                                                           | Now                      |
-| `GET O/posts/{post_id}/history`                                                  | The author only. Versions and what happened to the post in one list, newest first, in pages                                                               | Now                      |
-| `POST O/posts/{post_id}/versions/{version_id}/restore`                           |                                                                                                                                                           | Now                      |
-| `GET O/posts/{post_id}/comments`, `POST`                                         |                                                                                                                                                           | Now                      |
-| `POST O/comments/{comment_id}/done`, `/reopen`, `DELETE O/comments/{comment_id}` |                                                                                                                                                           | Now                      |
-| `POST O/media`, `GET O/media/{media_id}`, `PATCH`                                | Upload, the file itself, its description                                                                                                                  | [15](/build/15-media)    |
-| `POST O/graphics`, `PATCH O/graphics/{media_id}`                                 | Makes a graphic from a template and words, or changes its words                                                                                           | [23](/build/23-graphics) |
+| Route                                                                 | Does                                                                                                                                                      | Since                           |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `GET O/posts?from=&to=&user_id=&team_id=`                             | Everything planned in those days, at most 6 weeks, all at once. For Write and Calendar                                                                    | Now                             |
+| `GET O/posts?query=&user_id=&state=`                                  | The list of all posts, newest first by `created_at`, in pages. With `query`, the best 20. `state=deleted` for your own deleted ones                       | Now                             |
+| `POST O/posts`                                                        | An empty one, or one with a topic and a day                                                                                                               | Now                             |
+| `GET O/posts/{post_id}`, `PATCH`, `DELETE`                            | `PATCH` changes the topic or the day                                                                                                                      | Now                             |
+| `PUT O/posts/{post_id}/text`                                          | Saves the text. `based_on` is the `version_id` and `updated_at` the page last saw, or `null` before the first text. Media come with [15](/build/15-media) | Now                             |
+| `POST O/posts/{post_id}/copied`, `/posted`, `/not-posted`, `/recover` |                                                                                                                                                           | Now                             |
+| `GET O/posts/{post_id}/history`                                       | The author only. Versions and what happened to the post in one list, newest first, in pages                                                               | Now                             |
+| `POST O/posts/{post_id}/versions/{version_id}/restore`                |                                                                                                                                                           | Now                             |
+| `GET O/posts/{post_id}/comments`, `POST`                              | The first comments, newest first, in pages. Each brings all its replies, oldest first, and the reactions                                                  | Now                             |
+| `POST O/comments/{comment_id}/replies`                                | Also opens it again                                                                                                                                       | Now                             |
+| `PATCH O/comments/{comment_id}`, `DELETE`                             | Only your own                                                                                                                                             | Now                             |
+| `PUT O/comments/{comment_id}/reactions/{kind}`, `DELETE`              | Your own reaction. Twice is the same as once                                                                                                              | Now                             |
+| `POST O/comments/{comment_id}/done`, `/reopen`                        | The author of the post, on a first comment                                                                                                                | Now                             |
+| `POST O/comments/{comment_id}/ask`                                    | The author of the post lets Melos act on it, or tries again                                                                                               | [20](/build/20-ask-in-comments) |
+| `POST O/media`, `GET O/media/{media_id}`, `PATCH`                     | Upload, the file itself, its description                                                                                                                  | [15](/build/15-media)           |
+| `POST O/graphics`, `PATCH O/graphics/{media_id}`                      | Makes a graphic from a template and words, or changes its words                                                                                           | [24](/build/24-graphics)        |
 
 ## You and your agent
 
@@ -82,8 +86,8 @@ Only the author changes a post. Everyone in the organization reads it and commen
 | `POST O/messages/{message_id}/retry`                                          | After "Unable to reply"                                                              | [17](/build/17-agent)      |
 | `POST O/actions/{action_id}/undo`                                             |                                                                                      | [19](/build/19-drafting)   |
 | `GET O/bell`, `POST O/bell/opened`                                            |                                                                                      | [14](/build/14-write-page) |
-| `GET O/launches`, `POST`, `GET O/launches/{launch_id}`, `PATCH`, `DELETE`     | Leads and up change                                                                  | [24](/build/24-launches)   |
-| `GET O/launches/{launch_id}/suggestions`, `PUT O/launches/{launch_id}/people` | Leads and up                                                                         | [24](/build/24-launches)   |
+| `GET O/launches`, `POST`, `GET O/launches/{launch_id}`, `PATCH`, `DELETE`     | Leads and up change                                                                  | [25](/build/25-launches)   |
+| `GET O/launches/{launch_id}/suggestions`, `PUT O/launches/{launch_id}/people` | Leads and up                                                                         | [25](/build/25-launches)   |
 
 ## For coding agents
 
@@ -101,4 +105,4 @@ At the root, because the [MCP spec](https://modelcontextprotocol.io/specificatio
 | Route                     | On                              | Since                    |
 | ------------------------- | ------------------------------- | ------------------------ |
 | `GET /healthz`            | Frontend                        | Now                      |
-| `POST /internal/graphics` | Frontend, called by the backend | [23](/build/23-graphics) |
+| `POST /internal/graphics` | Frontend, called by the backend | [24](/build/24-graphics) |

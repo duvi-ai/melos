@@ -24,6 +24,7 @@ Every `code` the API can return. Add a new one here with the change that adds it
 | `POST_CHANGED`           | 409      | It changed since you opened it. The page asks for the post again and shows both          |
 | `POST_TOO_LONG`          | 422      | Over 3,000 characters when marking it posted                                             |
 | `NOT_YOUR_POST`          | 403      | Only the author does this                                                                |
+| `TOO_MANY_REPLIES`       | 409      | A comment has 100 replies                                                                |
 
 The website itself adds `UNAUTHORIZED` (401) when there is no session, and `UNEXPECTED_RESPONSE` when the answer isn't ours.
 
