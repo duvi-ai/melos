@@ -8,4 +8,5 @@ function required(name: string): string {
 
 export const backendUrl = () => required('BACKEND_URL');
 export const publicUrl = () => required('PUBLIC_URL');
+export const mcpUrl = () => `${publicUrl()}/mcp`;
 export const secretKey = () => required('SECRET_KEY');

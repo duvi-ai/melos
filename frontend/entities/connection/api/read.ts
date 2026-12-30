@@ -1,12 +1,13 @@
 import 'server-only';
 
 import { fetchAsPerson } from '@/shared/session';
-import type { ConnectionList } from '../model/types';
+import type { Connection } from '../model/types';
 
-export function readConnections(
+export async function readConnections(
   organizationId: string,
-): Promise<ConnectionList> {
-  return fetchAsPerson(
-    `/organizations/${encodeURIComponent(organizationId)}/connections`,
+): Promise<Connection[]> {
+  const { connections } = await fetchAsPerson<{ connections: Connection[] }>(
+    `/organizations/${organizationId}/connections`,
   );
+  return connections;
 }

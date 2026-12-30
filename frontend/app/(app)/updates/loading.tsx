@@ -1,5 +1,1 @@
-import { UpdatesSkeleton } from '@/views/updates';
-
-export default function UpdatesLoading() {
-  return <UpdatesSkeleton />;
-}
+export { UpdatesSkeleton as default } from '@/views/updates';

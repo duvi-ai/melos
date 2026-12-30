@@ -1,8 +1,8 @@
 import {
+  Activity,
   CalendarDays,
   Plug,
   Rocket,
-  Rss,
   SlidersHorizontal,
   SquarePen,
   UserRound,
@@ -21,7 +21,7 @@ export const NAV: readonly NavGroup[] = [
       { label: 'Write', href: '/write', Icon: SquarePen },
       { label: 'Calendar', href: '/calendar', Icon: CalendarDays },
       { label: 'Launches', href: '/launches', Icon: Rocket },
-      { label: 'Updates', href: '/updates', Icon: Rss },
+      { label: 'Updates', href: '/updates', Icon: Activity },
     ],
   },
   {

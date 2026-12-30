@@ -1,14 +1,8 @@
-export type ConnectionItem = {
+export type Connection = {
   id: string;
   name: string;
   last_used_at: string | null;
   created_at: string;
 };
 
-export type ConnectionCreated = ConnectionItem & {
-  key: string;
-};
-
-export type ConnectionList = {
-  connections: ConnectionItem[];
-};
+export type CreatedConnection = Connection & { key: string };

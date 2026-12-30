@@ -1,0 +1,32 @@
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.steps > li {
+  min-width: 0;
+}
+
+.steps > li > div {
+  margin-top: var(--space-2);
+}
+
+.note {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.other {
+  margin-left: calc(var(--space-2) * -1);
+}

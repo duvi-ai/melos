@@ -1,31 +1,11 @@
+import { readFeatures } from '@/entities/feature/server';
 import { readMembers } from '@/entities/member/server';
 import { readCurrent } from '@/entities/session/server';
-import type { DaysFilter, UpdateFilters } from '@/entities/update';
-import {
-  readFeatures,
-  readUpdate,
-  readUpdates,
-} from '@/entities/update/server';
-import { todayKey } from '@/shared/lib/date-range';
-import { SEARCH_PARAM, readSearchText } from '@/shared/lib/search-text';
+import { readUpdateFilters } from '@/entities/update';
+import { readUpdate, readUpdates } from '@/entities/update/server';
+import { mcpUrl } from '@/shared/config/env';
+import { isUuid } from '@/shared/lib/uuid';
 import { UpdatesView } from '@/views/updates';
-
-function one(value: string | string[] | undefined): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-function parseDays(value: string): DaysFilter {
-  if (value === '7' || value === '30' || value === '90') return value;
-  return 'all';
-}
-
-function fromDayFor(days: DaysFilter, timeZone: string): string | null {
-  if (days === 'all') return null;
-  const today = todayKey(timeZone);
-  const startMs = Date.parse(`${today}T00:00:00.000Z`);
-  const offset = (Number(days) - 1) * 86_400_000;
-  return new Date(startMs - offset).toISOString().slice(0, 10);
-}
 
 export default async function UpdatesPage({
   searchParams,
@@ -34,40 +14,25 @@ export default async function UpdatesPage({
   if (!current?.organization) return null;
 
   const { me, organization } = current;
-  const query = readSearchText(params[SEARCH_PARAM]) ?? '';
-  const featureId = one(params.feature);
-  const userId = one(params.person);
-  const days = parseDays(one(params.days));
-  const openId = one(params.open) || null;
-  const fromDay = fromDayFor(days, organization.time_zone);
-
-  const filters: UpdateFilters = { query, featureId, userId, days, fromDay };
-
-  const [firstPage, featureList, memberPage, initialOpenUpdate] =
-    await Promise.all([
-      readUpdates(organization.id, {
-        query,
-        featureId,
-        userId,
-        fromDay,
-        limit: 25,
-      }),
-      readFeatures(organization.id),
-      readMembers(organization.id, null),
-      openId ? readUpdate(organization.id, openId) : Promise.resolve(null),
-    ]);
+  const filters = readUpdateFilters(params, organization.time_zone);
+  const [first, features, members, opened] = await Promise.all([
+    readUpdates(organization.id, filters),
+    readFeatures(organization.id),
+    readMembers(organization.id, null),
+    isUuid(params.open) ? readUpdate(organization.id, params.open) : null,
+  ]);
 
   return (
     <UpdatesView
       key={organization.id}
       organizationId={organization.id}
-      currentUserId={me.id}
-      firstPage={firstPage}
-      features={featureList.features}
-      members={memberPage.members}
+      personId={me.id}
+      mcpUrl={mcpUrl()}
       filters={filters}
-      initialOpenUpdate={initialOpenUpdate}
-      openId={openId}
+      first={first}
+      features={features}
+      members={members}
+      opened={opened}
     />
   );
 }

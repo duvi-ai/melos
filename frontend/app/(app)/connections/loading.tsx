@@ -1,5 +1,1 @@
-import { ConnectionsSkeleton } from '@/views/connections';
-
-export default function ConnectionsLoading() {
-  return <ConnectionsSkeleton />;
-}
+export { ConnectionsSkeleton as default } from '@/views/connections';

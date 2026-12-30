@@ -1,1 +1,1 @@
-export { readFeatures, readUpdate, readUpdates } from './api/read';
+export { readUpdate, readUpdates } from './api/read';

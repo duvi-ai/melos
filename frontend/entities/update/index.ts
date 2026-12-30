@@ -1,10 +1,8 @@
-export type {
-  DaysFilter,
-  FeatureItem,
-  FeatureList,
-  UpdateFeature,
-  UpdateFilters,
-  UpdateItem,
-  UpdatePage,
-  UpdatePerson,
-} from './model/types';
+export { updatePath, updatesPath } from './api/path';
+export {
+  UPDATE_DAYS,
+  isFiltered,
+  readUpdateFilters,
+  type UpdateFilters,
+} from './model/filters';
+export type { Update, UpdatePage } from './model/types';

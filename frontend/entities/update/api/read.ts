@@ -1,50 +1,26 @@
 import 'server-only';
 
 import { isApiError } from '@/shared/api/api-error';
-import { cursorQuery } from '@/shared/api/cursor';
 import { fetchAsPerson } from '@/shared/session';
-import type { FeatureList, UpdateItem, UpdatePage } from '../model/types';
+import type { UpdateFilters } from '../model/filters';
+import type { Update, UpdatePage } from '../model/types';
+import { updatePath, updatesPath } from './path';
 
 export function readUpdates(
   organizationId: string,
-  options: {
-    query?: string;
-    featureId?: string;
-    userId?: string;
-    fromDay?: string | null;
-    limit?: number;
-  } = {},
+  filters: UpdateFilters,
 ): Promise<UpdatePage> {
-  const search = cursorQuery({
-    limit: options.limit ?? 25,
-    params: {
-      query: options.query || undefined,
-      feature_id: options.featureId || undefined,
-      user_id: options.userId || undefined,
-      from: options.fromDay || undefined,
-    },
-  });
-  return fetchAsPerson(
-    `/organizations/${encodeURIComponent(organizationId)}/updates${search}`,
-  );
+  return fetchAsPerson(updatesPath(organizationId, filters));
 }
 
 export async function readUpdate(
   organizationId: string,
   updateId: string,
-): Promise<UpdateItem | null> {
+): Promise<Update | null> {
   try {
-    return await fetchAsPerson<UpdateItem>(
-      `/organizations/${encodeURIComponent(organizationId)}/updates/${encodeURIComponent(updateId)}`,
-    );
+    return await fetchAsPerson<Update>(updatePath(organizationId, updateId));
   } catch (error) {
     if (isApiError(error) && error.status === 404) return null;
     throw error;
   }
-}
-
-export function readFeatures(organizationId: string): Promise<FeatureList> {
-  return fetchAsPerson(
-    `/organizations/${encodeURIComponent(organizationId)}/features`,
-  );
 }

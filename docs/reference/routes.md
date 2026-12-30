@@ -40,14 +40,14 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 
 ## Work
 
-| Route                                                 | Does                                                    | Since                  |
-| ----------------------------------------------------- | ------------------------------------------------------- | ---------------------- |
-| `GET O/features`                                      |                                                         | Now                    |
-| `GET O/updates?query=&feature_id=&user_id=&from=&to=` |                                                         | Now                    |
-| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                              | Now                    |
-| `GET O/updates/{update_id}/close`                     | The closest others                                      | [11](/build/11-search) |
-| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once | Now                    |
-| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                         | Now                    |
+| Route                                                 | Does                                                              | Since                  |
+| ----------------------------------------------------- | ----------------------------------------------------------------- | ---------------------- |
+| `GET O/features`                                      |                                                                   | Now                    |
+| `GET O/updates?query=&feature_id=&user_id=&from=&to=` | `query` looks in the text, the feature and the name of the sender | Now                    |
+| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                                        | Now                    |
+| `GET O/updates/{update_id}/close`                     | The closest others                                                | [11](/build/11-search) |
+| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once           | Now                    |
+| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                                   | Now                    |
 
 ## Posts
 

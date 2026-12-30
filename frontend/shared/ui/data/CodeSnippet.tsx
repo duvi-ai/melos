@@ -12,10 +12,8 @@ export function CodeSnippet({
 }) {
   return (
     <div className={styles.wrap}>
-      <div className={styles.box}>
-        <pre className={styles.code}>{code}</pre>
-        <CopyButton className={styles.copy} text={code} label={label} />
-      </div>
+      <pre className={styles.code}>{code}</pre>
+      <CopyButton className={styles.copy} text={code} label={label} />
       {caption && <p className={styles.caption}>{caption}</p>}
     </div>
   );

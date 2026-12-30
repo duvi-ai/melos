@@ -1,38 +1,31 @@
-import { Skeleton } from '@/shared/ui/status/Skeleton';
-import { SkeletonControl } from '@/shared/ui/status/SkeletonControl';
+import { RowList, RowSkeleton } from '@/shared/ui/data/Row';
+import {
+  SettingsCard,
+  SettingsLayout,
+} from '@/shared/ui/layout/SettingsSection';
 import { SkeletonText } from '@/shared/ui/status/SkeletonText';
 import { PageBody, SiteHeader } from '@/widgets/app-shell';
-import styles from './UpdatesView.module.css';
+import styles from './updates.module.css';
+
+const ROWS = 8;
 
 export function UpdatesSkeleton() {
   return (
     <>
       <SiteHeader title="Updates" />
-      <PageBody layout="settings">
-        <div className={styles.skeletonWrap} aria-busy="true">
-          <div className={styles.skeletonToolbar}>
-            <SkeletonControl width="16rem" />
-            <SkeletonControl width="8rem" />
-            <SkeletonControl width="8rem" />
+      <PageBody flush layout="settings">
+        <SettingsLayout busy>
+          <div className={styles.day}>
+            <SkeletonText width="4rem" size="meta" />
+            <SettingsCard>
+              <RowList>
+                {Array.from({ length: ROWS }, (_, index) => (
+                  <RowSkeleton key={index} />
+                ))}
+              </RowList>
+            </SettingsCard>
           </div>
-          <SkeletonText width="5rem" size="small" />
-          <div className={styles.rows}>
-            {[0, 1, 2, 3, 4].map((index) => (
-              <div key={index} className={styles.skeletonRow}>
-                <Skeleton
-                  width="2rem"
-                  height="2rem"
-                  radius="var(--radius-round)"
-                />
-                <div className={styles.rowBody}>
-                  <SkeletonText width="80%" size="small" />
-                  <SkeletonText width="35%" size="small" />
-                </div>
-                <SkeletonText width="3rem" size="small" />
-              </div>
-            ))}
-          </div>
-        </div>
+        </SettingsLayout>
       </PageBody>
     </>
   );

@@ -5,6 +5,7 @@ from sqlalchemy import ColumnElement, Select, any_, delete, func, or_, select, t
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.features.models import Feature
+from app.organizations.models import Membership
 from app.updates.models import Update
 from app.users.models import User
 
@@ -30,9 +31,19 @@ def _matches(organization_id: UUID, query: str) -> ColumnElement[bool]:
         )
         .scalar_subquery()
     )
+    named_people = (
+        select(User.id)
+        .join(Membership, Membership.user_id == User.id)
+        .where(
+            Membership.organization_id == organization_id,
+            func.to_tsvector("simple", User.name).op("@@")(queries[0][1]),
+        )
+        .scalar_subquery()
+    )
     return or_(
         *(Update.search.op("@@")(ask) for _, ask in queries),
         Update.feature_id == any_(func.array(named_features)),
+        Update.user_id == any_(func.array(named_people)),
     )
 
 

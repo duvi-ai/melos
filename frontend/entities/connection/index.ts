@@ -1,5 +1,1 @@
-export type {
-  ConnectionCreated,
-  ConnectionItem,
-  ConnectionList,
-} from './model/types';
+export type { Connection, CreatedConnection } from './model/types';
