@@ -11,9 +11,11 @@ from app.database import engine
 from app.errors import install_error_handlers
 from app.events.router import router as events_router
 from app.events.service import close_redis
+from app.features.router import router as features_router
 from app.health.router import router as health_router
 from app.organizations.router import router as organizations_router
 from app.request_id import RequestId
+from app.updates.router import router as updates_router
 from app.users.router import router as users_router
 
 logging.basicConfig(level=logging.INFO)
@@ -39,3 +41,5 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(organizations_router)
 app.include_router(events_router)
+app.include_router(features_router)
+app.include_router(updates_router)

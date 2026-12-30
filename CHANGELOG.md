@@ -4,6 +4,12 @@ What changed in each release, for people who run Melos. A new major version mean
 
 ## Unreleased
 
+### 0.6 Updates
+
+- Added `connections`, `features`, and `updates` (with generated `search` vector using `simple` and `english` configs and GIN index) in migration `0005_updates`.
+- Added `features.find_or_create` (first spelling wins, conflict-safe), `updates.send` (24-hour per-person deduplication with advisory lock), `GET /organizations/{organization_id}/features`, `GET /organizations/{organization_id}/updates` (search, feature/person/day filters, cursor paging), `GET` and `DELETE /organizations/{organization_id}/updates/{update_id}` (sender only), and `update` live signals.
+- Removing a member deletes their `connections` while keeping their `updates` with their name.
+
 ### 0.5 Live updates
 
 - Added Redis (`redis:8.6.10-alpine3.23`, no disk persistence) and `REDIS_URL` to both compose files.
