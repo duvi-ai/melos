@@ -41,6 +41,20 @@ async def _verified_user_id(organization_id: UUID, token: CurrentToken) -> UUID:
 VerifiedUserId = Annotated[UUID, Depends(_verified_user_id)]
 
 
+async def _recheck_if_due(
+    organization_id: UUID,
+    token: str,
+    next_check: float,
+) -> tuple[bool, float]:
+    if time.monotonic() < next_check:
+        return True, next_check
+    try:
+        await _verify_access(organization_id, token)
+    except AppError:
+        return False, next_check
+    return True, time.monotonic() + RECHECK_INTERVAL_SECONDS
+
+
 @router.get("/organizations/{organization_id}/events", response_class=EventSourceResponse)
 async def stream_events(
     organization_id: UUID,
@@ -56,18 +70,18 @@ async def stream_events(
     retry_wait = 0.5
 
     while not await request.is_disconnected():
+        allowed, next_check = await _recheck_if_due(organization_id, token, next_check)
+        if not allowed:
+            return
         client = events.new_subscriber_client()
         pubsub = client.pubsub()
         try:
             await pubsub.subscribe(*channels)
             retry_wait = 0.5
             while not await request.is_disconnected():
-                if time.monotonic() >= next_check:
-                    try:
-                        await _verify_access(organization_id, token)
-                    except AppError:
-                        return
-                    next_check = time.monotonic() + RECHECK_INTERVAL_SECONDS
+                allowed, next_check = await _recheck_if_due(organization_id, token, next_check)
+                if not allowed:
+                    return
                 message = await pubsub.get_message(
                     ignore_subscribe_messages=True,
                     timeout=POLL_TIMEOUT_SECONDS,

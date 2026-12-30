@@ -196,3 +196,107 @@ async def test_events_stream_does_not_hold_db_connection(client: AsyncClient) ->
         ).scalar_one()
     assert active <= 2
     await asyncio.sleep(0)
+
+
+async def test_stream_closes_after_access_removed_even_during_redis_outage(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.events import router as events_router
+
+    monkeypatch.setattr(events_router, "RECHECK_INTERVAL_SECONDS", 0.15)
+    monkeypatch.setattr(events_router, "POLL_TIMEOUT_SECONDS", 0.1)
+
+    _, _, owner_token = await _make_user_and_token(client)
+    member_id, _, member_token = await _make_user_and_token(client)
+    org_resp = await client.post(
+        "/organizations",
+        headers=_headers(owner_token),
+        json={"name": f"EvRevoke-{uuid4().hex[:6]}"},
+    )
+    org_id = UUID(org_resp.json()["data"]["id"])
+    async with transaction() as session:
+        await orgs_repo.add_membership(session, org_id, member_id, role=Role.MEMBER)
+
+    class FakeRequest:
+        async def is_disconnected(self) -> bool:
+            return False
+
+    class DownPubSub:
+        async def subscribe(self, *channels: str) -> None:
+            raise RedisError(f"down: {channels}")
+
+        async def aclose(self) -> None:
+            return None
+
+    class DownClient:
+        def pubsub(self) -> DownPubSub:
+            return DownPubSub()
+
+        async def aclose(self) -> None:
+            return None
+
+    monkeypatch.setattr(events, "new_subscriber_client", lambda: DownClient())
+
+    async def consume() -> None:
+        stream = events_router.stream_events(
+            org_id,
+            member_id,
+            member_token,
+            FakeRequest(),  # pyright: ignore[reportArgumentType]
+        )
+        async for _ in stream:
+            pass
+
+    task = asyncio.create_task(consume())
+    await asyncio.sleep(0.1)
+    removed = await client.delete(
+        f"/organizations/{org_id}/members/{member_id}",
+        headers=_headers(owner_token),
+    )
+    assert removed.status_code == 204
+    await asyncio.wait_for(task, timeout=2.0)
+
+
+async def test_stream_closes_after_access_removed_when_redis_is_up(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.events import router as events_router
+
+    monkeypatch.setattr(events_router, "RECHECK_INTERVAL_SECONDS", 0.15)
+    monkeypatch.setattr(events_router, "POLL_TIMEOUT_SECONDS", 0.1)
+
+    _, _, owner_token = await _make_user_and_token(client)
+    member_id, _, member_token = await _make_user_and_token(client)
+    org_resp = await client.post(
+        "/organizations",
+        headers=_headers(owner_token),
+        json={"name": f"EvRevokeUp-{uuid4().hex[:6]}"},
+    )
+    org_id = UUID(org_resp.json()["data"]["id"])
+    async with transaction() as session:
+        await orgs_repo.add_membership(session, org_id, member_id, role=Role.MEMBER)
+
+    class FakeRequest:
+        async def is_disconnected(self) -> bool:
+            return False
+
+    async def consume() -> None:
+        stream = events_router.stream_events(
+            org_id,
+            member_id,
+            member_token,
+            FakeRequest(),  # pyright: ignore[reportArgumentType]
+        )
+        async for _ in stream:
+            pass
+
+    task = asyncio.create_task(consume())
+    await asyncio.sleep(0.1)
+    removed = await client.delete(
+        f"/organizations/{org_id}/members/{member_id}",
+        headers=_headers(owner_token),
+    )
+    assert removed.status_code == 204
+    await asyncio.wait_for(task, timeout=2.0)

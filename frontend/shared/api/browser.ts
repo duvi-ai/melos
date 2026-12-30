@@ -1,5 +1,15 @@
+import { safeNext } from '../lib/safe-next';
 import { ApiError } from './api-error';
 import { isErrorEnvelope, isSuccessEnvelope } from './envelope';
+
+function redirectToSignIn() {
+  if (typeof window === 'undefined') return;
+  if (window.location.pathname === '/sign-in') return;
+  const next = safeNext(`${window.location.pathname}${window.location.search}`);
+  window.location.assign(
+    next ? `/sign-in?next=${encodeURIComponent(next)}` : '/sign-in',
+  );
+}
 
 export function backendPath(path: string): string {
   return `/api/backend${path}`;
@@ -20,6 +30,9 @@ export async function apiFetch<T>(
 
   const body: unknown = await response.json().catch(() => null);
   if (isErrorEnvelope(body)) {
+    if (response.status === 401 || body.error.code === 'UNAUTHORIZED') {
+      redirectToSignIn();
+    }
     throw new ApiError(
       body.error.code,
       body.error.message,
@@ -28,6 +41,7 @@ export async function apiFetch<T>(
     );
   }
   if (!response.ok || !isSuccessEnvelope<T>(body)) {
+    if (response.status === 401) redirectToSignIn();
     throw new ApiError(
       'UNEXPECTED_RESPONSE',
       'Unable to finish that. Try again.',

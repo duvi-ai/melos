@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { backendPath } from '@/shared/api/browser';
 import { openEvents } from '@/shared/api/events';
 
 type SignalHandler = (data: unknown) => void;
@@ -74,6 +75,14 @@ export function LiveEventsProvider({
       };
     }
 
+    function scheduleRetry() {
+      if (!active) return;
+      const jitter = Math.floor(Math.random() * 500);
+      const wait = retryMs + jitter;
+      retryMs = Math.min(retryMs * 2, MAX_RETRY_MS);
+      timer = setTimeout(connect, wait);
+    }
+
     function connect() {
       if (!active) return;
       closeCurrent = openEvents(
@@ -90,10 +99,18 @@ export function LiveEventsProvider({
           closeCurrent?.();
           closeCurrent = null;
           if (!active) return;
-          const jitter = Math.floor(Math.random() * 500);
-          const wait = retryMs + jitter;
-          retryMs = Math.min(retryMs * 2, MAX_RETRY_MS);
-          timer = setTimeout(connect, wait);
+          void fetch(backendPath('/me'), { cache: 'no-store' })
+            .then((response) => {
+              if (!active) return;
+              if (response.status === 401) {
+                router.refresh();
+                return;
+              }
+              scheduleRetry();
+            })
+            .catch(() => {
+              scheduleRetry();
+            });
         },
       );
     }

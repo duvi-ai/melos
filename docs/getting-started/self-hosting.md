@@ -18,7 +18,7 @@ If your team connects with Claude on the web, desktop or phone, the server must 
 1. Get the release: `git clone --branch v0.1.0 https://github.com/duvi-ai/melos.git`, and copy `.env.example` to `.env`.
 2. Fill in `.env`. [Settings](/reference/settings) explains each line. Make secrets with `openssl rand -base64 32`.
 3. `docker compose up -d --wait`
-4. Point your HTTPS proxy at port 3000, for everything. Melos sorts it out inside. Pass the `Host` header on, use HTTP/2, and turn off buffering, or live updates arrive late.
+4. Point your HTTPS proxy at port 3000, for everything. Melos sorts it out inside. Pass the `Host` header on, use HTTP/2, and turn off buffering, or live updates arrive late. HTTP/2 matters because a browser opens at most six connections to one site over HTTP/1.1, and every open tab uses one for live updates.
 5. Make the first person: `docker compose exec backend python -m app.cli create-owner you@example.com "Your organization"`. It prints a sign-in link, so you can get in even before email works.
 
 Nobody can sign up on their own. People join by invite.
