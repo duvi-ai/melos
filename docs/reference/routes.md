@@ -6,48 +6,48 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 
 ## Without signing in
 
-| Route                  | Does                                                                               | Since                         |
-| ---------------------- | ---------------------------------------------------------------------------------- | ----------------------------- |
-| `GET /ready`           | 200 if the database answers                                                        | Now                           |
-| `POST /auth/links`     | Emails a sign-in link. 204 for a known and an unknown address, 429 after 5 an hour | [02](/build/02-sign-in)       |
-| `POST /auth/sessions`  | Turns a link's token into a session                                                | [02](/build/02-sign-in)       |
-| `POST /invites/look`   | Takes a token. The organization's name and who invited                             | [03](/build/03-organizations) |
-| `POST /invites/accept` | Takes a token. Joins, and gives a session for the invited address                  | [03](/build/03-organizations) |
+| Route                  | Does                                                                               | Since |
+| ---------------------- | ---------------------------------------------------------------------------------- | ----- |
+| `GET /ready`           | 200 if the database answers                                                        | Now   |
+| `POST /auth/links`     | Emails a sign-in link. 204 for a known and an unknown address, 429 after 5 an hour | Now   |
+| `POST /auth/sessions`  | Turns a link's token into a session                                                | Now   |
+| `POST /invites/look`   | Takes a token. The organization's name and who invited                             | Now   |
+| `POST /invites/accept` | Takes a token. Joins, and gives a session for the invited address                  | Now   |
 
 ## The signed-in person
 
-| Route                                                     | Does                                               | Since                         |
-| --------------------------------------------------------- | -------------------------------------------------- | ----------------------------- |
-| `DELETE /auth/sessions/current`                           | Signs out                                          | [02](/build/02-sign-in)       |
-| `GET /me`, `PATCH /me`                                    | Name, time zone, and the organizations they are in | [02](/build/02-sign-in)       |
-| `POST /organizations`                                     | A new one, with them as owner                      | [03](/build/03-organizations) |
-| `GET /connect/{request_id}`, `POST /connect/{request_id}` | What a coding agent asks for, and Allow or Cancel  | [08](/build/08-oauth)         |
+| Route                                                     | Does                                               | Since |
+| --------------------------------------------------------- | -------------------------------------------------- | ----- |
+| `DELETE /auth/sessions/current`                           | Signs out                                          | Now   |
+| `GET /me`, `PATCH /me`                                    | Name, time zone, and the organizations they are in | Now   |
+| `POST /organizations`                                     | A new one, with them as owner                      | Now   |
+| `GET /connect/{request_id}`, `POST /connect/{request_id}` | What a coding agent asks for, and Allow or Cancel  | Now   |
 
 ## Organization and people
 
-| Route                                                      | Who                                   | Since                         |
-| ---------------------------------------------------------- | ------------------------------------- | ----------------------------- |
-| `GET O`, `PATCH O`                                         | All, admins                           | [03](/build/03-organizations) |
-| `DELETE O`                                                 | Owners                                | [03](/build/03-organizations) |
-| `GET O/members?query=&team_id=`                            | All                                   | [03](/build/03-organizations) |
-| `PATCH O/members/{user_id}`                                | Admins. Owners, for admins and owners | [03](/build/03-organizations) |
-| `DELETE O/members/{user_id}`                               | The same, or yourself to leave        | [03](/build/03-organizations) |
-| `GET`, `POST O/invites`, `DELETE O/invites/{invite_id}`    | Admins                                | [03](/build/03-organizations) |
-| `GET`, `POST O/teams`, `PATCH`, `DELETE O/teams/{team_id}` | All read, admins change               | [03](/build/03-organizations) |
-| `GET O/events`                                             | All. The live connection              | [05](/build/05-live-updates)  |
+| Route                                                      | Who                                   | Since |
+| ---------------------------------------------------------- | ------------------------------------- | ----- |
+| `GET O`, `PATCH O`                                         | All, admins                           | Now   |
+| `DELETE O`                                                 | Owners                                | Now   |
+| `GET O/members?query=&team_id=`                            | All                                   | Now   |
+| `PATCH O/members/{user_id}`                                | Admins. Owners, for admins and owners | Now   |
+| `DELETE O/members/{user_id}`                               | The same, or yourself to leave        | Now   |
+| `GET`, `POST O/invites`, `DELETE O/invites/{invite_id}`    | Admins                                | Now   |
+| `GET`, `POST O/teams`, `PATCH`, `DELETE O/teams/{team_id}` | All read, admins change               | Now   |
+| `GET O/events`                                             | All. The live connection              | Now   |
 
 `GET O` also has `problems` for admins: what they should fix, such as `MODEL_BLOCKED` and `REEMBED_NEEDED`. Task [10](/build/10-model) adds it.
 
 ## Work
 
-| Route                                                 | Does                                                    | Since                   |
-| ----------------------------------------------------- | ------------------------------------------------------- | ----------------------- |
-| `GET O/features`                                      |                                                         | [06](/build/06-updates) |
-| `GET O/updates?query=&feature_id=&user_id=&from=&to=` |                                                         | [06](/build/06-updates) |
-| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                              | [06](/build/06-updates) |
-| `GET O/updates/{update_id}/close`                     | The closest others                                      | [11](/build/11-search)  |
-| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once | [07](/build/07-mcp)     |
-| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                         | [07](/build/07-mcp)     |
+| Route                                                 | Does                                                    | Since                  |
+| ----------------------------------------------------- | ------------------------------------------------------- | ---------------------- |
+| `GET O/features`                                      |                                                         | Now                    |
+| `GET O/updates?query=&feature_id=&user_id=&from=&to=` |                                                         | Now                    |
+| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                              | Now                    |
+| `GET O/updates/{update_id}/close`                     | The closest others                                      | [11](/build/11-search) |
+| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once | Now                    |
+| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                         | Now                    |
 
 ## Posts
 
@@ -89,12 +89,12 @@ Only the author changes a post. Everyone in the organization reads it and commen
 
 At the root, because the [MCP spec](https://modelcontextprotocol.io/specification/latest/basic/authorization) says where. These follow the standards' own shapes, not ours.
 
-| Route                                                             | Since                 |
-| ----------------------------------------------------------------- | --------------------- |
-| `/mcp`                                                            | [07](/build/07-mcp)   |
-| `GET /.well-known/oauth-protected-resource/mcp`                   | [07](/build/07-mcp)   |
-| `GET /.well-known/oauth-authorization-server`                     | [08](/build/08-oauth) |
-| `GET /oauth/authorize`, `POST /oauth/token`, `POST /oauth/revoke` | [08](/build/08-oauth) |
+| Route                                                             | Since |
+| ----------------------------------------------------------------- | ----- |
+| `/mcp`                                                            | Now   |
+| `GET /.well-known/oauth-protected-resource/mcp`                   | Now   |
+| `GET /.well-known/oauth-authorization-server`                     | Now   |
+| `GET /oauth/authorize`, `POST /oauth/token`, `POST /oauth/revoke` | Now   |
 
 ## Not reachable from outside
 

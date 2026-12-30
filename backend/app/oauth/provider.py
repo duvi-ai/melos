@@ -1,4 +1,4 @@
-from urllib.parse import urlparse
+import re
 from uuid import UUID
 
 from mcp.server.auth.provider import (
@@ -11,95 +11,81 @@ from mcp.server.auth.provider import (
     TokenError,
 )
 from mcp.shared.auth import InvalidRedirectUriError, OAuthClientInformationFull, OAuthToken
-from pydantic import AnyUrl, TypeAdapter
+from pydantic import AnyUrl
 
 from app.config import get_settings
 from app.database import transaction
-from app.oauth import service_oauth as oauth_flow
+from app.oauth import service as connections
+from app.oauth import service_oauth as oauth
+from app.oauth.service import SCOPE
 
-LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
-TOKEN_TYPE = "Bearer"  # noqa: S105
-PUBLIC_AUTH_METHOD = "none"
-_ANY_URL = TypeAdapter(AnyUrl)
+CODE_CHALLENGE = re.compile(r"[A-Za-z0-9_-]{43}")
+MAX_STATE_LENGTH = 2000
 
 
-def _uris_match(requested: AnyUrl, registered: AnyUrl) -> bool:
-    req_str = str(requested)
-    reg_str = str(registered)
-    if req_str == reg_str:
-        return True
-    req = urlparse(req_str)
-    reg = urlparse(reg_str)
-    if req.scheme != "http" or reg.scheme != "http":
-        return False
-    if req.hostname not in LOOPBACK_HOSTS or reg.hostname != req.hostname:
-        return False
-    return (
-        req.username == reg.username
-        and req.password == reg.password
-        and req.path == reg.path
-        and req.params == reg.params
-        and req.query == reg.query
-        and req.fragment == reg.fragment
+def _without_port(uri: AnyUrl) -> tuple[str | None, ...]:
+    return uri.host, uri.username, uri.password, uri.path, uri.query, uri.fragment
+
+
+class Client(OAuthClientInformationFull):
+    def validate_redirect_uri(self, redirect_uri: AnyUrl | None) -> AnyUrl:
+        if redirect_uri is not None and oauth.is_loopback(redirect_uri):
+            for known in self.redirect_uris or []:
+                if oauth.is_loopback(known) and _without_port(known) == _without_port(redirect_uri):
+                    return redirect_uri
+            raise InvalidRedirectUriError("redirect_uri isn't one of this client's")
+        return super().validate_redirect_uri(redirect_uri)
+
+
+def _to_oauth_token(tokens: oauth.Tokens | None) -> OAuthToken:
+    if tokens is None:
+        raise TokenError("invalid_grant", "It was already used, or is too old")
+    return OAuthToken(
+        access_token=tokens.access,
+        refresh_token=tokens.refresh,
+        expires_in=int(oauth.ACCESS_LASTS.total_seconds()),
+        scope=SCOPE,
     )
 
 
-class MelosOAuthClient(OAuthClientInformationFull):
-    def validate_redirect_uri(self, redirect_uri: AnyUrl | None) -> AnyUrl:
-        if redirect_uri is None:
-            if self.redirect_uris and len(self.redirect_uris) == 1:
-                return self.redirect_uris[0]
-            raise InvalidRedirectUriError(
-                "redirect_uri must be specified unless the client has exactly one registered URI"
-            )
-        if self.redirect_uris:
-            for registered in self.redirect_uris:
-                if _uris_match(redirect_uri, registered):
-                    return redirect_uri
-        raise InvalidRedirectUriError(f"Redirect URI '{redirect_uri}' not registered for client")
-
-
-class MelosOAuthProvider(
-    OAuthAuthorizationServerProvider[AuthorizationCode, RefreshToken, AccessToken]
-):
+class Provider(OAuthAuthorizationServerProvider[AuthorizationCode, RefreshToken, AccessToken]):
     async def get_client(self, client_id: str) -> OAuthClientInformationFull | None:
-        loaded = await oauth_flow.get_or_fetch_client(client_id)
-        if loaded is None:
+        client = await oauth.get_client(client_id)
+        if client is None:
             return None
-        resolved_id, name, redirect_uris = loaded
-        return MelosOAuthClient(
-            client_id=resolved_id,
-            client_name=name,
-            redirect_uris=[_ANY_URL.validate_python(uri) for uri in redirect_uris],
-            token_endpoint_auth_method=PUBLIC_AUTH_METHOD,
-            grant_types=["authorization_code", "refresh_token"],
-            response_types=["code"],
-            scope=oauth_flow.REQUIRED_SCOPE,
+        return Client(
+            client_id=client.client_id,
+            client_name=client.name,
+            redirect_uris=[AnyUrl(uri) for uri in client.redirect_uris],
+            token_endpoint_auth_method="none",  # noqa: S106
+            scope=SCOPE,
         )
 
     async def register_client(self, client_info: OAuthClientInformationFull) -> None:
-        raise NotImplementedError("Dynamic client registration is not supported")
+        raise NotImplementedError
 
     async def authorize(
         self,
         client: OAuthClientInformationFull,
         params: AuthorizationParams,
     ) -> str:
-        expected = oauth_flow.expected_resource_url()
-        if not params.resource or params.resource != expected:
-            raise AuthorizeError(
-                error="invalid_target",
-                error_description="resource must match this MCP server",
-            )
+        state = params.state or ""
+        if len(state) > MAX_STATE_LENGTH or "\0" in state:
+            raise AuthorizeError("invalid_request", "state is too long, or has unusable characters")
+        if not CODE_CHALLENGE.fullmatch(params.code_challenge):
+            raise AuthorizeError("invalid_request", "code_challenge isn't a SHA-256 hash")
+        resource = get_settings().mcp_url
+        if params.resource != resource:
+            raise AuthorizeError("invalid_target", f"resource must be {resource}")
         async with transaction() as session:
-            request_id = await oauth_flow.create_authorization_request(
+            request_id = await oauth.create_request(
                 session,
                 client_id=client.client_id,
                 redirect_uri=str(params.redirect_uri),
                 redirect_uri_given=params.redirect_uri_provided_explicitly,
                 state=params.state,
                 code_challenge=params.code_challenge,
-                resource=params.resource,
+                resource=resource,
             )
         return f"{get_settings().public_url}/connect/{request_id}"
 
@@ -108,22 +94,19 @@ class MelosOAuthProvider(
         client: OAuthClientInformationFull,
         authorization_code: str,
     ) -> AuthorizationCode | None:
-        row = await oauth_flow.load_code_with_replay_guard(
-            raw_code=authorization_code,
-            client_id=client.client_id,
-        )
+        async with transaction() as session:
+            row = await oauth.load_code(session, authorization_code, client.client_id)
         if row is None:
             return None
         return AuthorizationCode(
             code=authorization_code,
-            scopes=[oauth_flow.REQUIRED_SCOPE],
+            scopes=[SCOPE],
             expires_at=row.expires_at.timestamp(),
             client_id=row.client_id,
             code_challenge=row.code_challenge,
-            redirect_uri=_ANY_URL.validate_python(row.redirect_uri),
+            redirect_uri=AnyUrl(row.redirect_uri),
             redirect_uri_provided_explicitly=row.redirect_uri_given,
             resource=row.resource,
-            subject=str(row.connection_id),
         )
 
     async def exchange_authorization_code(
@@ -131,43 +114,25 @@ class MelosOAuthProvider(
         client: OAuthClientInformationFull,
         authorization_code: AuthorizationCode,
     ) -> OAuthToken:
-        issued = await oauth_flow.exchange_code_for_tokens(
-            raw_code=authorization_code.code,
-            client_id=client.client_id,
-        )
-        if issued is None:
-            raise TokenError(
-                error="invalid_grant",
-                error_description="authorization code is invalid or already used",
-            )
-        access_token, refresh_token, expires_in = issued
-        return OAuthToken(
-            access_token=access_token,
-            token_type=TOKEN_TYPE,
-            expires_in=expires_in,
-            scope=oauth_flow.REQUIRED_SCOPE,
-            refresh_token=refresh_token,
-        )
+        async with transaction() as session:
+            tokens = await oauth.swap_code(session, authorization_code.code, client.client_id)
+        return _to_oauth_token(tokens)
 
     async def load_refresh_token(
         self,
         client: OAuthClientInformationFull,
         refresh_token: str,
     ) -> RefreshToken | None:
-        found = await oauth_flow.load_refresh_with_replay_guard(
-            raw_refresh=refresh_token,
-            client_id=client.client_id,
-        )
-        if found is None:
+        async with transaction() as session:
+            row = await oauth.load_refresh(session, refresh_token, client.client_id)
+        if row is None:
             return None
-        token_row, connection = found
         return RefreshToken(
             token=refresh_token,
-            client_id=connection.client_id or "",
-            scopes=[oauth_flow.REQUIRED_SCOPE],
-            expires_at=int(token_row.refresh_expires_at.timestamp()),
-            resource=token_row.resource,
-            subject=str(connection.id),
+            client_id=client.client_id,
+            scopes=[SCOPE],
+            resource=row.resource,
+            subject=str(row.connection_id),
         )
 
     async def exchange_refresh_token(
@@ -176,45 +141,27 @@ class MelosOAuthProvider(
         refresh_token: RefreshToken,
         scopes: list[str],
     ) -> OAuthToken:
-        issued = await oauth_flow.exchange_refresh_for_tokens(
-            raw_refresh=refresh_token.token,
-            client_id=client.client_id,
-        )
-        if issued is None:
-            raise TokenError(
-                error="invalid_grant",
-                error_description="refresh token is invalid or already used",
-            )
-        access_token, new_refresh_token, expires_in = issued
-        return OAuthToken(
-            access_token=access_token,
-            token_type=TOKEN_TYPE,
-            expires_in=expires_in,
-            scope=" ".join(scopes) if scopes else oauth_flow.REQUIRED_SCOPE,
-            refresh_token=new_refresh_token,
-        )
+        async with transaction() as session:
+            tokens = await oauth.swap_refresh(session, refresh_token.token, client.client_id)
+        return _to_oauth_token(tokens)
 
     async def load_access_token(self, token: str) -> AccessToken | None:
         async with transaction() as session:
-            found = await oauth_flow.load_access_token_row(session, token)
-            if found is None:
-                return None
-            token_row, connection = found
-            return AccessToken(
-                token=token,
-                client_id=connection.client_id or str(connection.id),
-                scopes=[oauth_flow.REQUIRED_SCOPE],
-                expires_at=int(token_row.expires_at.timestamp()),
-                resource=token_row.resource,
-                subject=str(connection.id),
-            )
+            used = await connections.use_token(session, token)
+        if used is None:
+            return None
+        return AccessToken(
+            token=token,
+            client_id=used.connection.client_id or str(used.connection.id),
+            scopes=[SCOPE],
+            expires_at=used.expires_at and int(used.expires_at.timestamp()),
+            resource=used.resource,
+            subject=str(used.connection.id),
+        )
 
     async def revoke_token(self, token: AccessToken | RefreshToken) -> None:
-        if not token.subject:
-            return
-        try:
-            connection_id = UUID(token.subject)
-        except ValueError:
-            return
         async with transaction() as session:
-            await oauth_flow.revoke_connection_by_id(session, connection_id)
+            await oauth.end_connection(session, UUID(token.subject))
+
+
+provider = Provider()

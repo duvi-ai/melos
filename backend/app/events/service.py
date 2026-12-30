@@ -1,100 +1,92 @@
-import json
 import logging
-from typing import Any
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from functools import partial
 from uuid import UUID
 
+from pydantic import BaseModel
 from redis.asyncio import Redis
+from redis.asyncio.client import PubSub
+from redis.asyncio.retry import Retry
+from redis.backoff import NoBackoff
 from redis.exceptions import RedisError
 
 from app.config import get_settings
+from app.database import AsyncSession, after_commit
+from app.errors import AppError
 
 logger = logging.getLogger(__name__)
 
-PENDING_KEY = "melos_pending_signals"
-READY_KEY = "melos_ready_signals"
+ANSWER_SECONDS = 2
+MOST_OPEN_TABS = 5000
 
-_redis_client: Redis | None = None
-
-
-def organization_channel(organization_id: UUID) -> str:
-    return f"org:{organization_id}"
-
-
-def person_channel(organization_id: UUID, user_id: UUID) -> str:
-    return f"person:{organization_id}:{user_id}"
-
-
-def _queue(session: Any, channel: str, kind: str, entity_id: UUID | str) -> None:
-    pending = session.info.setdefault(PENDING_KEY, [])
-    pending.append((channel, kind, str(entity_id)))
+_sender = Redis.from_url(
+    get_settings().redis_url,
+    socket_connect_timeout=ANSWER_SECONDS,
+    socket_timeout=ANSWER_SECONDS,
+    retry=Retry(NoBackoff(), 1),
+)
+_listener = Redis.from_url(
+    get_settings().redis_url,
+    socket_connect_timeout=ANSWER_SECONDS,
+    retry=Retry(NoBackoff(), 0),
+    max_connections=MOST_OPEN_TABS,
+)
 
 
-def tell_organization(
-    session: Any,
-    organization_id: UUID,
-    kind: str,
-    entity_id: UUID | str,
-) -> None:
-    _queue(session, organization_channel(organization_id), kind, entity_id)
+class Signal(BaseModel):
+    kind: str
+    id: UUID
+
+
+def _organization_channel(organization_id: UUID) -> str:
+    return f"organization:{organization_id}"
+
+
+def _person_channel(organization_id: UUID, user_id: UUID) -> str:
+    return f"organization:{organization_id}:person:{user_id}"
+
+
+async def _send(channel: str, signal: Signal) -> None:
+    try:
+        await _sender.publish(channel, signal.model_dump_json())
+    except RedisError as error:
+        logger.warning("signal lost kind=%s error=%s", signal.kind, error)
+
+
+def _tell(session: AsyncSession, channel: str, kind: str, id: UUID) -> None:
+    after_commit(session, partial(_send, channel, Signal(kind=kind, id=id)))
+
+
+def tell_organization(session: AsyncSession, organization_id: UUID, kind: str, id: UUID) -> None:
+    _tell(session, _organization_channel(organization_id), kind, id)
 
 
 def tell_person(
-    session: Any,
-    organization_id: UUID,
-    user_id: UUID,
-    kind: str,
-    entity_id: UUID | str,
+    session: AsyncSession, organization_id: UUID, user_id: UUID, kind: str, id: UUID
 ) -> None:
-    _queue(session, person_channel(organization_id, user_id), kind, entity_id)
+    _tell(session, _person_channel(organization_id, user_id), kind, id)
 
 
-def mark_signals_ready(sync_session: Any) -> None:
-    pending = sync_session.info.pop(PENDING_KEY, None)
-    if not pending:
-        return
-    ready = sync_session.info.setdefault(READY_KEY, [])
-    ready.extend(pending)
-
-
-def clear_pending_signals(sync_session: Any) -> None:
-    sync_session.info.pop(PENDING_KEY, None)
-
-
-def get_redis() -> Redis:
-    global _redis_client
-    if _redis_client is None:
-        _redis_client = Redis.from_url(
-            get_settings().redis_url,
-            decode_responses=True,
-            socket_connect_timeout=2,
-            socket_timeout=2,
-        )
-    return _redis_client
-
-
-def new_subscriber_client() -> Redis:
-    return Redis.from_url(
-        get_settings().redis_url,
-        decode_responses=True,
-        socket_connect_timeout=2,
-    )
-
-
-async def close_redis() -> None:
-    global _redis_client
-    if _redis_client is not None:
-        await _redis_client.aclose()
-        _redis_client = None
-
-
-async def flush_signals(session: Any) -> None:
-    ready = session.info.pop(READY_KEY, None)
-    if not ready:
-        return
-    client = get_redis()
-    for channel, kind, entity_id in ready:
-        message = json.dumps({"kind": kind, "id": entity_id})
+@asynccontextmanager
+async def listen(organization_id: UUID, user_id: UUID) -> AsyncGenerator[PubSub]:
+    async with _listener.pubsub(ignore_subscribe_messages=True) as signals:
         try:
-            await client.publish(channel, message)
-        except (RedisError, OSError) as exc:
-            logger.warning("event publish failed channel=%s kind=%s error=%s", channel, kind, exc)
+            await signals.subscribe(
+                _organization_channel(organization_id),
+                _person_channel(organization_id, user_id),
+            )
+            await signals.get_message(timeout=ANSWER_SECONDS)
+        except RedisError as error:
+            raise AppError("NOT_READY", "Live updates aren't available right now", 503) from error
+        yield signals
+
+
+async def next_signal(signals: PubSub, wait_seconds: float) -> Signal | None:
+    message = await signals.get_message(timeout=max(wait_seconds, 0))
+    return Signal.model_validate_json(message["data"]) if message else None
+
+
+async def close() -> None:
+    await _sender.aclose()
+    await _listener.aclose()

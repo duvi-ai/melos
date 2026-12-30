@@ -29,7 +29,7 @@ Add `mcp`, version 2 or newer. Most examples on the web are for version 1, where
    )
    ```
 
-2. **`mcp/tools.py`:** the three tools. Each opens a transaction, finds the caller's connection, calls a service, and returns a short text.
+2. **`mcp/tools.py`:** the three tools. Each opens a transaction, finds the caller's connection, calls a service, and returns a short text. The limits of each input are in its type, so the agent sees them in the schema and the SDK refuses what doesn't fit. `server.py` adds the tools with `server.add_tool(...)`.
 3. **`main.py`:** adds the SDK's routes one by one, and runs `server.session_manager.run()` in the lifespan:
 
    ```python
@@ -46,7 +46,7 @@ Add `mcp`, version 2 or newer. Most examples on the web are for version 1, where
 ## Traps
 
 - **The tool finds who is calling** through `get_access_token()`. Put the connection's id in `subject`. Never add a person or an organization as an input.
-- **Our own "not allowed" must be a `ToolError`,** or the coding agent only sees "Error executing tool". Turn `AppError` into it in one place, and let everything else stay hidden.
+- **Our own "not allowed" must be a `ToolError`,** or the coding agent only sees "Error executing tool". The SDK puts those words and the tool's name before our message too. Turn `AppError` into it in one place, and let everything else stay hidden.
 - **Set `resource` on the `AccessToken`** for personal keys too. `validate_token_resource` refuses a token without it.
 - **Don't mount it at `/`,** as the SDK's page shows. A mount catches everything we don't have, so our 404 loses its shape and `POST /ready` is a 404 instead of a 405. We tried both.
 - **`allowed_hosts` needs the port** in development: `localhost:3000`. A 421 means this.

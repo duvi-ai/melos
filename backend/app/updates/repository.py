@@ -1,55 +1,78 @@
-from datetime import date
+from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, func, or_, select, text, tuple_
+from sqlalchemy import ColumnElement, Select, any_, delete, func, or_, select, text, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.features.models import Feature
 from app.updates.models import Update
 from app.users.models import User
 
+type UpdateRow = tuple[Update, Feature, User]
 
-async def lock_sender(
-    session: AsyncSession,
-    organization_id: UUID,
-    user_id: UUID,
-) -> None:
-    await session.execute(
-        text("SELECT pg_advisory_xact_lock(hashtextextended(:lock_key, 0))"),
-        {"lock_key": f"update:{organization_id}:{user_id}"},
+
+def _select_rows(*filters: ColumnElement[bool]) -> Select[Update, Feature, User]:
+    return (
+        select(Update, Feature, User)
+        .join(Feature, Feature.id == Update.feature_id)
+        .join(User, User.id == Update.user_id)
+        .where(*filters)
     )
 
 
-async def find_recent_duplicate(
+def _matches(organization_id: UUID, query: str) -> ColumnElement[bool]:
+    queries = [(words, func.websearch_to_tsquery(words, query)) for words in ("simple", "english")]
+    named_features = (
+        select(Feature.id)
+        .where(
+            Feature.organization_id == organization_id,
+            or_(*(func.to_tsvector(words, Feature.name).op("@@")(ask) for words, ask in queries)),
+        )
+        .scalar_subquery()
+    )
+    return or_(
+        *(Update.search.op("@@")(ask) for _, ask in queries),
+        Update.feature_id == any_(func.array(named_features)),
+    )
+
+
+async def lock_sender(session: AsyncSession, organization_id: UUID, user_id: UUID) -> None:
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:sender, 0))"),
+        {"sender": f"update:{organization_id}:{user_id}"},
+    )
+
+
+async def get_same_since(
     session: AsyncSession,
     organization_id: UUID,
-    *,
     user_id: UUID,
+    *,
     headline: str,
     detail: str,
-    hours: int,
-) -> Update | None:
+    since: timedelta,
+) -> UpdateRow | None:
     result = await session.execute(
-        select(Update)
-        .where(
+        _select_rows(
             Update.organization_id == organization_id,
             Update.user_id == user_id,
             Update.headline == headline,
             Update.detail == detail,
-            Update.created_at >= func.now() - func.make_interval(0, 0, 0, 0, hours),
+            Update.created_at > func.now() - since,
         )
-        .order_by(Update.created_at.desc(), Update.id.desc())
+        .order_by(Update.created_at.desc())
         .limit(1)
     )
-    return result.scalar_one_or_none()
+    row = result.one_or_none()
+    return (row[0], row[1], row[2]) if row else None
 
 
 async def insert_update(
     session: AsyncSession,
     organization_id: UUID,
-    *,
     user_id: UUID,
-    connection_id: UUID | None,
+    *,
+    connection_id: UUID,
     feature_id: UUID,
     headline: str,
     detail: str,
@@ -68,126 +91,70 @@ async def insert_update(
     return row
 
 
-async def get_with_details(
+async def get_update(
     session: AsyncSession,
     organization_id: UUID,
     update_id: UUID,
-) -> tuple[Update, Feature, User] | None:
+) -> UpdateRow | None:
     result = await session.execute(
-        select(Update, Feature, User)
-        .join(Feature, Feature.id == Update.feature_id)
-        .join(User, User.id == Update.user_id)
-        .where(Update.organization_id == organization_id, Update.id == update_id)
+        _select_rows(Update.organization_id == organization_id, Update.id == update_id)
     )
     row = result.one_or_none()
-    if row is None:
-        return None
-    return row[0], row[1], row[2]
+    return (row[0], row[1], row[2]) if row else None
 
 
-async def get_by_id(
-    session: AsyncSession,
-    organization_id: UUID,
-    update_id: UUID,
-) -> Update | None:
-    result = await session.execute(
-        select(Update).where(Update.organization_id == organization_id, Update.id == update_id)
+async def delete_update(session: AsyncSession, organization_id: UUID, update_id: UUID) -> None:
+    await session.execute(
+        delete(Update).where(Update.organization_id == organization_id, Update.id == update_id)
     )
-    return result.scalar_one_or_none()
-
-
-async def delete_update(
-    session: AsyncSession,
-    organization_id: UUID,
-    update_id: UUID,
-) -> bool:
-    result = await session.execute(
-        delete(Update)
-        .where(Update.organization_id == organization_id, Update.id == update_id)
-        .returning(Update.id)
-    )
-    return result.scalar_one_or_none() is not None
 
 
 async def list_updates(
     session: AsyncSession,
     organization_id: UUID,
     *,
-    time_zone: str,
-    query: str | None,
-    feature_ids: list[UUID] | None,
-    user_ids: list[UUID] | None,
-    from_day: date | None,
-    to_day: date | None,
-    offset_id: UUID | None,
+    query: str | None = None,
+    feature_ids: list[UUID] | None = None,
+    feature_key: str | None = None,
+    user_ids: list[UUID] | None = None,
+    person: str | None = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
+    offset_id: UUID | None = None,
     limit: int,
-) -> tuple[list[tuple[Update, Feature, User]], bool, UUID | None, bool]:
+) -> tuple[list[UpdateRow], bool, UUID | None, bool]:
     filters = [Update.organization_id == organization_id]
+    if query:
+        filters.append(_matches(organization_id, query))
     if feature_ids:
         filters.append(Update.feature_id.in_(feature_ids))
+    if feature_key:
+        filters.append(Feature.name_key == feature_key)
     if user_ids:
         filters.append(Update.user_id.in_(user_ids))
-    if from_day is not None:
-        filters.append(
-            Update.created_at
-            >= text("CAST(make_date(:fy, :fm, :fd) AS timestamp) AT TIME ZONE :tz").bindparams(
-                fy=from_day.year,
-                fm=from_day.month,
-                fd=from_day.day,
-                tz=time_zone,
-            )
-        )
-    if to_day is not None:
-        filters.append(
-            Update.created_at
-            < text(
-                "(CAST(make_date(:ty, :tm, :td) AS timestamp) + interval '1 day') AT TIME ZONE :tz"
-            ).bindparams(
-                ty=to_day.year,
-                tm=to_day.month,
-                td=to_day.day,
-                tz=time_zone,
-            )
-        )
-    if query:
-        feature_vector = func.to_tsvector("simple", Feature.name).op("||")(
-            func.to_tsvector("english", Feature.name)
-        )
-        simple_query = func.websearch_to_tsquery("simple", query)
-        english_query = func.websearch_to_tsquery("english", query)
-        filters.append(
-            or_(
-                Update.search.op("@@")(simple_query),
-                Update.search.op("@@")(english_query),
-                feature_vector.op("@@")(simple_query),
-                feature_vector.op("@@")(english_query),
-            )
-        )
+    if person:
+        filters.append(User.name.icontains(person, autoescape=True))
+    if start is not None:
+        filters.append(Update.created_at >= start)
+    if end is not None:
+        filters.append(Update.created_at < end)
 
-    cursor_key = None
     if offset_id is not None:
-        cursor_row = (
+        cursor = (
             await session.execute(
-                select(Update.created_at, Update.id)
-                .join(Feature, Feature.id == Update.feature_id)
-                .where(*filters, Update.id == offset_id)
+                _select_rows(*filters, Update.id == offset_id).with_only_columns(
+                    Update.created_at, Update.id
+                )
             )
         ).one_or_none()
-        if cursor_row is None:
+        if cursor is None:
             return [], False, None, True
-        cursor_key = (cursor_row[0], cursor_row[1])
+        filters.append(tuple_(Update.created_at, Update.id) < tuple_(*cursor))
 
-    statement = (
-        select(Update, Feature, User)
-        .join(Feature, Feature.id == Update.feature_id)
-        .join(User, User.id == Update.user_id)
-        .where(*filters)
+    result = await session.execute(
+        _select_rows(*filters).order_by(Update.created_at.desc(), Update.id.desc()).limit(limit + 1)
     )
-    if cursor_key is not None:
-        statement = statement.where(tuple_(Update.created_at, Update.id) < tuple_(*cursor_key))
-    statement = statement.order_by(Update.created_at.desc(), Update.id.desc()).limit(limit + 1)
-    rows = [(row[0], row[1], row[2]) for row in (await session.execute(statement)).all()]
+    rows = [(row[0], row[1], row[2]) for row in result.all()]
     has_more = len(rows) > limit
     page = rows[:limit]
-    next_offset_id = page[-1][0].id if has_more and page else None
-    return page, has_more, next_offset_id, False
+    return page, has_more, page[-1][0].id if has_more else None, False

@@ -1,20 +1,16 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID
 
 from pydantic import Field
 
-from app.schemas import Body, Out
+from app.schemas import Body, Line, Out
 
 MAX_CONNECTION_NAME_LENGTH = 80
 
 
-class ConnectionCreateIn(Body):
-    name: Annotated[str, Field(min_length=1, max_length=MAX_CONNECTION_NAME_LENGTH)]
-
-
-class ConnectionPatchIn(Body):
-    name: Annotated[str, Field(min_length=1, max_length=MAX_CONNECTION_NAME_LENGTH)]
+class ConnectionIn(Body):
+    name: Annotated[Line, Field(min_length=1, max_length=MAX_CONNECTION_NAME_LENGTH)]
 
 
 class ConnectionOut(Out):
@@ -32,24 +28,21 @@ class ConnectionListOut(Out):
     connections: list[ConnectionOut]
 
 
-class ConnectOrganizationOut(Out):
+class RequestOrganizationOut(Out):
     id: UUID
     name: str
 
 
-class ConnectRequestOut(Out):
-    client_id: str
+class RequestOut(Out):
     client_name: str
     client_host: str
-    scope: str
-    expires_at: datetime
-    organizations: list[ConnectOrganizationOut]
+    redirect_host: str
+    organizations: list[RequestOrganizationOut]
 
 
-class ConnectDecisionIn(Body):
-    action: Literal["allow", "cancel"]
-    organization_id: UUID | None = None
+class AnswerIn(Body):
+    organization_id: UUID | None
 
 
-class ConnectDecisionOut(Out):
+class AnswerOut(Out):
     redirect_to: str

@@ -19,7 +19,11 @@ export function UpdatesSkeleton() {
           <div className={styles.rows}>
             {[0, 1, 2, 3, 4].map((index) => (
               <div key={index} className={styles.skeletonRow}>
-                <Skeleton width="1.75rem" height="1.75rem" radius="999rem" />
+                <Skeleton
+                  width="2rem"
+                  height="2rem"
+                  radius="var(--radius-round)"
+                />
                 <div className={styles.rowBody}>
                   <SkeletonText width="80%" size="small" />
                   <SkeletonText width="35%" size="small" />

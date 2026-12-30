@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 
-import type { Member } from '@/entities/session';
+import type { Member } from '@/entities/member';
 import type {
   DaysFilter,
   FeatureItem,
@@ -16,12 +16,12 @@ import { apiFetch } from '@/shared/api/browser';
 import { cursorQuery } from '@/shared/api/cursor';
 import { calendarDay, parseTimestamp } from '@/shared/lib/calendar';
 import { coalesce } from '@/shared/lib/coalesce';
-import { nameInitials } from '@/shared/lib/initials';
 import { useDisplayTimeZone } from '@/shared/lib/use-clock';
 import { useCursorPage } from '@/shared/lib/use-cursor-page';
 import { useWrite } from '@/shared/lib/use-write';
 import { Button } from '@/shared/ui/action/Button';
 import { LinkButton } from '@/shared/ui/action/LinkButton';
+import { Avatar } from '@/shared/ui/data/Avatar';
 import { DateTime } from '@/shared/ui/data/DateTime';
 import { DayDivider } from '@/shared/ui/data/DayDivider';
 import { ListMore } from '@/shared/ui/data/ListMore';
@@ -392,9 +392,7 @@ export function UpdatesView({
                           data-open={item.id === openId || undefined}
                           onClick={() => openUpdate(item.id)}
                         >
-                          <span className={styles.initials} aria-hidden="true">
-                            {nameInitials(personLabel)}
-                          </span>
+                          <Avatar id={item.person.id} name={personLabel} />
                           <span className={styles.rowBody}>
                             <span className={styles.headline}>
                               {item.headline}

@@ -19,7 +19,7 @@
 
 ## Traps
 
-- **After the commit** means SQLAlchemy's `after_commit` event on `session.sync_session`. That handler isn't async, so it only marks the signals as ready, and `database.py` sends them once the transaction has closed. A rollback throws them away.
+- **After the commit** means after the transaction has closed. `after_commit(session, call)` in `database.py` keeps the call with the session, and `transaction()` runs it at the end. A rollback throws it away. SQLAlchemy's own `after_commit` event can't do this, because its handler isn't async.
 - **If Redis is down, saving must still work.** Log a warning and go on. This is the one failure we let pass, because a signal may always be lost.
 - **The connection must not hold a database connection for hours.** With `yield` in the route itself, a dependency with `scope="function"` may stay open until the stream ends. Check the member in a normal transaction that closes first, and prove it with the count below.
 - **FastAPI's `EventSourceResponse` already sends a ping every 15 seconds** and turns off buffering in nginx. Don't write your own.

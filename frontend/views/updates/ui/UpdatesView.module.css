@@ -80,20 +80,6 @@
   background: var(--color-state-subtle);
 }
 
-.initials {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: var(--radius-round);
-  background: var(--color-state-subtle);
-  border: var(--border-hairline-width) solid var(--color-border-soft);
-  font-size: var(--font-size-meta);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
 .rowBody {
   display: grid;
   gap: var(--space-1);

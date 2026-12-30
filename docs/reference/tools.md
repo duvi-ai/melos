@@ -4,7 +4,7 @@ The exact names and inputs. Who the caller is comes from the sign-in or the job,
 
 ## For coding agents
 
-At `PUBLIC_URL/mcp`. Built in [task 07](/build/07-mcp).
+At `PUBLIC_URL/mcp`. The texts live in `backend/app/mcp/tools.py`. An input that doesn't fit is refused with the reason, so the agent can correct it.
 
 ### `send_update`
 
@@ -28,17 +28,22 @@ Answers "Saved" and the feature it went to. The same headline and detail from th
 
 ### `list_features`
 
-No input. The names in use, most recently used first, at most 100. Read only.
+> The names of the features in use, most recently used first, at most 100.
+
+No input. Read only.
 
 ### `search_updates`
 
-| Input               |                            |
-| ------------------- | -------------------------- |
-| `query`             | Optional. What to look for |
-| `feature`, `person` | Optional. Names            |
-| `since`             | Optional. A day            |
+| Input     |                                                              |
+| --------- | ------------------------------------------------------------ |
+| `query`   | Optional. What to look for                                   |
+| `feature` | Optional. A name from `list_features`                        |
+| `person`  | Optional. A name, or a part of one. Also of someone who left |
+| `since`   | Optional. The first day, as `2026-12-30`                     |
 
-At most 20 results: the day, person, feature, headline and detail. Read only.
+> Find what anyone in the organization finished, newest first, at most 20.
+
+Each line has the day, person, feature, headline and detail. Read only.
 
 ## For Melos's agent
 

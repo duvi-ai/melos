@@ -1,1 +1,1 @@
-export { LiveEventsProvider, useSignal } from './model/events-context';
+export { LiveUpdates, useSignal } from './model/live-updates';

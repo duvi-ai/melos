@@ -13,6 +13,10 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
+<p align="center">
+  <img src="docs/brand/film.gif" alt="Someone keeps adding to their bus app: night, then a giant duck. Melos, a furry blue M, carries the app into an empty post, eats the words 'Excited to announce', and writes 'I kept missing my bus. So I built this.'" width="720">
+</p>
+
 In today's world, everyone is working with AI agents. These agents tend to develop things at such a pace that we can neither remember everything we shipped, nor market it fast enough. We face this problem daily at our own offices. Somewhere, development with AI agents has lost the human touch. In this project, we want to somehow bring the two together, with our own personal agents, who we talk to daily, guiding a central system to write the content for us. All of this is built on a codebase curated by the depth of understanding our team has developed over the years, by the community, and of course by these AI agents.
 
 Melos turns finished work into LinkedIn posts. Coding agents such as Claude Code, Cursor and Codex send a sentence or two when something is done. Each person has one private agent that reads those updates, plans when to post, and drafts the post in that person's voice. They edit it, copy it and post it themselves.
@@ -22,7 +26,7 @@ Melos turns finished work into LinkedIn posts. Coding agents such as Claude Code
 - Your chat and your notes are yours alone. Everything else is open to your organization.
 - It works with Anthropic, OpenAI, Google, OpenRouter, or a model on your own machine.
 
-> **Status: being built.** The website, the API and the database start and reach each other. No feature exists yet, and there is no release to install. [The build plan](docs/build/index.md) lists every task, in order.
+> **Status: being built.** You can sign in, invite people and manage an organization. Updates and posts don't exist yet, and there is no release to install. [The build plan](docs/build/index.md) lists every task, in order.
 
 ## Run it on your laptop
 

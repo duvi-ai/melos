@@ -16,6 +16,7 @@ The logo is an m with a face. It is the agent people work with, so it is friendl
 | `docs/public/logo-3d.png`     | The README, the docs' first page, announcements  |
 | `docs/public/social.png`      | The picture under a shared link                  |
 | `docs/brand/melos.blend`      | The source of the 3D one, for Blender            |
+| `docs/brand/film.gif`         | The short film at the top of the README          |
 
 - The blue is `#1069cf`, and the face is white. On that blue, swap them.
 - Use the 3D one only at 100 pixels and up.

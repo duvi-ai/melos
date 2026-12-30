@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -359,4 +360,34 @@ async def test_push_back_does_not_overwrite_running_or_done_job() -> None:
     done_row = await _get_job(first.id)
     assert done_row.state == "done"
     assert done_row.payload == {"v": 1}
+    await _clear_jobs(kind)
+
+
+async def test_a_worker_goes_on_after_the_database_was_away(
+    allow_connections: Callable[[bool], Awaitable[None]],
+) -> None:
+    kind = f"test.outage.{uuid4().hex[:8]}"
+
+    @registry.handles(kind, lane=Lane.WRITE)
+    async def handle(job: Job) -> None:
+        return None
+
+    stop = asyncio.Event()
+    worker = asyncio.create_task(runner.run(stop))
+    try:
+        await asyncio.sleep(0.5)
+        await allow_connections(False)
+        try:
+            await asyncio.sleep(2.5)
+            survived = not worker.done()
+        finally:
+            await allow_connections(True)
+        assert survived
+        async with transaction() as session:
+            job = await jobs.add(session, kind)
+            assert job is not None
+        await _wait_for_state(job.id, "done")
+    finally:
+        stop.set()
+        await worker
     await _clear_jobs(kind)

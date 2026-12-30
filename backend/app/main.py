@@ -10,15 +10,14 @@ from starlette.routing import Route
 from app.auth.router import router as auth_router
 from app.database import engine
 from app.errors import install_error_handlers
+from app.events import service as events
 from app.events.router import router as events_router
-from app.events.service import close_redis
 from app.features.router import router as features_router
 from app.health.router import router as health_router
-from app.mcp import tools as _mcp_tools  # noqa: F401
-from app.mcp.server import build_mcp_app
+from app.mcp.server import mcp_app
 from app.mcp.server import server as mcp_server
-from app.oauth.router import build_oauth_routes
 from app.oauth.router import router as oauth_router
+from app.oauth.routes import oauth_routes
 from app.organizations.router import router as organizations_router
 from app.request_id import RequestId
 from app.updates.router import router as updates_router
@@ -35,7 +34,7 @@ for path in sorted(APP.glob("*/tasks.py")):
 async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     async with mcp_server.session_manager.run():
         yield
-    await close_redis()
+    await events.close()
     await engine.dispose()
 
 
@@ -52,10 +51,7 @@ app.include_router(features_router)
 app.include_router(updates_router)
 app.include_router(oauth_router)
 
-for route in build_oauth_routes():
-    app.router.routes.append(route)
-
-mcp_app = build_mcp_app()
+app.router.routes.extend(oauth_routes)
 for route in mcp_app.routes:
     if isinstance(route, Route):
         app.router.routes.append(Route(route.path, endpoint=mcp_app))

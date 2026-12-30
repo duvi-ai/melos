@@ -130,15 +130,3 @@ def upgrade() -> None:
         "ix_oauth_tokens_org_connection", "oauth_tokens", ["organization_id", "connection_id"]
     )
     op.create_index("ix_oauth_tokens_refresh_expires_at", "oauth_tokens", ["refresh_expires_at"])
-
-
-def downgrade() -> None:
-    op.drop_index("ix_oauth_tokens_refresh_expires_at", table_name="oauth_tokens")
-    op.drop_index("ix_oauth_tokens_org_connection", table_name="oauth_tokens")
-    op.drop_table("oauth_tokens")
-    op.drop_index("ix_oauth_codes_expires_at", table_name="oauth_codes")
-    op.drop_index("ix_oauth_codes_org_connection", table_name="oauth_codes")
-    op.drop_table("oauth_codes")
-    op.drop_index("ix_oauth_requests_expires_at", table_name="oauth_requests")
-    op.drop_table("oauth_requests")
-    op.drop_table("oauth_clients")

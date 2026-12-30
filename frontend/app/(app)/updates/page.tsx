@@ -1,9 +1,5 @@
-import {
-  pickCurrentOrg,
-  readCurrentOrgId,
-  readMe,
-  readMembers,
-} from '@/entities/session/server';
+import { readMembers } from '@/entities/member/server';
+import { readCurrent } from '@/entities/session/server';
 import type { DaysFilter, UpdateFilters } from '@/entities/update';
 import {
   readFeatures,
@@ -13,8 +9,6 @@ import {
 import { todayKey } from '@/shared/lib/date-range';
 import { SEARCH_PARAM, readSearchText } from '@/shared/lib/search-text';
 import { UpdatesView } from '@/views/updates';
-
-export const dynamic = 'force-dynamic';
 
 function one(value: string | string[] | undefined): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -35,45 +29,38 @@ function fromDayFor(days: DaysFilter, timeZone: string): string | null {
 
 export default async function UpdatesPage({
   searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const [me, preferredOrgId] = await Promise.all([
-    readMe(),
-    readCurrentOrgId(),
-  ]);
-  const currentOrg = me
-    ? pickCurrentOrg(me.organizations, preferredOrgId)
-    : null;
-  if (!me || !currentOrg) return null;
+}: PageProps<'/updates'>) {
+  const [params, current] = await Promise.all([searchParams, readCurrent()]);
+  if (!current?.organization) return null;
 
+  const { me, organization } = current;
   const query = readSearchText(params[SEARCH_PARAM]) ?? '';
   const featureId = one(params.feature);
   const userId = one(params.person);
   const days = parseDays(one(params.days));
   const openId = one(params.open) || null;
-  const fromDay = fromDayFor(days, currentOrg.time_zone);
+  const fromDay = fromDayFor(days, organization.time_zone);
 
   const filters: UpdateFilters = { query, featureId, userId, days, fromDay };
 
   const [firstPage, featureList, memberPage, initialOpenUpdate] =
     await Promise.all([
-      readUpdates(currentOrg.id, {
+      readUpdates(organization.id, {
         query,
         featureId,
         userId,
         fromDay,
         limit: 25,
       }),
-      readFeatures(currentOrg.id),
-      readMembers(currentOrg.id, { limit: 100 }),
-      openId ? readUpdate(currentOrg.id, openId) : Promise.resolve(null),
+      readFeatures(organization.id),
+      readMembers(organization.id, null),
+      openId ? readUpdate(organization.id, openId) : Promise.resolve(null),
     ]);
 
   return (
     <UpdatesView
-      organizationId={currentOrg.id}
+      key={organization.id}
+      organizationId={organization.id}
       currentUserId={me.id}
       firstPage={firstPage}
       features={featureList.features}

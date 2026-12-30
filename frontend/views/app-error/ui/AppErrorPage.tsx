@@ -25,8 +25,8 @@ export function AppErrorPage({
         <Button variant="primary" size="large" block onClick={retry}>
           Try again
         </Button>
+        {error.digest && <StatusNote>Reference {error.digest}</StatusNote>}
       </StatusActions>
-      {error.digest && <StatusNote>Reference {error.digest}</StatusNote>}
     </AuthShell>
   );
 }

@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.database import transaction
 from app.jobs import registry
 from app.jobs import service as jobs
-from app.jobs.errors import Blocked, Outside, TryLater
+from app.jobs.errors import Blocked, TryLater
 from app.jobs.models import Job
 from app.jobs.registry import LANE_LIMITS, Lane
 
@@ -126,28 +126,6 @@ async def _execute_job(job: Job) -> None:
                 error=exc.reason[:500],
             )
             logger.warning("job blocked deferred job_id=%s kind=%s", job.id, job.kind)
-    except Outside as exc:
-        message = f"{type(exc).__name__}: {exc}"
-        if job.attempts >= jobs.MAX_ATTEMPTS:
-            async with transaction() as session:
-                await jobs.stop(session, job.id, token, message)
-            logger.error("job stopped outside job_id=%s kind=%s", job.id, job.kind)
-        else:
-            delay = _retry_delay(job.attempts)
-            await _release_safely(
-                job.id,
-                token,
-                refund_attempt=False,
-                delay_seconds=delay,
-                error=message[:500],
-            )
-            logger.warning(
-                "job retry outside job_id=%s kind=%s attempt=%d delay=%.1f",
-                job.id,
-                job.kind,
-                job.attempts,
-                delay,
-            )
     except Exception as exc:
         message = f"{type(exc).__name__}: {exc}"
         if job.attempts >= jobs.MAX_ATTEMPTS:
@@ -205,8 +183,12 @@ async def _run_lane(
         wake.clear()
         while not stop.is_set() and len(running) < limit:
             busy_orgs = [org for org, count in active_orgs.items() if count >= org_cap]
-            async with transaction() as session:
-                job = await jobs.take(session, lane, busy_orgs=busy_orgs)
+            try:
+                async with transaction() as session:
+                    job = await jobs.take(session, lane, busy_orgs=busy_orgs)
+            except Exception:
+                logger.exception("jobs take failed lane=%s", lane)
+                break
             if job is None:
                 break
             org_id = job.organization_id
