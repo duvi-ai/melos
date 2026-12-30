@@ -5,6 +5,8 @@ from urllib.parse import urlparse
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.users.schemas import Email
+
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
 
@@ -19,6 +21,7 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: str = ""
     mail_from: str
+    owner_email: Email
 
     @field_validator("redis_url")
     @classmethod

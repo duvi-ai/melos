@@ -19,9 +19,11 @@ If your team connects with Claude on the web, desktop or phone, the server must 
 2. Fill in `.env`. The file says what each line is, and [Settings](/reference/settings) says more. Make secrets with `openssl rand -hex 32`.
 3. `docker compose up -d --wait`
 4. Point your HTTPS proxy at port 3000, for everything. Melos sorts it out inside. Pass the `Host` header on, use HTTP/2, and turn off buffering, or live updates arrive late. HTTP/2 matters because a browser opens at most six connections to one site over HTTP/1.1, and every open tab uses one for live updates.
-5. Make the first person: `docker compose exec backend python -m app.cli create-owner you@example.com "Your organization"`. It prints a sign-in link, so you can get in even before email works.
+5. Open your address and sign in with the one you put in `OWNER_EMAIL`. Melos asks for your organization, then for your name and job, and you are its owner.
 
-Nobody can sign up on their own. People join by invite.
+If email doesn't work yet, `docker compose exec backend python -m app.cli create-owner you@example.com "Your organization"` makes the first person and prints a sign-in link.
+
+Nobody can sign up on their own. `OWNER_EMAIL` works only while there are no people, and only for someone who can open its inbox. Everyone else joins by invite.
 
 ## Your proxy also has a job
 
