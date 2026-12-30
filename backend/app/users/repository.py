@@ -1,6 +1,6 @@
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,6 +15,10 @@ async def get_by_id(session: AsyncSession, user_id: UUID) -> User | None:
 async def get_by_email(session: AsyncSession, email: str) -> User | None:
     result = await session.execute(select(User).where(User.email == email))
     return result.scalar_one_or_none()
+
+
+async def any_exist(session: AsyncSession) -> bool:
+    return bool(await session.scalar(select(exists(select(User.id)))))
 
 
 async def insert_if_missing(

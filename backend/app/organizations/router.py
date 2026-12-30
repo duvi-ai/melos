@@ -116,8 +116,7 @@ async def get_organization(session: Session, member: CurrentMember) -> Data[Orga
 @router.patch("/organizations/{organization_id}")
 async def patch_organization(
     session: Session,
-    member: CurrentMember,
-    _admin: AdminMember,
+    member: AdminMember,
     body: OrganizationPatchIn,
 ) -> Data[OrganizationOut]:
     await orgs.update_organization(
@@ -131,8 +130,7 @@ async def patch_organization(
 @router.delete("/organizations/{organization_id}", status_code=204)
 async def delete_organization(
     session: Session,
-    member: CurrentMember,
-    _owner: OwnerMember,
+    member: OwnerMember,
     body: OrganizationDeleteIn,
 ) -> Response:
     await orgs.delete_organization(session, member.organization_id, confirm_name=body.name)
@@ -200,8 +198,7 @@ async def delete_member(
 @router.get("/organizations/{organization_id}/invites")
 async def list_invites(
     session: Session,
-    member: CurrentMember,
-    _admin: AdminMember,
+    member: AdminMember,
 ) -> Data[InviteListOut]:
     rows = await invites.list_pending_invites(session, member.organization_id)
     return Data(data=InviteListOut(invites=[InviteOut.model_validate(row) for row in rows]))
@@ -210,8 +207,7 @@ async def list_invites(
 @router.post("/organizations/{organization_id}/invites", status_code=201)
 async def create_invite(
     session: Session,
-    member: CurrentMember,
-    _admin: AdminMember,
+    member: AdminMember,
     body: InviteCreateIn,
 ) -> Data[InviteOut]:
     invite = await invites.create_invite(
@@ -228,8 +224,7 @@ async def create_invite(
 @router.delete("/organizations/{organization_id}/invites/{invite_id}", status_code=204)
 async def delete_invite(
     session: Session,
-    member: CurrentMember,
-    _admin: AdminMember,
+    member: AdminMember,
     invite_id: UUID,
 ) -> Response:
     await invites.delete_invite(session, member.organization_id, invite_id)
@@ -257,8 +252,7 @@ async def list_teams(session: Session, member: CurrentMember) -> Data[TeamListOu
 @router.post("/organizations/{organization_id}/teams", status_code=201)
 async def create_team(
     session: Session,
-    member: CurrentMember,
-    _admin: AdminMember,
+    member: AdminMember,
     body: TeamIn,
 ) -> Data[TeamOut]:
     team = await orgs.create_team(session, member.organization_id, body.name)
@@ -268,8 +262,7 @@ async def create_team(
 @router.patch("/organizations/{organization_id}/teams/{team_id}")
 async def patch_team(
     session: Session,
-    member: CurrentMember,
-    _admin: AdminMember,
+    member: AdminMember,
     team_id: UUID,
     body: TeamIn,
 ) -> Data[TeamOut]:
@@ -280,8 +273,7 @@ async def patch_team(
 @router.delete("/organizations/{organization_id}/teams/{team_id}", status_code=204)
 async def delete_team(
     session: Session,
-    member: CurrentMember,
-    _admin: AdminMember,
+    member: AdminMember,
     team_id: UUID,
 ) -> Response:
     await orgs.delete_team(session, member.organization_id, team_id)

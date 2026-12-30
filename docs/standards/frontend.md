@@ -17,6 +17,7 @@ Look here before you build anything.
 | In `shared/ui` | Has                                                                                                                                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `action/`      | `Button`, `IconButton`, `LinkButton`, `ConfirmButton`, `CopyButton`, `PanelButton`, `ActionMenu`, `RowMenu`, `Segmented`                                                                             |
+| `brand/`       | `Melos`, the living m of sign-in and setup                                                                                                                                                           |
 | `data/`        | `Row`, `OpenRow`, `PressRow`, `DataTable`, `TableCaption`, `TableSkeletonRows`, `ListMore`, `SearchField`, `SearchEmpty`, `Avatar`, `Thumbnail`, `DateTime`, `DayDivider`, `Markdown`, `CodeSnippet` |
 | `field/`       | `Field`, `Input`, `Textarea`, `Select`, `FilterSelect`, `Switch`                                                                                                                                     |
 | `form/`        | `Form`, `FormField`, `FormError`, `SubmitButton`                                                                                                                                                     |

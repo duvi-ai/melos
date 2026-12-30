@@ -88,13 +88,8 @@
   background: var(--color-bg-plane);
 }
 
-.composerSurface:focus-within {
-  border-color: var(--color-border);
-}
-
-.composerSurface:has(.input:focus-visible) {
-  outline: var(--border-emphasis-width) solid var(--color-focus-ring);
-  outline-offset: 2px;
+.composerSurface:has(.input:focus) {
+  border-color: var(--color-focus-ring);
 }
 
 .input {
@@ -116,8 +111,8 @@
   resize: none;
 }
 
-.input:focus-visible {
-  outline: none;
+.input:focus {
+  outline-color: transparent;
 }
 
 .input::placeholder {

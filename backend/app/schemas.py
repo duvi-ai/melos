@@ -1,9 +1,17 @@
 from typing import Annotated, Any
 from unicodedata import category
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints, field_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+)
 
 LINE_BREAKING = {"Cc", "Zl", "Zp"}
+MAX_TOKEN_LENGTH = 256
 
 
 def _refuse_null(value: str) -> str:
@@ -20,6 +28,7 @@ def _one_line(value: str) -> str:
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True), AfterValidator(_refuse_null)]
 Line = Annotated[str, StringConstraints(strip_whitespace=True), AfterValidator(_one_line)]
+Token = Annotated[str, Field(min_length=1, max_length=MAX_TOKEN_LENGTH)]
 
 
 class Body(BaseModel):

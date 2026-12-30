@@ -1,3 +1,8 @@
 export { fetchAsPerson } from './person';
-export { clearSession, readSession, writeSession } from './session';
+export {
+  clearSession,
+  cookieOptions,
+  readSession,
+  writeSession,
+} from './session';
 export type { Session } from './session-types';

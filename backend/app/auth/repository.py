@@ -1,11 +1,14 @@
 from datetime import timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, func, or_, select, text, update
+from sqlalchemy import delete, func, insert, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.models import LoginLink, UserSession
 from app.users.models import User
+
+HOUR = timedelta(hours=1)
+KEEP_LINK = timedelta(days=1)
 
 
 async def lock_email(session: AsyncSession, email: str) -> None:
@@ -21,7 +24,7 @@ async def count_recent_links(session: AsyncSession, email: str) -> int:
         .select_from(LoginLink)
         .where(
             LoginLink.email == email,
-            LoginLink.created_at >= func.now() - text("interval '1 hour'"),
+            LoginLink.created_at >= func.now() - HOUR,
         )
     )
     return int(result.scalar_one())
@@ -34,18 +37,13 @@ async def insert_link(
     token_hash: str | None = None,
     minutes_valid: int | None = None,
 ) -> LoginLink:
-    link = LoginLink(id=uuid4(), email=email, token_hash=token_hash)
-    session.add(link)
-    await session.flush()
-    if minutes_valid is not None:
-        result = await session.execute(
-            update(LoginLink)
-            .where(LoginLink.id == link.id)
-            .values(expires_at=func.now() + func.make_interval(0, 0, 0, 0, 0, minutes_valid))
-            .returning(LoginLink)
-        )
-        return result.scalar_one()
-    return link
+    expires_at = None if minutes_valid is None else func.now() + timedelta(minutes=minutes_valid)
+    result = await session.execute(
+        insert(LoginLink)
+        .values(id=uuid4(), email=email, token_hash=token_hash, expires_at=expires_at)
+        .returning(LoginLink)
+    )
+    return result.scalar_one()
 
 
 async def get_link(session: AsyncSession, link_id: UUID) -> LoginLink | None:
@@ -65,7 +63,7 @@ async def set_link_token(
         .where(LoginLink.id == link_id, LoginLink.used_at.is_(None))
         .values(
             token_hash=token_hash,
-            expires_at=func.now() + func.make_interval(0, 0, 0, 0, 0, minutes_valid),
+            expires_at=func.now() + timedelta(minutes=minutes_valid),
             updated_at=func.now(),
         )
         .returning(LoginLink)
@@ -94,17 +92,17 @@ async def insert_session(
     token_hash: str,
     days_valid: int,
 ) -> UserSession:
-    created = await session.execute(select(func.now() + timedelta(days=days_valid)))
-    expires_at = created.scalar_one()
-    row = UserSession(
-        id=uuid4(),
-        user_id=user_id,
-        token_hash=token_hash,
-        expires_at=expires_at,
+    result = await session.execute(
+        insert(UserSession)
+        .values(
+            id=uuid4(),
+            user_id=user_id,
+            token_hash=token_hash,
+            expires_at=func.now() + timedelta(days=days_valid),
+        )
+        .returning(UserSession)
     )
-    session.add(row)
-    await session.flush()
-    return row
+    return result.scalar_one()
 
 
 async def get_active_session_user(
@@ -113,7 +111,7 @@ async def get_active_session_user(
 ) -> tuple[UserSession, User, bool] | None:
     should_touch = or_(
         UserSession.last_used_at.is_(None),
-        UserSession.last_used_at < func.now() - text("interval '1 hour'"),
+        UserSession.last_used_at < func.now() - HOUR,
     )
     result = await session.execute(
         select(UserSession, User, should_touch)
@@ -136,7 +134,7 @@ async def touch_session(session: AsyncSession, session_id: UUID) -> None:
             UserSession.id == session_id,
             or_(
                 UserSession.last_used_at.is_(None),
-                UserSession.last_used_at < func.now() - text("interval '1 hour'"),
+                UserSession.last_used_at < func.now() - HOUR,
             ),
         )
         .values(last_used_at=func.now(), updated_at=func.now())
@@ -149,3 +147,8 @@ async def delete_session_by_hash(session: AsyncSession, token_hash: str) -> None
 
 async def delete_sessions_for_user(session: AsyncSession, user_id: UUID) -> None:
     await session.execute(delete(UserSession).where(UserSession.user_id == user_id))
+
+
+async def delete_expired(session: AsyncSession) -> None:
+    await session.execute(delete(LoginLink).where(LoginLink.created_at < func.now() - KEEP_LINK))
+    await session.execute(delete(UserSession).where(UserSession.expires_at < func.now()))

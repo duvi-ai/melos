@@ -8,22 +8,40 @@ Before you design a screen, open the ones that exist. A new one should look like
 
 The logo is an m with a face. It is the agent people work with, so it is friendly and never a robot.
 
-| File                          | For                                              |
-| ----------------------------- | ------------------------------------------------ |
-| `docs/public/logo.svg`        | The docs, and anything small or printed          |
-| `frontend/app/icon.svg`       | The browser tab and the sign-in pages. Same file |
-| `frontend/app/apple-icon.png` | A phone's home screen                            |
-| `docs/public/logo-3d.png`     | The README, the docs' first page, announcements  |
-| `docs/public/social.png`      | The picture under a shared link                  |
-| `docs/brand/melos.blend`      | The source of the 3D one, for Blender            |
-| `docs/brand/film.gif`         | The short film at the top of the README          |
+| File                           | For                                              |
+| ------------------------------ | ------------------------------------------------ |
+| `docs/public/logo.svg`         | The docs, and anything small or printed          |
+| `frontend/app/icon.svg`        | The browser tab and the sign-in pages. Same file |
+| `frontend/app/apple-icon.png`  | A phone's home screen                            |
+| `backend/app/clients/logo.png` | The top of an email                              |
+| `docs/public/logo-3d.png`      | The README, the docs' first page, announcements  |
+| `docs/public/social.png`       | The picture under a shared link                  |
+| `docs/brand/melos.blend`       | The source of the 3D one, for Blender            |
+| `docs/brand/film.gif`          | The short film at the top of the README          |
 
 - The blue is `#1069cf`, and the face is white. On that blue, swap them.
 - Use the 3D one only at 100 pixels and up.
-- Keep a quarter of its width free around it. Never stretch, tilt or outline it, or give it another face.
+- Keep a quarter of its width free around it. Never stretch, tilt or outline it, or give it another face. The one that comes to life, below, is the exception.
 - Inside the app, the menu shows the organization's name, not our logo.
 
 [TRADEMARK.md](https://github.com/duvi-ai/melos/blob/main/TRADEMARK.md) says who may use it.
+
+## The m comes to life
+
+While people sign in and set up, `Melos` from `shared/ui/brand` acts out the step: it carries the email away, holds the key, holds up a sign with the organization's name, wears a name badge, and cheers once at the end. It looks where you type or point, and you can grab it.
+
+- Only there. In the app people work, and a face that moves gets in the way.
+- It never holds up a step for longer than its run with the email, and no information is only in the picture. Screen readers skip it.
+- With Reduce Motion on it stands still and can't be grabbed.
+
+## Emails
+
+Every email is a `Card` from `backend/app/clients/mail_card.py`: a heading, one line, one button, and why the person got it. A new one fills in the words, never its own HTML.
+
+- The logo travels inside the email, because a server on a private network can't show Gmail a picture. The words say everything without it.
+- Tables and inline styles only, and the device's own font. Many email apps drop the rest.
+- The card escapes every value, so a name can't add a link.
+- Look at a new one in Mailpit, at computer and phone width.
 
 ## Order on a screen
 
@@ -57,7 +75,7 @@ Each colour means one thing. Use the token named after the meaning.
 - The main action, focus and links share the accent. Orange needs attention. Green is done. Red deletes, or failed.
 - **Never colour alone.** A status always has a word.
 - A person's colour marks whose something is. It never fills a page or a button.
-- Text has a contrast of at least 4.5 to 1, and the focus ring 3 to 1. Everything you can press or type in shows the ring.
+- Text has a contrast of at least 4.5 to 1, and the focus ring 3 to 1. Everything you can press shows the ring when you use the keyboard. A field you type in turns its own border blue instead.
 - Light and dark follow the computer.
 
 ## Sizes
@@ -148,7 +166,7 @@ After an action the focus stays where it was. After a delete it goes to the next
 
 ## Movement
 
-Movement explains a change and never decorates: colours 140 ms, the switch 150 ms, the menu on a phone 180 ms. With Reduce Motion on, all of it stops.
+Movement explains a change and never decorates, except for [the m](#the-m-comes-to-life): colours 140 ms, the switch 150 ms, the menu on a phone 180 ms. With Reduce Motion on, all of it stops.
 
 ## Words
 

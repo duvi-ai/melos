@@ -25,6 +25,8 @@ docker compose -f infrastructure/compose/docker-compose.dev.yml up --build --wai
 
 Open [localhost:3000](http://localhost:3000). It should say "Melos is running", which means the website, the API and the database reach each other.
 
+To get in, ask for a sign-in link for `you@example.com`. Every email lands in [Mailpit](http://localhost:8025), and none is really sent. On an empty database that address sets up the first organization.
+
 ::: tip Shorter commands
 In your terminal, for this session: `export COMPOSE_FILE=infrastructure/compose/docker-compose.dev.yml`. After that, `docker compose up`, `logs` and `down` are enough. The commands below assume it.
 :::

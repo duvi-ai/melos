@@ -16,13 +16,14 @@ Four things must never happen. Everything here serves one of them.
 
 ## Signing in
 
-| Thing                      | Rule                                                                                                 |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Sign-in link               | Works once, for 15 minutes. Asking for one gives the same answer whether or not the address is known |
-| The page a link opens      | Shows a button. Opening it doesn't use the link up, because email scanners open every link           |
-| Session                    | 30 days. Ended by signing out, or by leaving the last organization                                   |
-| Personal key               | Shown once                                                                                           |
-| Codes and tokens of agents | A minute, an hour, 90 days. A refresh token works once, and using an old one ends the connection     |
+| Thing                      | Rule                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Sign-in link               | Works once, for 15 minutes. Asking for one gives the same answer whether or not the address is known               |
+| The first person           | On a server without people, only `OWNER_EMAIL` gets a link. The person is made when the link is opened, not before |
+| The page a link opens      | Shows a button. Opening it doesn't use the link up, because email scanners open every link                         |
+| Session                    | 30 days. Ended by signing out, or by leaving the last organization                                                 |
+| Personal key               | Shown once                                                                                                         |
+| Codes and tokens of agents | A minute, an hour, 90 days. A refresh token works once, and using an old one ends the connection                   |
 
 - Make random values with `secrets.token_urlsafe(32)`. Store only their SHA-256.
 - Use a link, code or token up in one statement: `UPDATE ... WHERE used_at IS NULL RETURNING`. With a look first, two requests at once both win.

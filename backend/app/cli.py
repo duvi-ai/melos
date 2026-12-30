@@ -1,9 +1,13 @@
 import asyncio
 import sys
 
+from pydantic import ValidationError
+
+from app.auth.schemas import LinkRequestIn
 from app.database import engine, transaction
 from app.jobs import service as jobs
 from app.organizations import service as orgs
+from app.organizations.schemas import OrganizationCreateIn
 
 
 async def show_jobs() -> int:
@@ -30,8 +34,15 @@ async def show_jobs() -> int:
 
 async def create_owner(email: str, organization: str) -> int:
     try:
+        owner = LinkRequestIn(email=email)
+        created = OrganizationCreateIn(name=organization)
+    except ValidationError as error:
+        sys.stderr.write("".join(f"{found['msg']}\n" for found in error.errors()))
+        return 2
+
+    try:
         async with transaction() as session:
-            url = await orgs.create_owner_with_org(session, email, organization)
+            url = await orgs.create_owner_with_org(session, owner.email, created.name)
     finally:
         await engine.dispose()
 

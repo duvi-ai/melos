@@ -1,8 +1,11 @@
 from functools import lru_cache
+from typing import Self
 from urllib.parse import urlparse
 
-from pydantic import field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.users.schemas import Email
 
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
@@ -13,8 +16,12 @@ class Settings(BaseSettings):
     database_url: str
     redis_url: str
     public_url: str
-    smtp_url: str
+    smtp_host: str = Field(min_length=1)
+    smtp_port: int = Field(ge=1, le=65535)
+    smtp_username: str = ""
+    smtp_password: str = ""
     mail_from: str
+    owner_email: Email
 
     @field_validator("redis_url")
     @classmethod
@@ -39,13 +46,11 @@ class Settings(BaseSettings):
     def mcp_url(self) -> str:
         return f"{self.public_url}/mcp"
 
-    @field_validator("smtp_url")
-    @classmethod
-    def check_smtp_url(cls, value: str) -> str:
-        parsed = urlparse(value)
-        if parsed.scheme not in {"smtp", "smtps"} or not parsed.hostname:
-            raise ValueError("SMTP_URL must be an smtp or smtps address")
-        return value
+    @model_validator(mode="after")
+    def check_smtp_sign_in(self) -> Self:
+        if bool(self.smtp_username) != bool(self.smtp_password):
+            raise ValueError("Set both SMTP_USERNAME and SMTP_PASSWORD, or neither")
+        return self
 
 
 @lru_cache

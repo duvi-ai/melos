@@ -89,7 +89,7 @@ async def search_updates(
         zone = await orgs.get_time_zone(session, connection.organization_id)
         return (
             "\n".join(
-                f"{update.created_at.astimezone(zone):%Y-%m-%d} | {sender.name or sender.email}"
+                f"{update.created_at.astimezone(zone):%Y-%m-%d} | {sender.name}"
                 f" | {about.name}: {update.headline} {update.detail}".rstrip()
                 for update, about, sender in found
             )

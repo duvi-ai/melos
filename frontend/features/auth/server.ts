@@ -11,9 +11,13 @@ import {
 } from '@/entities/session/server';
 import { toResult, type ActionResult } from '@/shared/api/action';
 import { fetchBackend } from '@/shared/api/upstream';
-import { publicUrl } from '@/shared/config/env';
 import { safeNext } from '@/shared/lib/safe-next';
-import { clearSession, fetchAsPerson, writeSession } from '@/shared/session';
+import {
+  clearSession,
+  cookieOptions,
+  fetchAsPerson,
+  writeSession,
+} from '@/shared/session';
 
 const NEXT_COOKIE = 'melos_next';
 const NEXT_MAX_AGE = 60 * 15;
@@ -53,10 +57,7 @@ export async function requestSignInLink(
       return;
     }
     jar.set(NEXT_COOKIE, next, {
-      httpOnly: true,
-      secure: publicUrl().startsWith('https://'),
-      sameSite: 'lax',
-      path: '/',
+      ...cookieOptions(),
       maxAge: NEXT_MAX_AGE,
     });
   }, 'Unable to send a sign-in link. Try again.');

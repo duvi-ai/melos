@@ -4,8 +4,7 @@ import { cookies } from 'next/headers';
 import { cache } from 'react';
 
 import { isApiError } from '@/shared/api/api-error';
-import { publicUrl } from '@/shared/config/env';
-import { fetchAsPerson } from '@/shared/session';
+import { cookieOptions, fetchAsPerson } from '@/shared/session';
 import type { Me, MyOrganization, Organization } from '../model/types';
 
 const ORGANIZATION_COOKIE = 'melos_organization_id';
@@ -34,10 +33,7 @@ export function readOrganization(id: string): Promise<Organization> {
 
 export async function writeCurrentOrganization(id: string): Promise<void> {
   (await cookies()).set(ORGANIZATION_COOKIE, id, {
-    httpOnly: true,
-    secure: publicUrl().startsWith('https://'),
-    sameSite: 'lax',
-    path: '/',
+    ...cookieOptions(),
     maxAge: ORGANIZATION_MAX_AGE,
   });
 }

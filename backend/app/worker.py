@@ -1,25 +1,17 @@
 import asyncio
 import logging
 import signal
-from importlib import import_module
-from pathlib import Path
 
 from app.database import engine
 from app.events import service as events
-from app.jobs import runner
+from app.jobs import registry, runner
 
 logger = logging.getLogger(__name__)
-APP = Path(__file__).parent
-
-
-def load_tasks() -> None:
-    for path in sorted(APP.glob("*/tasks.py")):
-        import_module(f"app.{path.parent.name}.tasks")
 
 
 async def main() -> None:
     logging.basicConfig(level=logging.INFO)
-    load_tasks()
+    registry.load_handlers()
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
 

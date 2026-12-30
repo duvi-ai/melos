@@ -81,7 +81,9 @@
 
   --motion-duration-hover: 140ms;
   --motion-duration-reveal: 180ms;
+  --motion-duration-act: 640ms;
   --motion-duration-turn: 800ms;
+  --motion-duration-blink: 4600ms;
   --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-ease-out: cubic-bezier(0.2, 0, 0, 1);
   --motion-delay-skeleton: 120ms;

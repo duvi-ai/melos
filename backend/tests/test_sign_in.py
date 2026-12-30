@@ -251,6 +251,39 @@ async def test_last_used_at_updates_at_most_once_per_hour(client: AsyncClient) -
     assert refreshed > first_seen
 
 
+async def test_cleaning_keeps_what_still_works(client: AsyncClient) -> None:
+    kept, old = await _fresh_email(), await _fresh_email()
+    tokens = {}
+    for email in (kept, old):
+        async with transaction() as session:
+            url = await _new_person_link(session, email)
+        created = await client.post("/auth/sessions", json={"token": url.split("#token=", 1)[1]})
+        tokens[email] = auth.hash_token(created.json()["data"]["token"])
+
+    async with transaction() as session:
+        await session.execute(
+            update(LoginLink)
+            .where(LoginLink.email == old)
+            .values(created_at=func.now() - timedelta(days=2))
+        )
+        await session.execute(
+            update(UserSession)
+            .where(UserSession.token_hash == tokens[old])
+            .values(expires_at=func.now() - timedelta(seconds=1))
+        )
+        await auth.clean(session)
+
+    async with transaction() as session:
+        links = await session.scalars(
+            select(LoginLink.email).where(LoginLink.email.in_([kept, old]))
+        )
+        sessions = await session.scalars(
+            select(UserSession.token_hash).where(UserSession.token_hash.in_(tokens.values()))
+        )
+        assert links.all() == [kept]
+        assert sessions.all() == [tokens[kept]]
+
+
 async def test_malformed_emails_are_rejected_and_burst_limit_holds(client: AsyncClient) -> None:
     for bad in ("a@b.", "a@.b", "a@b..c", "no-at.example.com"):
         resp = await client.post("/auth/links", json={"email": bad})

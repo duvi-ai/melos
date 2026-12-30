@@ -46,8 +46,10 @@ services:
       DATABASE_URL: postgresql+asyncpg://melos:only-for-this-laptop@postgres:5432/melos
       REDIS_URL: redis://redis:6379/0
       PUBLIC_URL: http://localhost:3000
-      SMTP_URL: smtp://mailpit:1025
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
       MAIL_FROM: Melos <melos@example.com>
+      OWNER_EMAIL: you@example.com
     ports:
       - '127.0.0.1:8000:8000'
     healthcheck:
