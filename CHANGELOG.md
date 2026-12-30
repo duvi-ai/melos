@@ -7,6 +7,7 @@ What changed in each release, for people who run Melos. A new major version mean
 - **New settings to fill in:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM`, because signing in and invites go by email. `.env.example` says what each one is.
 - Search finds an update that says the same thing in other words, best first. It runs on your own server and needs no key. `EMBEDDING_MODEL`, `EMBEDDING_API_KEY` and `EMBEDDING_BASE_URL` are new and can stay empty, or point to OpenAI, Ollama or another server that speaks like OpenAI. After changing the model, run `python -m app.cli reembed`.
 - `MODEL`, `MODEL_API_KEY` and `MODEL_BASE_URL` are new and can stay empty. They choose the model Melos's agent will use, from Anthropic, OpenAI, Google, OpenRouter or Ollama. Nothing uses it yet, but `python -m app.cli check-model` already says whether it works.
+- `docker compose ps` shows when the worker hangs or can't reach the database.
 - Someone who is already signed in goes straight into Melos instead of seeing the sign-in page.
 - The m comes to life while you sign in and set up. With Reduce Motion on it stands still.
 - Emails have the Melos look: a card with the logo and one button.
