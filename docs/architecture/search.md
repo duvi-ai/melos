@@ -14,7 +14,7 @@ The last two run together. Their results are merged by [Reciprocal Rank Fusion](
 
 Each list is at most 50 long, and a search answers with the best 20, best first. The filters for feature, person and days apply to both lists.
 
-**The closest is not always close.** Something is always nearest, so without a limit "banana bread recipe" would find 20 updates about billing. An update needs a cosine of at least 0.60 to count. We measured that with the default model on 609 real updates in December 2026: useful answers scored 0.62 and more, and questions about nothing in there stayed below 0.59, apart from random letters at 0.61. Other models score differently, so for them there is no limit until someone measures one.
+**The closest is not always close.** Something is always nearest, so without a limit "banana bread recipe" would find 20 updates about billing. An update needs a cosine of at least 0.60 to count. We measured that with the default model on 609 real updates in December 2026: useful answers scored 0.62 and more, and questions about nothing in there stayed below 0.59, apart from random letters at 0.61. Posts use the same limit, which nobody has measured for them. Other models score differently, so for them there is no limit until someone measures one.
 
 **The question is embedded before a database connection is taken,** because with OpenAI that is a call to the outside. If it fails, the search goes on with words only.
 
@@ -33,6 +33,7 @@ Each list is at most 50 long, and a search answers with the best 20, best first.
 - Columns are `VECTOR` with no size, so another model can be chosen later. After changing it, `python -m app.cli reembed` makes every vector again. Until then, search by meaning is off, because vectors from two models can't be compared.
 - **No vector index.** pgvector compares exactly by default, ["which provides perfect recall"](https://github.com/pgvector/pgvector). One organization has thousands of items, not millions. Add an index only when a real one is measured to be slow.
 - A new row is saved without its vector. A job adds it a moment later. Full-text search finds the row meanwhile.
+- **A post changes while it is written,** so its vector is made after one quiet minute. It belongs to one text: saving another removes it, and a vector that arrives late for an older text is thrown away.
 
 ## Close updates
 

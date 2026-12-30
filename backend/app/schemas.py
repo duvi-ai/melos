@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated, Any
 from unicodedata import category
 
@@ -28,6 +29,7 @@ def _one_line(value: str) -> str:
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True), AfterValidator(_refuse_null)]
 Line = Annotated[str, StringConstraints(strip_whitespace=True), AfterValidator(_one_line)]
+Day = Annotated[date, Field(ge=date(2000, 1, 1), lt=date(2100, 1, 1))]
 Token = Annotated[str, Field(min_length=1, max_length=MAX_TOKEN_LENGTH)]
 
 

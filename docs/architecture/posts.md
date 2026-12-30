@@ -22,6 +22,10 @@ stateDiagram-v2
 | `ready`    | Ready                |
 | `posted`   | Posted               |
 
+The person's own typing decides between the first and the third: a post with text is `ready`, and one emptied again is `planned`. Editing a posted one leaves it posted, and `posted_text` keeps what went out.
+
+A day can only be today or later, by the author's own clock. When the author moves a post, the old reason for its day goes away.
+
 A deleted post has `deleted_at` set and keeps its state, so bringing it back returns it to where it was. "Being written" is not a state. It is shown while a job for that post is running, so a crashed worker can't leave a post stuck.
 
 ## Versions
@@ -33,12 +37,12 @@ A deleted post has `deleted_at` set and keeps its state, so bringing it back ret
 - **Moves, copies and postings** are rows in `post_events`. History shows both, in order.
 
 ::: info The one exception to "only ever added"
-The newest version may be updated while its author is still in the same sitting. Once five minutes pass, or anything else happens to the post, it is closed.
+The newest version may be updated while its author is still in the same sitting. Once five minutes pass, or anything else happens to the post, it is closed. Every event says which version it happened to, so an event on the newest version closes it, without comparing clocks.
 :::
 
 ## When two changes meet
 
-Every save says which version it started from.
+Every save says which version it started from: its id, and when it was last saved, because a version that is still open changes without getting a new id. A save with the text that is already there always works, so a page can safely send the same one twice.
 
 | Who saves  | The post has not changed | The post has changed                                                                                                                    |
 | ---------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |

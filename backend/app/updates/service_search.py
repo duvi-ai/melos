@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from datetime import timedelta
 from uuid import UUID
@@ -16,18 +17,20 @@ from app.updates.repository import UpdateFilters, UpdateRow
 class Unembedded:
     id: UUID
     organization_id: UUID
-    feature: str
-    headline: str
-    detail: str
+    text: str
+
+
+def _without_name(text: str, feature: str) -> str:
+    name = r"\s+".join(re.escape(word) for word in feature.split())
+    rest = re.sub(rf"(?<!\w){name}(?:e?s)?(?!\w)", " ", text, flags=re.IGNORECASE)
+    return " ".join(rest.split()) or text
 
 
 def _unembedded(update: Update, feature: Feature) -> Unembedded:
     return Unembedded(
         id=update.id,
         organization_id=update.organization_id,
-        feature=feature.name,
-        headline=update.headline,
-        detail=update.detail,
+        text=_without_name(f"{update.headline}\n{update.detail}", feature.name),
     )
 
 
@@ -91,10 +94,9 @@ async def has_unembedded(
     return await updates_repo.has_unembedded(session, organization_id, older_than=older_than)
 
 
-async def save_embedding(
-    session: AsyncSession, organization_id: UUID, update_id: UUID, vector: Vector
-) -> bool:
-    feature_id = await updates_repo.save_embedding(session, organization_id, update_id, vector)
+async def save_embedding(session: AsyncSession, embedded: Unembedded, vector: Vector) -> bool:
+    organization_id = embedded.organization_id
+    feature_id = await updates_repo.save_embedding(session, organization_id, embedded.id, vector)
     if feature_id is None:
         return False
     await orgs.move_average(session, organization_id, vector, 1)

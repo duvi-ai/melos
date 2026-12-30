@@ -28,7 +28,7 @@ This is the biggest screen. Two pull requests are fine: the list and the editor 
 
 - **Use a plain `textarea`** that grows, with `useAutosize`. LinkedIn has no bold and no headings, so a rich editor only brings trouble. Marks for comments go on a layer behind it, with the same text, font and width.
 - **The browser's own undo** breaks as soon as code sets the value. Keep a list of texts, one for each pause, for this sitting. After that, History does it.
-- **Saves must not overtake each other.** One at a time, always with the newest text. `coalesce` does that.
+- **Saves must not overtake each other.** One at a time, always with the newest text. `coalesce` does that. Each answer brings a new `updated_at` for `based_on`, so send it back exactly as it came: a JavaScript `Date` drops the last three digits, and the next save is refused.
 - **Leaving with unsaved text:** save when the page is hidden, with `fetch(..., { keepalive: true })`. `beforeunload` doesn't run on phones.
 - **A live signal about your own save** must not put the old text back while you type. Never replace text in a field that has the focus. Show a quiet note instead.
 - **Copying needs a real press** in Safari. Call `navigator.clipboard.writeText` in the handler, before any `await`.

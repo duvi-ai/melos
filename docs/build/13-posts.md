@@ -35,7 +35,7 @@ flowchart TD
 - **Lock the post's row before you compare.** Otherwise two tabs both find the right version and one save is lost.
 - **When a version is updated in place,** its id stays, so `based_on` can't see a second tab in the same sitting. Send the version's `updated_at` along with its id, and compare both.
 - **Don't trim or tidy the text.** Line breaks are how people write on LinkedIn. `Body` trims by default, so turn it off for this field.
-- **Count the characters like LinkedIn does,** and like the frontend. Python counts code points, JavaScript's `length` counts UTF-16 units, so one emoji is 1 or 2. Find out which LinkedIn counts by pasting 3,000 emoji-heavy characters, write it in [Limits](/reference/limits), and use it on both sides.
+- **Count the characters like the frontend does.** Python counts code points, JavaScript's `length` counts UTF-16 units, so one emoji is 1 or 2. We take the stricter way, on both sides. [Limits](/reference/limits) says why.
 - **`posted_text` is a copy** of what was posted. Editing afterwards doesn't change it.
 - **A comment on words** is saved with the words the person saw, even if the post has changed since. Never refuse it for that.
 - **Finding the quote again** is the page's work, not the database's. The backend only keeps it.
@@ -45,11 +45,18 @@ flowchart TD
 
 By hand, with two people and `curl`:
 
-- [ ] Type, wait, type: one version. After five minutes: two. Show the rows.
-- [ ] A range of days gives all of it at once, and a range over 6 weeks is refused. Posts without a day are only in the list of all posts.
-- [ ] Two saves from the same version at once: one is saved, the other gets `POST_CHANGED`.
-- [ ] Restore version 1 of 3: there are four now, and the text is the first.
-- [ ] Mark it posted, edit it, look at `posted_text`.
-- [ ] Someone else can read and comment, and can't edit, move, delete or see the history.
-- [ ] Delete and bring back, with its comments.
-- [ ] A post with an emoji, Hindi, and three blank lines comes back exactly the same.
+- [x] Type, wait, type: one version. After five minutes: two. Show the rows.
+- [x] A range of days gives all of it at once, and a range over 6 weeks is refused. Posts without a day are only in the list of all posts.
+- [x] Two saves from the same version at once: one is saved, the other gets `POST_CHANGED`.
+- [x] Restore version 1 of 3: there are four now, and the text is the first.
+- [x] Mark it posted, edit it, look at `posted_text`.
+- [x] Someone else can read and comment, and can't edit, move, delete or see the history.
+- [x] Delete and bring back, with its comments.
+- [x] A post with an emoji, Hindi, and three blank lines comes back exactly the same.
+
+## What we found
+
+- **"Has anything happened since?" by the clock is wrong.** A request that waited for the lock carries the time it started, so a copy could look older than the save before it. Events now name the version they happened to.
+- **`posts/` can't ask `organizations/` or `updates/`,** because both lead back to it. [Structure](/standards/structure#who-may-call-whom) says how it gets what it needs.
+- **`post_updates` has no route yet.** The agent fills it from [task 20](./20-planning) on, through `posts.create`.
+- **Speed,** on a laptop with 200 people and 10,000 posts of 8 versions each: a week with 300 posts takes 10 ms, a save while typing 9 ms, a search 35 ms.

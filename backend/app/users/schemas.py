@@ -45,6 +45,11 @@ Email = Annotated[
 TimeZone = Annotated[str, AfterValidator(_known_time_zone)]
 
 
+class PersonOut(Out):
+    id: UUID
+    name: str
+
+
 class UserOut(Out):
     id: UUID
     email: str

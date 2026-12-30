@@ -42,7 +42,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 
 ### Posts
 
-- [ ] [13 Posts, Versions and Comments](./13-posts)
+- [x] [13 Posts, Versions and Comments](./13-posts)
 - [ ] [14 The Write Page](./14-write-page)
 - [ ] [15 Images and Video](./15-media)
 - [ ] [16 Profile, Voice and Notes](./16-profile)

@@ -13,10 +13,10 @@ from app.features import service as features
 from app.features.schemas import FeatureName
 from app.oauth import service as oauth
 from app.organizations import service as orgs
-from app.schemas import Text
+from app.schemas import Day, Text
 from app.search import service as search
 from app.updates import service as updates
-from app.updates.schemas import Day, Detail, Headline
+from app.updates.schemas import Detail, Headline
 
 NOTHING_FOUND = "No updates found."
 

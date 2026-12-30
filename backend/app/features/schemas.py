@@ -9,9 +9,12 @@ from app.schemas import Line, Out
 FeatureName = Annotated[Line, Field(min_length=1, max_length=60)]
 
 
-class FeatureOut(Out):
+class FeatureNameOut(Out):
     id: UUID
     name: str
+
+
+class FeatureOut(FeatureNameOut):
     created_at: datetime
     updated_at: datetime
 

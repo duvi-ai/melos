@@ -140,6 +140,9 @@ A domain never imports `agent/` or `mcp/`. Only `health/` may ask `agent/` how i
 Two services must never import each other, and a function import doesn't hide the circle. These are settled:
 
 - `organizations/` calls `auth/`, `users/`, `posts/` and `jobs/`. None of them calls it back.
+- `posts/` calls neither `organizations/` nor `updates/`, because both lead back to it. What it needs from their tables, its repository reads.
+- `comments/` calls `posts/`, which knows nothing about comments.
+- `search/` calls `updates/` and `posts/`. Neither calls it back: they add a job, and `search/tasks.py` handles it.
 - `profiles/` calls `organizations/`. What is private goes with the membership in the database, so leaving needs no call to `profiles/`, `notes/` or `chat/`.
 - Models may be imported for their types anywhere but in `router.py`, `schemas.py` and `mcp/`.
 
