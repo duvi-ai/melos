@@ -5,7 +5,7 @@
 1. **An issue** says what and why. Tasks from the [build plan](/build/) use the Task form.
 2. **A branch** from `main`, named after it: `12-save-updates`.
 3. **A pull request,** titled like a commit: `feat: save updates (#12)`. The template asks what it does, how it was checked and what it doesn't do.
-4. **A review.** Sign-in, MCP, migrations and workflows need a code owner.
+4. **A review.** GitHub merges nothing without one approval. Only an admin can skip it. Sign-in, MCP, migrations and workflows need a code owner.
 5. **Squash and merge.** One pull request is one commit on `main`.
 
 `main` always works. Something half done is either useful alone, or stays on its branch.

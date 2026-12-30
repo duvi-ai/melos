@@ -8,15 +8,16 @@ Before you design a screen, open the ones that exist. A new one should look like
 
 The logo is an m with a face. It is the agent people work with, so it is friendly and never a robot.
 
-| File                          | For                                              |
-| ----------------------------- | ------------------------------------------------ |
-| `docs/public/logo.svg`        | The docs, and anything small or printed          |
-| `frontend/app/icon.svg`       | The browser tab and the sign-in pages. Same file |
-| `frontend/app/apple-icon.png` | A phone's home screen                            |
-| `docs/public/logo-3d.png`     | The README, the docs' first page, announcements  |
-| `docs/public/social.png`      | The picture under a shared link                  |
-| `docs/brand/melos.blend`      | The source of the 3D one, for Blender            |
-| `docs/brand/film.gif`         | The short film at the top of the README          |
+| File                           | For                                              |
+| ------------------------------ | ------------------------------------------------ |
+| `docs/public/logo.svg`         | The docs, and anything small or printed          |
+| `frontend/app/icon.svg`        | The browser tab and the sign-in pages. Same file |
+| `frontend/app/apple-icon.png`  | A phone's home screen                            |
+| `backend/app/clients/logo.png` | The top of an email                              |
+| `docs/public/logo-3d.png`      | The README, the docs' first page, announcements  |
+| `docs/public/social.png`       | The picture under a shared link                  |
+| `docs/brand/melos.blend`       | The source of the 3D one, for Blender            |
+| `docs/brand/film.gif`          | The short film at the top of the README          |
 
 - The blue is `#1069cf`, and the face is white. On that blue, swap them.
 - Use the 3D one only at 100 pixels and up.
@@ -24,6 +25,15 @@ The logo is an m with a face. It is the agent people work with, so it is friendl
 - Inside the app, the menu shows the organization's name, not our logo.
 
 [TRADEMARK.md](https://github.com/duvi-ai/melos/blob/main/TRADEMARK.md) says who may use it.
+
+## Emails
+
+Every email is a `Card` from `backend/app/clients/mail_card.py`: a heading, one line, one button, and why the person got it. A new one fills in the words, never its own HTML.
+
+- The logo travels inside the email, because a server on a private network can't show Gmail a picture. The words say everything without it.
+- Tables and inline styles only, and the device's own font. Many email apps drop the rest.
+- The card escapes every value, so a name can't add a link.
+- Look at a new one in Mailpit, at computer and phone width.
 
 ## Order on a screen
 

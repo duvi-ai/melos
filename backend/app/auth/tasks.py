@@ -3,6 +3,7 @@ from uuid import UUID
 
 from app.auth import service as auth
 from app.clients import mail
+from app.clients.mail_card import Card
 from app.database import transaction
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles
@@ -19,10 +20,17 @@ async def send_sign_in_link(job: Job) -> None:
         logger.info("sign-in mail skipped job_id=%s", job.id)
         return
     email, url = prepared
-    note = f"This link works once and expires in {auth.LINK_MINUTES} minutes."
-    text = f"Sign in to Melos:\n\n{url}\n\n{note}\n"
-    html = f'<p>Sign in to Melos:</p><p><a href="{url}">Open sign-in page</a></p><p>{note}</p>'
-    await mail.send(to=email, subject="Your Melos sign-in link", text=text, html=html)
+    card = Card(
+        heading="Sign in to Melos",
+        lead=f"Press the button and you're in. It works once, for {auth.LINK_MINUTES} minutes.",
+        button="Sign in",
+        url=url,
+        footer=(
+            "You got this because someone asked for a sign-in link with this address. "
+            "If it wasn't you, ignore it. Nobody gets in without this email."
+        ),
+    )
+    await mail.send(to=email, subject="Your Melos sign-in link", card=card)
     logger.info("sign-in mail sent job_id=%s", job.id)
 
 
