@@ -11,9 +11,9 @@ What changed in each release, for people who run Melos. A new major version mean
 - **Another new service to run:** `redis`, for live updates. Nothing in it needs a backup. Both compose files start it. If you run the backend without them, set `REDIS_URL`.
 - **`OWNER_EMAIL` is new and needed.** On a new server, that address signs in and sets up the organization in the browser. `python -m app.cli create-owner <email> <organization>` does the same without email, and prints a sign-in link.
 - People, with roles, teams and invites.
-- The website has its pages: sign in, join from an invite, People and Settings. The other pages say what will be on them.
-- People changes by itself when someone else changes it. Use HTTP/2 at your proxy, because every open tab keeps one connection.
-- Coding agents send updates and search them at `/mcp`. They connect through the browser, where you press Allow, or with a personal key. The website has no page for keys yet, only the API.
+- The website has its pages: sign in, join from an invite, Updates, Connections, People and Settings. The other pages say what will be on them.
+- People and Updates change by themselves when someone else changes them. Use HTTP/2 at your proxy, because every open tab keeps one connection.
+- Coding agents send updates and search them at `/mcp`. They connect through the browser, where you press Allow, or with a personal key from Connections.
 - **`PUBLIC_URL` must start with `https://`,** or be `http://localhost`. The server refuses to start otherwise.
 - `/` opens the app now. The page that says "Melos is running" moved to `/status`.
 - The website, the API and the database start and reach each other.

@@ -34,7 +34,7 @@ export function Drawer({
   flush?: boolean;
   dirty?: boolean;
   onClose: () => void;
-  footer: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const ref = useDialog(open, true, false);
@@ -144,7 +144,7 @@ export function Drawer({
         <div className={styles.body} data-flush={flush || undefined}>
           {children}
         </div>
-        <footer className={styles.foot}>{footer}</footer>
+        {footer && <footer className={styles.foot}>{footer}</footer>}
       </section>
       <ConfirmDialog
         open={discarding}

@@ -25,14 +25,15 @@ Look here before you build anything.
 | `overlay/`     | `Modal`, `Drawer`, `ConfirmDialog`, `FormDialog`, `OverlayPresence`                                                                                                                                  |
 | `status/`      | `Badge`, `Count`, `Callout`, `NoValue`, `Skeleton`, `SkeletonText`, `SkeletonControl`, `Spinner`                                                                                                     |
 
-| Elsewhere            | Has                                                                                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared/lib`         | `useWrite`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, the clock and time zone, `format`, `safeNext` |
-| `shared/api`         | `apiFetch` and `openEvents` for the browser, `fetchBackend` for the server, `toResult` and `unpack` for Server Actions, `cursorQuery`                      |
-| `shared/session`     | `fetchAsPerson`, `readSession`, `writeSession`, `clearSession`                                                                                             |
-| `widgets/app-shell`  | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                     |
-| `widgets/auth-shell` | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                  |
-| `features/chat`      | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the frame, with no data behind it yet                                                                     |
+| Elsewhere                | Has                                                                                                                                                                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/lib`             | `useWrite`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, the clock and time zone, `format`, `safeNext`, `isUuid`, `pushSearchParams` |
+| `shared/api`             | `apiFetch` and `openEvents` for the browser, `fetchBackend` for the server, `toResult` and `unpack` for Server Actions, `cursorQuery`                                                    |
+| `shared/session`         | `fetchAsPerson`, `readSession`, `writeSession`, `clearSession`                                                                                                                           |
+| `widgets/app-shell`      | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                                                   |
+| `widgets/auth-shell`     | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                                                |
+| `features/agent-connect` | `ConnectDialog`, how to connect each coding agent                                                                                                                                        |
+| `features/chat`          | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the frame, with no data behind it yet                                                                                                   |
 
 If something is nearly right, change it for everyone or ask. Don't copy it.
 
@@ -77,7 +78,7 @@ Everything goes to `/api/backend/...` on the same site. The route there adds the
 
 ## Live updates
 
-`LiveUpdates` in the app shell holds the one connection. A page listens with `useSignal(kind, handle)`, and the list it belongs to calls `revalidate()`. Nothing polls. When the connection comes back, `LiveUpdates` loads the page again, because signals were missed. A new kind goes into `KINDS` and into the table in [Live Updates](/architecture/live-updates).
+`LiveUpdates` in the app shell holds the one connection. A page listens with `useSignal(kind, handle)`, and the list it belongs to calls `revalidate()`. Nothing polls. A long feed that people read downwards, such as Updates, loads only its newest page, and shows how many are waiting until the person is back at the top. When the connection comes back, `LiveUpdates` loads the page again, because signals were missed. A new kind goes into `KINDS` and into the table in [Live Updates](/architecture/live-updates).
 
 ## Styles
 
