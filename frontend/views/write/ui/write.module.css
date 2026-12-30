@@ -5,6 +5,10 @@
   min-height: 0;
 }
 
+.columns[aria-busy] {
+  pointer-events: none;
+}
+
 .list {
   flex: none;
   width: 17.5rem;

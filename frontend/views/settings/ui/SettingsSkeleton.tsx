@@ -1,9 +1,11 @@
 import {
   SettingRow,
   SettingsCard,
+  SettingsControl,
   SettingsGroup,
   SettingsLayout,
 } from '@/shared/ui/layout/SettingsSection';
+import { SkeletonControl } from '@/shared/ui/status/SkeletonControl';
 import { SkeletonText } from '@/shared/ui/status/SkeletonText';
 import { PageBody, SiteHeader } from '@/widgets/app-shell';
 
@@ -15,13 +17,24 @@ export function SettingsSkeleton() {
         <SettingsLayout busy>
           <SettingsGroup heading="General">
             <SettingsCard>
-              {['Name', 'Time zone', 'Your role'].map((label) => (
-                <SettingRow
-                  key={label}
-                  label={label}
-                  description={<SkeletonText width="12rem" size="small" />}
-                />
-              ))}
+              <SettingRow
+                label="Name"
+                description={<SkeletonText width="8rem" size="small" />}
+              />
+              <SettingRow
+                label="Time zone"
+                description="Decides when a day starts and ends"
+              >
+                <SettingsControl>
+                  <SkeletonControl />
+                </SettingsControl>
+              </SettingRow>
+              <SettingRow
+                label="Your role"
+                description={<SkeletonText width="12rem" size="small" />}
+              >
+                <SkeletonText width="3rem" size="small" />
+              </SettingRow>
             </SettingsCard>
           </SettingsGroup>
           <SettingsGroup heading="Leave">
@@ -29,7 +42,9 @@ export function SettingsSkeleton() {
               <SettingRow
                 label={<SkeletonText width="9rem" />}
                 description="Your posts and updates stay here"
-              />
+              >
+                <SkeletonControl width="3.5rem" size="small" />
+              </SettingRow>
             </SettingsCard>
           </SettingsGroup>
         </SettingsLayout>

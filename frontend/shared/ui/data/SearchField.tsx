@@ -10,6 +10,7 @@ import {
   readSearchText,
 } from '@/shared/lib/search-text';
 import { Input } from '@/shared/ui/field/Input';
+import { SkeletonControl } from '@/shared/ui/status/SkeletonControl';
 import styles from './SearchField.module.css';
 
 const SETTLE_MS = 300;
@@ -66,9 +67,17 @@ export function SearchField({
   if (!place) return field;
 
   return (
-    <div className={styles.header}>
+    <div className={styles.header} data-header-search>
       <Search aria-hidden="true" />
       {field}
+    </div>
+  );
+}
+
+export function HeaderSearchSkeleton() {
+  return (
+    <div className={styles.header} data-header-search>
+      <SkeletonControl size="small" />
     </div>
   );
 }

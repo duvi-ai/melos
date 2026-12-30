@@ -2,8 +2,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Badge } from '../status/Badge';
-import { Skeleton } from '../status/Skeleton';
 import { SkeletonText } from '../status/SkeletonText';
+import { AvatarSkeleton } from './Avatar';
 import styles from './Row.module.css';
 
 export function RowList({ children }: { children: ReactNode }) {
@@ -70,14 +70,20 @@ export function Row({
   return <div className={styles.line}>{content}</div>;
 }
 
-export function RowSkeleton() {
+export function RowSkeleton({
+  mark = true,
+  children,
+}: {
+  mark?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <div className={styles.line}>
-      <Skeleton width="2rem" height="2rem" radius="var(--radius-round)" />
-      <span className={styles.lineMain}>
-        <SkeletonText width="9rem" />
-        <SkeletonText width="6rem" size="meta" />
-      </span>
-    </div>
+    <Row
+      mark={mark && <AvatarSkeleton />}
+      name={<SkeletonText width="9rem" />}
+      detail={<SkeletonText width="6rem" size="meta" />}
+    >
+      {children}
+    </Row>
   );
 }

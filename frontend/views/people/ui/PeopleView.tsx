@@ -61,7 +61,11 @@ export function PeopleView({
         title="People"
         actions={
           manages && (
-            <PanelButton variant="primary" onClick={() => setInviting(true)}>
+            <PanelButton
+              variant="primary"
+              size="small"
+              onClick={() => setInviting(true)}
+            >
               <Plus aria-hidden="true" />
               Invite people
             </PanelButton>
