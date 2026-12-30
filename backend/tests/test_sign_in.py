@@ -158,7 +158,7 @@ async def test_raw_tokens_are_never_stored_in_the_database(client: AsyncClient) 
     normalized = email.lower()
     async with transaction() as session:
         url = await _new_person_link(session, email)
-    assert "/sign-in#token=" in url
+    assert "/sign-in/link#token=" in url
     link_token = url.split("#token=", 1)[1]
 
     response = await client.post("/auth/sessions", json={"token": link_token})

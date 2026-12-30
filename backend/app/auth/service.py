@@ -22,7 +22,7 @@ def hash_token(token: str) -> str:
 
 
 def build_sign_in_url(token: str) -> str:
-    return f"{get_settings().public_url}/sign-in#token={token}"
+    return f"{get_settings().public_url}/sign-in/link#token={token}"
 
 
 async def _is_first_owner(session: AsyncSession, email: str) -> bool:
