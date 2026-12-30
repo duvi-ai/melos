@@ -25,3 +25,8 @@ export function hourIn(now: number, timeZone: string): number {
     }).format(now),
   );
 }
+
+export function timeZoneOptions(saved: string): string[] {
+  const zones = Intl.supportedValuesOf('timeZone');
+  return [...new Set([FALLBACK_TIME_ZONE, saved, ...zones])].sort();
+}

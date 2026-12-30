@@ -1,6 +1,6 @@
 import asyncio
 import os
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from uuid import uuid4
 
 import pytest
@@ -26,10 +26,10 @@ from app.main import app  # noqa: E402
 from app.mcp.server import server as mcp_server  # noqa: E402
 
 
-async def _run_on_server(statement: str) -> None:
+async def _run_on_server(statement: str, **values: str) -> None:
     engine = create_async_engine(SERVER, isolation_level="AUTOCOMMIT")
     async with engine.connect() as connection:
-        await connection.execute(text(statement))
+        await connection.execute(text(statement), values)
     await engine.dispose()
 
 
@@ -42,22 +42,19 @@ async def database() -> AsyncGenerator[None]:
 
 
 @pytest.fixture(scope="session", autouse=True)
-async def run_mcp_session_manager() -> AsyncGenerator[None]:
-    ready = asyncio.Event()
-    stop = asyncio.Event()
+async def mcp_sessions() -> AsyncGenerator[None]:
+    started, ended = asyncio.Event(), asyncio.Event()
 
-    async def runner() -> None:
+    async def run() -> None:
         async with mcp_server.session_manager.run():
-            ready.set()
-            await stop.wait()
+            started.set()
+            await ended.wait()
 
-    task = asyncio.create_task(runner())
-    await ready.wait()
-    try:
-        yield
-    finally:
-        stop.set()
-        await task
+    running = asyncio.create_task(run())
+    await started.wait()
+    yield
+    ended.set()
+    await running
 
 
 @pytest.fixture
@@ -66,3 +63,16 @@ async def client() -> AsyncGenerator[AsyncClient]:
         transport=ASGITransport(app=app), base_url="http://localhost"
     ) as connected:
         yield connected
+
+
+@pytest.fixture
+def allow_connections() -> Callable[[bool], Awaitable[None]]:
+    async def change(allowed: bool) -> None:
+        await _run_on_server(f'ALTER DATABASE "{TEST_DATABASE}" ALLOW_CONNECTIONS {allowed}')
+        if not allowed:
+            await _run_on_server(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = :name",
+                name=TEST_DATABASE,
+            )
+
+    return change

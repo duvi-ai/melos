@@ -4,6 +4,8 @@ from urllib.parse import urlparse
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+LOOPBACK = {"localhost", "127.0.0.1", "::1"}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore")
@@ -27,9 +29,15 @@ class Settings(BaseSettings):
     def check_public_url(cls, value: str) -> str:
         cleaned = value.rstrip("/")
         parsed = urlparse(cleaned)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ValueError("PUBLIC_URL must be an http or https address")
+        if not parsed.netloc or not (
+            parsed.scheme == "https" or (parsed.scheme == "http" and parsed.hostname in LOOPBACK)
+        ):
+            raise ValueError("PUBLIC_URL must be an https address, or http on localhost")
         return cleaned
+
+    @property
+    def mcp_url(self) -> str:
+        return f"{self.public_url}/mcp"
 
     @field_validator("smtp_url")
     @classmethod

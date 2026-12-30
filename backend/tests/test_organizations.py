@@ -10,8 +10,10 @@ from app.auth import service as auth
 from app.database import transaction
 from app.jobs.models import Job
 from app.main import app
+from app.oauth.models import Connection
 from app.organizations import repository as orgs_repo
 from app.organizations.models import Invite, Membership, Organization, Role, Team
+from app.updates import service as updates
 from app.users import service as users
 
 
@@ -317,3 +319,43 @@ async def test_sixty_members_page_without_gaps_or_duplicates(client: AsyncClient
     assert pages == 3
     assert len(collected) == 60
     assert len(set(collected)) == 60
+
+
+async def test_updates_and_features_stay_in_their_organization(client: AsyncClient) -> None:
+    user_id, _, token = await _make_user_and_token(client)
+    org_ids: list[UUID] = []
+    update_ids: list[UUID] = []
+    for headline in ("Said in the first", "Said in the second"):
+        made = await client.post("/organizations", headers=_headers(token), json={"name": headline})
+        org_id = UUID(made.json()["data"]["id"])
+        async with transaction() as session:
+            connection = Connection(organization_id=org_id, user_id=user_id, name="Claude Code")
+            session.add(connection)
+            await session.flush()
+            sent, feature = await updates.send(
+                session, connection, feature="Handover", headline=headline
+            )
+        org_ids.append(org_id)
+        update_ids.append(sent.id)
+
+    first, second = org_ids
+    listed = f"/organizations/{first}/updates"
+    for params in ({}, {"query": "said"}, {"query": "handover"}):
+        found = await client.get(listed, headers=_headers(token), params=params)
+        assert [row["headline"] for row in found.json()["data"]["updates"]] == ["Said in the first"]
+
+    by_feature = await client.get(
+        listed, headers=_headers(token), params={"feature_id": str(feature.id)}
+    )
+    assert by_feature.json()["data"]["updates"] == []
+    after = await client.get(
+        listed, headers=_headers(token), params={"offset_id": str(update_ids[1])}
+    )
+    assert after.status_code == 404
+
+    for method in ("GET", "DELETE"):
+        reached = await client.request(method, f"{listed}/{update_ids[1]}", headers=_headers(token))
+        assert reached.status_code == 404
+
+    names = await client.get(f"/organizations/{second}/features", headers=_headers(token))
+    assert [row["id"] for row in names.json()["data"]["features"]] == [str(feature.id)]

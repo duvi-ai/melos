@@ -10,6 +10,7 @@
 }
 
 .error {
+  white-space: pre-line;
   background: var(--color-danger-wash);
   padding: var(--space-3);
   border: var(--border-hairline-width) solid var(--color-danger-line);

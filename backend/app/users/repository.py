@@ -1,18 +1,10 @@
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select, text, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.users.models import User
-
-
-async def is_valid_time_zone(session: AsyncSession, time_zone: str) -> bool:
-    result = await session.execute(
-        text("SELECT 1 FROM pg_timezone_names WHERE name = :time_zone LIMIT 1"),
-        {"time_zone": time_zone},
-    )
-    return result.scalar_one_or_none() is not None
 
 
 async def get_by_id(session: AsyncSession, user_id: UUID) -> User | None:

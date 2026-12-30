@@ -172,8 +172,12 @@ async def list_members(
     if team_id is not None:
         filters.append(Membership.team_id == team_id)
     if query:
-        pattern = f"%{query}%"
-        filters.append(or_(User.name.ilike(pattern), User.email.ilike(pattern)))
+        filters.append(
+            or_(
+                User.name.icontains(query, autoescape=True),
+                User.email.icontains(query, autoescape=True),
+            )
+        )
 
     cursor_missing = False
     cursor_key = None
@@ -204,11 +208,15 @@ async def list_members(
     return page, has_more, next_offset_id, cursor_missing
 
 
-async def list_teams(session: AsyncSession, organization_id: UUID) -> list[Team]:
+async def list_teams(session: AsyncSession, organization_id: UUID) -> list[tuple[Team, int]]:
     result = await session.execute(
-        select(Team).where(Team.organization_id == organization_id).order_by(Team.name, Team.id)
+        select(Team, func.count(Membership.id))
+        .outerjoin(Membership, Membership.team_id == Team.id)
+        .where(Team.organization_id == organization_id)
+        .group_by(Team.id)
+        .order_by(Team.name, Team.id)
     )
-    return list(result.scalars().all())
+    return [(row[0], row[1]) for row in result.all()]
 
 
 async def get_team(session: AsyncSession, organization_id: UUID, team_id: UUID) -> Team | None:

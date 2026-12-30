@@ -11,6 +11,7 @@ import { IconButton } from './IconButton';
 export type MenuItem = {
   label: string;
   icon?: ReactNode;
+  danger?: boolean;
   onSelect: () => void;
 };
 
@@ -65,6 +66,7 @@ export function ActionMenu({
           <button
             key={item.label}
             className={styles.item}
+            data-danger={item.danger || undefined}
             onClick={() => {
               menu.current?.hidePopover();
               item.onSelect();

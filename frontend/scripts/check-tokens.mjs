@@ -222,6 +222,9 @@ const PAIRS = [
   ['--color-action-positive-text', '--color-action-positive'],
   ['--color-action-positive-text', '--color-action-positive-hover'],
   ['--color-selection-text', '--color-selection-bg'],
+  ...[...base.keys()]
+    .filter((name) => name.startsWith('--color-person-'))
+    .map((color) => ['--color-person-text', color]),
 ];
 
 const UI_PAIRS = SURFACES.map((ground) => ['--color-focus-ring', ground]);

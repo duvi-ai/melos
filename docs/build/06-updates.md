@@ -19,13 +19,15 @@
 
 ## Traps
 
-- **Two updates with a new feature's name at the same moment** must give one feature: `ON CONFLICT DO NOTHING`, then read it.
+- **Two updates with a new feature's name at the same moment** must give one feature. `ON CONFLICT DO UPDATE SET updated_at` does it in one statement: it keeps the first name, and moves the feature to the top of the list.
 - **The first spelling of a name wins.** "call Handover" finds "Call handover" and doesn't rename it.
 - **The same update again within 24 hours** gives back the first row. Take a lock for the person first, `pg_advisory_xact_lock(hashtextextended(...))`, or two at once both save.
-- **The name of a feature isn't in the generated column,** because that can only use its own row. Search joins `features`.
+- **The name of a feature isn't in the generated column,** because that can only use its own row. Search finds the features with a matching name first, and then takes their updates. An `OR` across the two tables could use no index.
 - **`websearch_to_tsquery`,** not `to_tsquery`, for what people type. The other one fails on a stray bracket.
 - **Use the `simple` configuration beside `english`.** `english` alone drops small words and bends names.
 - **Someone who left** has no membership, and their name must still show. Join `users`.
+
+- **A day begins at midnight in the organization's time zone.** Work out both ends in Python with `ZoneInfo`. PostgreSQL has its own list of time zones, and some names we allow aren't in it.
 
 ## Done when
 

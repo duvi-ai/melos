@@ -45,6 +45,9 @@ We tried the SDK's routes with version 2.4.1. These are what we ran into:
 
 And these are in the spec:
 
+- **Refuse redirect addresses that aren't `https`,** except `http` on this computer. A `javascript:` one would run on our own site after Allow.
+- **Send `iss` back** with the code and with Cancel, and say so in the metadata. The same text as the issuer.
+- **No other site may frame the Allow page,** or it could be clicked without being seen.
 - **`client_id` in the document must equal its address.** Refuse it otherwise. Refuse an address without a path, and one with a secret in the document.
 - **The Allow page shows the website's name** from the client's id, not only the name it gives itself. Anyone can call themselves "Claude Code".
 - **Refuse a request whose `resource` isn't ours,** and one without it. Keep it on the code and the tokens.
