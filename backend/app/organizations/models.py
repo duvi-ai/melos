@@ -17,7 +17,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database import Base, Timestamped
+from app.database import Base, Timestamped, link_in_organization, unique_in_organization
 
 RoleName = Literal["member", "lead", "admin", "owner"]
 
@@ -72,7 +72,10 @@ class Organization(Timestamped, Base):
 
 class Team(Timestamped, Base):
     __tablename__ = "teams"
-    __table_args__ = (Index("ix_teams_org_name", "organization_id", "name"),)
+    __table_args__ = (
+        unique_in_organization("teams"),
+        Index("ix_teams_org_name", "organization_id", "name"),
+    )
 
     organization_id: Mapped[UUID] = mapped_column(
         ForeignKey("organizations.id", ondelete="CASCADE"),
@@ -84,6 +87,7 @@ class Team(Timestamped, Base):
 class Membership(Timestamped, Base):
     __tablename__ = "memberships"
     __table_args__ = (
+        link_in_organization("memberships", "team_id", "teams", ondelete="SET NULL"),
         CheckConstraint(
             "role IN ('member', 'lead', 'admin', 'owner')",
             name="ck_memberships_role",
@@ -104,7 +108,6 @@ class Membership(Timestamped, Base):
     )
     role: Mapped[RoleName] = mapped_column(Text, nullable=False)
     team_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("teams.id", ondelete="SET NULL"),
         nullable=True,
     )
     job_title: Mapped[str] = mapped_column(
@@ -122,6 +125,7 @@ class Membership(Timestamped, Base):
 class Invite(Timestamped, Base):
     __tablename__ = "invites"
     __table_args__ = (
+        link_in_organization("invites", "team_id", "teams", ondelete="SET NULL"),
         CheckConstraint("email = lower(email)", name="ck_invites_email_lower"),
         CheckConstraint(
             "role IN ('member', 'lead', 'admin', 'owner')",
@@ -145,7 +149,6 @@ class Invite(Timestamped, Base):
     email: Mapped[str] = mapped_column(Text, nullable=False)
     role: Mapped[RoleName] = mapped_column(Text, nullable=False)
     team_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("teams.id", ondelete="SET NULL"),
         nullable=True,
     )
     invited_by: Mapped[UUID | None] = mapped_column(

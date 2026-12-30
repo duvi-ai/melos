@@ -4,12 +4,13 @@ from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import ForeignKey, Index, Integer, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database import Base, Timestamped
+from app.database import Base, Timestamped, unique_in_organization
 
 
 class Feature(Timestamped, Base):
     __tablename__ = "features"
     __table_args__ = (
+        unique_in_organization("features"),
         UniqueConstraint("organization_id", "name_key", name="uq_features_org_name_key"),
         Index("ix_features_org_updated", "organization_id", "updated_at", "id"),
     )

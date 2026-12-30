@@ -1,12 +1,12 @@
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 import asyncpg
 from fastapi import Depends
-from sqlalchemy import DateTime, func
+from sqlalchemy import DateTime, ForeignKeyConstraint, UniqueConstraint, func
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -51,6 +51,27 @@ class Timestamped:
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+def unique_in_organization(table: str) -> UniqueConstraint:
+    return UniqueConstraint("organization_id", "id", name=f"uq_{table}_org_id")
+
+
+def link_in_organization(
+    table: str,
+    column: str,
+    parent: str,
+    *,
+    ondelete: Literal["CASCADE", "RESTRICT", "SET NULL"],
+    use_alter: bool = False,
+) -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(
+        ["organization_id", column],
+        [f"{parent}.organization_id", f"{parent}.id"],
+        name=f"fk_{table}_{column.removesuffix('_id')}",
+        ondelete=f"SET NULL ({column})" if ondelete == "SET NULL" else ondelete,
+        use_alter=use_alter,
     )
 
 
