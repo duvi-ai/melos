@@ -3,7 +3,7 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 from httpx import AsyncClient
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, text, update
 
 from app.auth import service as auth
 from app.auth.models import LoginLink, UserSession
@@ -376,3 +376,24 @@ async def test_personal_key_lifecycle_and_last_used_throttle(client: AsyncClient
             )
         ).scalar_one()
         assert remaining == 0
+
+
+async def test_authenticate_does_not_hold_session_row_lock(client: AsyncClient) -> None:
+    email = await _fresh_email()
+    async with transaction() as session:
+        url = await auth.create_owner_link(session, email)
+    created = await client.post("/auth/sessions", json={"token": url.split("#token=", 1)[1]})
+    session_token = created.json()["data"]["token"]
+    token_hash = auth.hash_token(session_token)
+
+    async with transaction() as request_session:
+        user = await auth.authenticate(request_session, session_token)
+        assert user.email == email
+        async with transaction() as deleter:
+            await deleter.execute(text("SET LOCAL lock_timeout = '500ms'"))
+            deleted = await deleter.execute(
+                delete(UserSession)
+                .where(UserSession.token_hash == token_hash)
+                .returning(UserSession.id)
+            )
+            assert deleted.scalar_one_or_none() is not None
