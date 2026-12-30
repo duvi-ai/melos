@@ -15,7 +15,7 @@ from langchain_core.exceptions import (
 )
 
 from app.clients.model.types import Usage
-from app.jobs.errors import Blocked, Outside, TryLater
+from app.jobs.errors import Blocked, Final, Outside, TryLater
 
 KEY_REFUSED = "The provider refused MODEL_API_KEY. Check it, or make a new one"
 OUT_OF_MONEY = (
@@ -28,7 +28,7 @@ TOO_SLOW = "The model took too long to answer"
 FAILED = "The model's provider had an error"
 
 
-class Unusable(Exception):
+class Unusable(Final):
     def __init__(self, reason: str, usage: Usage) -> None:
         super().__init__(reason)
         self.usage = usage

@@ -98,10 +98,12 @@
 }
 
 .markdown blockquote {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
   margin: 0;
   padding-left: var(--space-3);
   border-left: var(--border-emphasis-width) solid var(--color-border);
-  color: var(--color-text-muted);
 }
 
 .markdown table {

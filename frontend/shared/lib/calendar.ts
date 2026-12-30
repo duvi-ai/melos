@@ -51,6 +51,10 @@ export function parseTimestamp(value: string): Date {
   return new Date(timestamp);
 }
 
+export function timeOf(value: string | null): number {
+  return value ? parseTimestamp(value).getTime() : 0;
+}
+
 export function zonedTime(date: Date, timeZone: string): ZonedTime {
   const parts = Object.fromEntries(
     formatterFor(timeZone)

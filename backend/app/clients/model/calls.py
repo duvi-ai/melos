@@ -35,15 +35,20 @@ CUT_OFF = {"length", "context_exceeded"}
 REFUSED = {"refusal", "content_filter"}
 BROKEN = {"error"}
 BYTES_PER_TOKEN = 3
+UNREADABLE = "The input isn't valid JSON"
 TRIES = 2
 
 
-def to_langchain(message: Message) -> BaseMessage:
+def _write_text(text: str, cache_mark: dict[str, Any] | None) -> Any:
+    return [{"type": "text", "text": text, **cache_mark}] if cache_mark else text
+
+
+def to_langchain(message: Message, cache_mark: dict[str, Any] | None) -> BaseMessage:
     match message:
         case Rules(text):
-            return SystemMessage(text)
-        case FromPerson(text):
-            return HumanMessage(text)
+            return SystemMessage(_write_text(text, cache_mark))
+        case FromPerson(text, ends_reused):
+            return HumanMessage(_write_text(text, cache_mark if ends_reused else None))
         case FromTool(call_id, text):
             return ToolMessage(text, tool_call_id=call_id)
         case FromModel(text, tool_calls, original):
@@ -100,30 +105,58 @@ def _check_ending(message: AIMessage, usage: Usage) -> None:
         raise Outside(FAILED)
 
 
+def _without_null(arguments: dict[str, Any]) -> dict[str, Any]:
+    return json.loads(json.dumps(arguments).replace("\\u0000", ""))
+
+
 def _to_reply(message: AIMessage) -> Reply:
     usage = _read_usage(message)
     _check_ending(message, usage)
-    if message.invalid_tool_calls:
-        raise Unfit("The model called a tool in a way that can't be read", usage)
     calls = [
-        ToolCall(id=call["id"] or "", name=call["name"], arguments=call["args"])
+        ToolCall(id=call["id"] or "", name=call["name"], arguments=_without_null(call["args"]))
         for call in message.tool_calls
     ]
-    if not calls and not message.text.strip():
+    calls += [
+        ToolCall(
+            id=call["id"] or "",
+            name=call["name"] or "",
+            arguments={},
+            problem=call["error"] or UNREADABLE,
+        )
+        for call in message.invalid_tool_calls
+    ]
+    text = message.text.replace("\x00", "")
+    if not calls and not text.strip():
         raise Unfit("The model answered with nothing", usage)
-    return Reply(FromModel(message.text, calls, original=message), usage)
+    original = None if message.invalid_tool_calls else message
+    return Reply(FromModel(text, calls, original=original), usage)
 
 
 def estimate_tokens(messages: list[Message], schemas: list[type[BaseModel]]) -> int:
     texts = [message.text for message in messages]
+    texts += [
+        json.dumps(call.arguments)
+        for message in messages
+        if isinstance(message, FromModel)
+        for call in message.tool_calls
+    ]
     texts += [json.dumps(schema.model_json_schema()) for schema in schemas]
     return sum(len(text.encode()) for text in texts) // BYTES_PER_TOKEN
 
 
 async def stream(
-    model: BaseChatModel, messages: list[BaseMessage], tools: list[Tool], *, seconds: int
+    model: BaseChatModel,
+    messages: list[BaseMessage],
+    tools: list[Tool],
+    *,
+    choice: Any,
+    seconds: int,
 ) -> AsyncGenerator[str | Reply]:
-    ready = model.bind_tools([_to_schema(tool) for tool in tools]) if tools else model
+    ready = (
+        model.bind_tools([_to_schema(tool) for tool in tools], tool_choice=choice)
+        if tools
+        else model
+    )
     chunks = cast("AsyncGenerator[AIMessageChunk]", ready.astream(messages))
     whole: AIMessageChunk | None = None
     deadline = asyncio.get_running_loop().time() + seconds

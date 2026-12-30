@@ -3,7 +3,13 @@
 import { useRef, useState } from 'react';
 
 import type { ThreadPage } from '@/entities/comment';
-import { postPath, type HistoryPage, type Post } from '@/entities/post';
+import {
+  postPath,
+  topicOf,
+  type HistoryPage,
+  type Post,
+} from '@/entities/post';
+import { useChatAbout } from '@/features/chat';
 import { apiFetch } from '@/shared/api/browser';
 import { useRequest } from '@/shared/lib/use-request';
 import { RowMenu, type RowMenuItem } from '@/shared/ui/action/RowMenu';
@@ -67,6 +73,7 @@ export function PostEditor({
     error,
     ...actions
   } = usePost(organizationId, first, started, onChanged);
+  useChatAbout(first.id, topicOf(post));
   const comments = useComments(organizationId, first.id, firstComments);
   const pickWords = usePickedWords(first.id, tab, comments);
   const [steps, setSteps] = useState(() => firstStep(text));

@@ -3,13 +3,12 @@ import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { readBell } from '@/entities/bell/server';
+import { readMessages } from '@/entities/message/server';
 import { readCurrent } from '@/entities/session/server';
 import { SessionExpired } from '@/features/auth';
-import { ChatPanel } from '@/features/chat';
 import { LiveUpdates } from '@/features/live-updates';
 import { safeNext } from '@/shared/lib/safe-next';
 import { readSession } from '@/shared/session';
-import { EmptyState } from '@/shared/ui/layout/EmptyState';
 import { ProfileSetupView, WelcomeView } from '@/views/welcome';
 import {
   AppShell,
@@ -41,13 +40,18 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       />
     );
 
-  const [jar, bell] = await Promise.all([cookies(), readBell(organization.id)]);
+  const [jar, bell, messages] = await Promise.all([
+    cookies(),
+    readBell(organization.id),
+    readMessages(organization.id),
+  ]);
 
   return (
     <LiveUpdates key={organization.id} organizationId={organization.id}>
       <AppShell
         organizationId={organization.id}
         bell={bell}
+        messages={messages}
         personId={me.id}
         name={me.name}
         detail={organization.job_title || me.email}
@@ -59,18 +63,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         }
         collapsed={jar.get(SIDEBAR_COOKIE)?.value === 'true'}
         chatOpen={jar.get(CHAT_COOKIE)?.value === 'true'}
-        chat={
-          <ChatPanel
-            thread={
-              <EmptyState
-                compact
-                title="Your agent isn't here yet"
-                description="This is where you'll talk to it about your posts."
-              />
-            }
-            composer={null}
-          />
-        }
       >
         {children}
       </AppShell>

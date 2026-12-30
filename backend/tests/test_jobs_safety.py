@@ -10,7 +10,6 @@ from sqlalchemy import delete, func, select, update
 from app.database import transaction
 from app.jobs import registry, runner, tasks
 from app.jobs import service as jobs
-from app.jobs.errors import Blocked, Outside
 from app.jobs.models import Job
 from app.jobs.registry import Lane
 
@@ -103,114 +102,6 @@ async def test_cancelled_job_finishes_cleanup_before_returning_to_waiting() -> N
     assert requeued.state == "waiting"
     assert requeued.attempts == 0
     assert requeued.held_by is None
-    await _clear_jobs(kind)
-
-
-async def test_blocked_stops_in_now_lane_and_defers_in_other_lanes() -> None:
-    now_kind = f"test.blocked_now.{uuid4().hex[:8]}"
-    mail_kind = f"test.blocked_mail.{uuid4().hex[:8]}"
-
-    @registry.handles(now_kind, lane=Lane.NOW)
-    async def handle_now(job: Job) -> None:
-        raise Blocked("bad api key")
-
-    @registry.handles(mail_kind, lane=Lane.MAIL)
-    async def handle_mail(job: Job) -> None:
-        raise Blocked("bad api key")
-
-    async with transaction() as session:
-        now_job = await jobs.add(session, now_kind)
-        mail_job = await jobs.add(session, mail_kind)
-        assert now_job is not None
-        assert mail_job is not None
-
-    stop = asyncio.Event()
-    worker = asyncio.create_task(runner.run(stop))
-    try:
-        stopped = await _wait_for_state(now_job.id, "stopped")
-        deferred = await _get_job(mail_job.id)
-        async with asyncio.timeout(5.0):
-            while deferred.error is None:
-                await asyncio.sleep(0.05)
-                deferred = await _get_job(mail_job.id)
-    finally:
-        stop.set()
-        await worker
-
-    assert stopped.attempts == 1
-    assert stopped.error == "bad api key"
-    assert deferred.state == "waiting"
-    assert deferred.attempts == 0
-    assert deferred.error == "bad api key"
-    assert deferred.run_at > datetime.now(UTC) + timedelta(minutes=4)
-    await _clear_jobs(now_kind)
-    await _clear_jobs(mail_kind)
-
-
-async def test_outside_retries_and_stops_after_five_attempts(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(runner, "BACKOFF_SECONDS", (0.01,))
-    monkeypatch.setattr(runner, "POLL_SECONDS", 0.05)
-    kind = f"test.outside.{uuid4().hex[:8]}"
-    calls = 0
-
-    @registry.handles(kind, lane=Lane.WRITE)
-    async def handle(job: Job) -> None:
-        nonlocal calls
-        calls += 1
-        raise Outside("timeout")
-
-    async with transaction() as session:
-        job = await jobs.add(session, kind)
-        assert job is not None
-
-    stop = asyncio.Event()
-    worker = asyncio.create_task(runner.run(stop))
-    try:
-        stopped = await _wait_for_state(job.id, "stopped")
-    finally:
-        stop.set()
-        await worker
-
-    assert calls == 5
-    assert stopped.attempts == 5
-    assert stopped.error is not None
-    assert "timeout" in stopped.error
-    await _clear_jobs(kind)
-
-
-async def test_expired_hold_at_max_attempts_stops_instead_of_requeueing() -> None:
-    kind = f"test.max_reclaim.{uuid4().hex[:8]}"
-
-    @registry.handles(kind, lane=Lane.WRITE)
-    async def handle(job: Job) -> None:
-        return None
-
-    async with transaction() as session:
-        job = await jobs.add(session, kind)
-        assert job is not None
-        job_id = job.id
-        await session.execute(
-            update(Job)
-            .where(Job.id == job_id)
-            .values(
-                state="running",
-                attempts=jobs.MAX_ATTEMPTS,
-                held_by="dead-worker",
-                held_until=func.now() - timedelta(seconds=5),
-            )
-        )
-
-    async with transaction() as session:
-        reclaimed = await jobs.reclaim_expired(session)
-        assert reclaimed >= 1
-
-    stopped = await _get_job(job_id)
-    assert stopped.state == "stopped"
-    assert stopped.held_by is None
-    assert stopped.held_until is None
-    assert stopped.error == "Hold expired"
     await _clear_jobs(kind)
 
 

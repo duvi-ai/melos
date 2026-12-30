@@ -164,6 +164,48 @@ async def mark_bell_opened(session: AsyncSession, organization_id: UUID, user_id
     )
 
 
+async def mark_chat_opened(session: AsyncSession, organization_id: UUID, user_id: UUID) -> None:
+    await session.execute(
+        update(Membership)
+        .where(Membership.organization_id == organization_id, Membership.user_id == user_id)
+        .values(chat_opened_at=func.now())
+    )
+
+
+async def get_chat_summary(
+    session: AsyncSession, organization_id: UUID, user_id: UUID
+) -> tuple[str, UUID | None] | None:
+    result = await session.execute(
+        select(Membership.chat_summary, Membership.chat_summary_until).where(
+            Membership.organization_id == organization_id, Membership.user_id == user_id
+        )
+    )
+    row = result.one_or_none()
+    return (row[0], row[1]) if row else None
+
+
+async def save_chat_summary(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+    *,
+    summary: str,
+    until: UUID,
+    replaces: UUID | None,
+) -> bool:
+    saved = await session.scalar(
+        update(Membership)
+        .where(
+            Membership.organization_id == organization_id,
+            Membership.user_id == user_id,
+            Membership.chat_summary_until.is_not_distinct_from(replaces),
+        )
+        .values(chat_summary=summary, chat_summary_until=until)
+        .returning(Membership.id)
+    )
+    return saved is not None
+
+
 async def delete_membership(
     session: AsyncSession,
     organization_id: UUID,

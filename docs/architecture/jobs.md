@@ -55,13 +55,15 @@ There is no separate scheduler. Once a minute, each worker adds the morning chec
 
 | What went wrong                                    | What the queue does                                                                                                                                                      |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Called too often                                   | Waits as long as the provider asks, or a minute. Doesn't count as a try                                                                                                  |
-| Overloaded, or the network failed                  | Tries again after 30 seconds, then 2, 10 and 30 minutes, each a little random                                                                                            |
+| Called too often                                   | Waits as long as the provider asks, or a minute. Doesn't count as a try. In `now` it counts, because someone is watching                                                 |
+| Overloaded, or the network failed                  | Tries again after 30 seconds, then 2, 10 and 30 minutes, each a little random. In `now`: once more after 2 seconds, then it stops                                        |
 | The key is wrong, or the spending limit is reached | A job in `now` stops at once, because someone is watching: "Unable to reply. Try again." Others wait and are looked at again every 5 minutes. Admins see why in Settings |
-| The answer doesn't fit                             | One more request that says what was wrong. Then it stops                                                                                                                 |
-| A bug in our code                                  | Stops after five tries and keeps the error                                                                                                                               |
+| The answer doesn't fit                             | One more request that says what was wrong. Then it raises `Final`, which stops the job at once                                                                           |
+| A bug in our code                                  | Stops after five tries, two in `now`, and keeps the error                                                                                                                |
 
 LangChain's own retries are off. Only the queue retries, or a job would be tried many times over.
+
+**A job that stops can say so.** `@handles(..., on_stop=...)` runs in the transaction that stops it, also when its last worker died, so the open page hears of it. "Try again" starts the same job over with `jobs.restart`.
 
 A stopped job is shown where it belongs: "Unable to reply. Try again." beside the message, never a spinner that doesn't end. `python -m app.cli jobs` lists waiting and stopped ones.
 

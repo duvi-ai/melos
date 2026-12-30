@@ -31,6 +31,18 @@ async def add_note(session: AsyncSession, organization_id: UUID, user_id: UUID, 
     return note
 
 
+async def get_note(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, note_id: UUID
+) -> Note | None:
+    return await session.scalar(
+        select(Note).where(
+            Note.organization_id == organization_id,
+            Note.user_id == user_id,
+            Note.id == note_id,
+        )
+    )
+
+
 async def update_note(
     session: AsyncSession, organization_id: UUID, user_id: UUID, note_id: UUID, text: str
 ) -> Note | None:

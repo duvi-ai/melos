@@ -9,6 +9,7 @@ from app.users.schemas import Email
 
 DEFAULT_EMBEDDING_MODEL = "local:BAAI/bge-small-en-v1.5"
 MODEL_PROVIDERS = ("anthropic", "openai", "google", "openrouter", "ollama")
+LEAST_CONTEXT_TOKENS = 32_000
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
 
@@ -29,6 +30,8 @@ class Settings(BaseSettings):
     model: str = ""
     model_api_key: str = ""
     model_base_url: str = Field(default="", pattern=r"^(https?://\S+)?$")
+    model_context_tokens: int | None = Field(default=None, ge=LEAST_CONTEXT_TOKENS)
+    agent_max_rounds: int = Field(default=12, ge=1, le=50)
     embedding_model: str = Field(default=DEFAULT_EMBEDDING_MODEL, pattern=r"^(local|openai):\S+$")
     embedding_api_key: str = ""
     embedding_base_url: str = Field(default="", pattern=r"^(https?://\S+)?$")

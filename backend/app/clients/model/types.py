@@ -23,7 +23,7 @@ LIMITS = {
     Purpose.CHAT: Limits(thinking="low", output_tokens=8_000, seconds=120),
     Purpose.DRAFT: Limits(thinking="medium", output_tokens=16_000, seconds=300),
     Purpose.READ: Limits(thinking="low", output_tokens=8_000, seconds=120),
-    Purpose.SUMMARY: Limits(thinking="low", output_tokens=8_000, seconds=120),
+    Purpose.SUMMARY: Limits(thinking="low", output_tokens=16_000, seconds=300),
 }
 
 
@@ -32,6 +32,7 @@ class ToolCall:
     id: str
     name: str
     arguments: dict[str, Any]
+    problem: str | None = None
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,7 @@ class Rules:
 @dataclass(frozen=True)
 class FromPerson:
     text: str
+    ends_reused: bool = False
 
 
 @dataclass(frozen=True)

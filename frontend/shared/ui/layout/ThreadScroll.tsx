@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import { useWhenVisible } from '@/shared/lib/use-when-visible';
 import { PanelButton } from '@/shared/ui/action/PanelButton';
@@ -15,6 +15,7 @@ export function ThreadScroll({
   pending,
   error,
   onMore,
+  jump = 0,
   children,
 }: {
   className?: string;
@@ -23,11 +24,16 @@ export function ThreadScroll({
   pending: boolean;
   error: string | null;
   onMore: () => void;
+  jump?: number;
   children: ReactNode;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   useWhenVisible(sentinel, onMore, more && !pending && !error, scroller);
+
+  useLayoutEffect(() => {
+    if (jump) scroller.current?.scrollTo({ top: 0 });
+  }, [jump]);
 
   return (
     <div

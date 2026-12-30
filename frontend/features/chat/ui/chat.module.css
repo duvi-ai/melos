@@ -69,7 +69,6 @@
   flex: 1;
   min-height: 0;
   display: flex;
-  padding-inline: var(--space-4);
 }
 
 .composer {
@@ -78,8 +77,29 @@
   padding: var(--space-3);
 }
 
+.problem {
+  margin: 0 0 var(--space-2);
+  color: var(--color-danger-text);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.about {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1) var(--space-2) 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
 .composerSurface {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-1);
   padding: var(--space-1);
@@ -95,10 +115,10 @@
 .input {
   display: block;
   flex: 1;
-  width: 100%;
+  width: 0;
   min-width: 0;
-  min-height: 7rem;
-  max-height: 8rem;
+  min-height: 4.5rem;
+  max-height: 12rem;
   overflow-y: auto;
   padding: var(--space-2);
   border: 0;
@@ -117,10 +137,6 @@
 
 .input::placeholder {
   color: var(--color-text-subtle);
-}
-
-.input:disabled {
-  opacity: 0.6;
 }
 
 .composerHint {

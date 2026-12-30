@@ -2,49 +2,48 @@
 
 import { ArrowUp } from 'lucide-react';
 import {
-  useEffect,
   useId,
   useRef,
   useState,
   type FormEvent,
   type KeyboardEvent,
-  type ReactNode,
 } from 'react';
 
 import { isSendKey } from '@/shared/lib/send-key';
+import { overLimit } from '@/shared/lib/text-limit';
 import { useAutosize } from '@/shared/lib/use-autosize';
 import styles from './chat.module.css';
 
 export function Composer({
-  disabled,
+  about,
+  most,
+  error,
   onSend,
-  focus,
-  status,
 }: {
-  disabled: boolean;
-  onSend?: (content: string) => Promise<boolean>;
-  focus?: boolean;
-  status?: ReactNode;
+  about: string | null;
+  most: number;
+  error: string | null;
+  onSend: (content: string) => Promise<boolean>;
 }) {
   const hintId = useId();
   const [value, setValue] = useState('');
   const [sending, setSending] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const locked = disabled || !onSend;
+  const tooLong = overLimit(value, most);
+  const problem = tooLong ?? error;
+  const ready = Boolean(value.trim()) && !tooLong && !sending;
 
   useAutosize(inputRef, value);
 
-  useEffect(() => {
-    if (focus && !locked) inputRef.current?.focus();
-  }, [focus, locked]);
-
   async function submit() {
+    if (!ready) return;
     const content = value.trim();
-    if (!content || locked || sending) return;
     setSending(true);
+    setValue('');
     const sent = await onSend(content);
     setSending(false);
-    if (sent) setValue('');
+    if (!sent)
+      setValue((typed) => (typed ? `${content}\n\n${typed}` : content));
   }
 
   function onSubmit(event: FormEvent) {
@@ -53,26 +52,32 @@ export function Composer({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (isSendKey(event.nativeEvent)) {
-      event.preventDefault();
-      void submit();
-    }
+    if (!isSendKey(event.nativeEvent)) return;
+    event.preventDefault();
+    void submit();
   }
 
   return (
     <form className={styles.composer} onSubmit={onSubmit}>
-      {status}
+      {problem && (
+        <p className={styles.problem} role="alert">
+          {problem}
+        </p>
+      )}
       <div className={styles.composerSurface}>
+        {about && (
+          <p className={styles.about} title={about}>
+            About: {about}
+          </p>
+        )}
         <textarea
           ref={inputRef}
           className={styles.input}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Ask for a post or a change"
+          placeholder="Tell it what happened"
           rows={1}
-          disabled={locked}
-          readOnly={sending}
           aria-label="Message"
           aria-describedby={hintId}
         />
@@ -82,7 +87,7 @@ export function Composer({
         <button
           className={styles.send}
           type="submit"
-          disabled={locked || sending || !value.trim()}
+          disabled={!ready}
           aria-busy={sending || undefined}
           aria-label="Send"
         >

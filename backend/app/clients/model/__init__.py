@@ -1,6 +1,7 @@
 from collections.abc import AsyncGenerator, Generator
 from contextlib import aclosing, contextmanager
 from types import ModuleType
+from typing import Any
 
 from langchain_core.exceptions import ModelRefusalError
 from langchain_core.language_models import BaseChatModel
@@ -8,6 +9,7 @@ from langchain_core.messages import BaseMessage
 from pydantic import BaseModel
 
 from app.clients.model import anthropic, calls, google, ollama, openai, openrouter
+from app.clients.model.calls import estimate_tokens
 from app.clients.model.errors import (
     TOO_SLOW,
     CutOff,
@@ -30,7 +32,7 @@ from app.clients.model.types import (
     ToolCall,
     Usage,
 )
-from app.config import get_settings
+from app.config import LEAST_CONTEXT_TOKENS, get_settings
 from app.jobs.errors import Blocked, Outside
 
 __all__ = [
@@ -50,8 +52,13 @@ __all__ = [
     "Unusable",
     "Usage",
     "answer",
+    "estimate_tokens",
+    "read_room",
+    "read_window",
     "stream",
 ]
+
+UNKNOWN_WINDOW_TOKENS = 128_000
 
 PROVIDERS: dict[str, ModuleType] = {
     "anthropic": anthropic,
@@ -86,6 +93,14 @@ def _explain(provider: ModuleType) -> Generator[None]:
         raise known from error
 
 
+def _read_cache_mark(provider: ModuleType) -> dict[str, Any] | None:
+    if provider is anthropic:
+        return anthropic.CACHE_MARK
+    if provider is openai and not get_settings().model_base_url:
+        return openai.CACHE_MARK
+    return None
+
+
 async def _prepare(
     provider: ModuleType,
     name: str,
@@ -93,23 +108,53 @@ async def _prepare(
     messages: list[Message],
     schemas: list[type[BaseModel]],
 ) -> tuple[BaseChatModel, list[BaseMessage]]:
-    ready = [calls.to_langchain(message) for message in messages]
+    cache_mark = _read_cache_mark(provider)
+    ready = [calls.to_langchain(message, cache_mark) for message in messages]
     if provider is ollama:
         await ollama.check_size(name, purpose, calls.estimate_tokens(messages, schemas))
-    if provider is anthropic:
-        ready = anthropic.mark_for_cache(ready)
     return provider.connect(name, purpose), ready
 
 
+async def read_window() -> int:
+    provider, name = _pick()
+    with _explain(provider):
+        if provider is ollama:
+            window = await ollama.read_window(name)
+        else:
+            known = provider.connect(name, Purpose.CHAT).profile or {}
+            window = (
+                get_settings().model_context_tokens
+                or known.get("max_input_tokens")
+                or UNKNOWN_WINDOW_TOKENS
+            )
+    if window < LEAST_CONTEXT_TOKENS:
+        raise Blocked(
+            f"The model in MODEL can only read {window} tokens. "
+            f"Choose one with {LEAST_CONTEXT_TOKENS} or more"
+        )
+    return window
+
+
+async def read_room(purpose: Purpose) -> int:
+    return await read_window() - LIMITS[purpose].output_tokens
+
+
 async def stream(
-    purpose: Purpose, messages: list[Message], tools: list[Tool]
+    purpose: Purpose, messages: list[Message], tools: list[Tool], *, may_use_tools: bool = True
 ) -> AsyncGenerator[str | Reply]:
     provider, name = _pick()
     with _explain(provider):
         connected, ready = await _prepare(
             provider, name, purpose, messages, [tool.input for tool in tools]
         )
-        parts = calls.stream(connected, ready, tools, seconds=LIMITS[purpose].seconds)
+        never = anthropic.NO_TOOL_NOW if provider is anthropic else "none"
+        parts = calls.stream(
+            connected,
+            ready,
+            tools,
+            choice=None if may_use_tools else never,
+            seconds=LIMITS[purpose].seconds,
+        )
         async with aclosing(parts):
             async for part in parts:
                 yield part

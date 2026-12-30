@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from functools import partial
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, JsonValue
 
 from app.clients import redis
 from app.clients.redis import Messages
@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 class Signal(BaseModel):
     kind: str
     id: UUID
+    content: dict[str, JsonValue] = {}
 
 
 def _organization_channel(organization_id: UUID) -> str:
@@ -47,6 +48,13 @@ def tell_person(
     session: AsyncSession, organization_id: UUID, user_id: UUID, kind: str, id: UUID
 ) -> None:
     _tell(session, _person_channel(organization_id, user_id), kind, id)
+
+
+async def send_to_person(
+    organization_id: UUID, user_id: UUID, kind: str, id: UUID, content: dict[str, JsonValue]
+) -> None:
+    signal = Signal(kind=kind, id=id, content=content)
+    await _send(_person_channel(organization_id, user_id), signal)
 
 
 @asynccontextmanager

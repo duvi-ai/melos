@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 
-import { ChatContext } from '@/features/chat';
+import { ChatContext, type ChatAbout } from '@/features/chat';
 import { useDrawerOpen } from '@/shared/ui/overlay/drawer-registry';
 import { CHAT_COOKIE, persistShellState, SIDEBAR_COOKIE } from './cookies';
 import { SearchContext } from './search-context';
@@ -31,6 +31,7 @@ export function ShellProviders({
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [openMobile, setOpenMobile] = useState(false);
   const [chatOpen, setChatOpen] = useState(defaultChatOpen);
+  const [chatAbout, setChatAbout] = useState<ChatAbout | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const collapsedRef = useRef(collapsed);
   const openMobileRef = useRef(openMobile);
@@ -115,8 +116,14 @@ export function ShellProviders({
   );
 
   const chat = useMemo(
-    () => ({ open: chatOpen, setOpen: showChat, toggle: toggleChat }),
-    [chatOpen, showChat, toggleChat],
+    () => ({
+      open: chatOpen,
+      setOpen: showChat,
+      toggle: toggleChat,
+      about: chatAbout,
+      setAbout: setChatAbout,
+    }),
+    [chatOpen, showChat, toggleChat, chatAbout],
   );
 
   const search = useMemo(

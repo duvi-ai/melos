@@ -12,6 +12,7 @@ from app.config import get_settings
 from app.jobs.errors import Blocked
 
 NO_KEY = "none"
+CACHE_MARK = {"prompt_cache_breakpoint": {"mode": "explicit"}}
 
 
 @lru_cache

@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import type { ThreadPage } from '@/entities/comment';
 import { postPath, topicOf, type Post } from '@/entities/post';
+import { useChatAbout } from '@/features/chat';
 import { useSignal } from '@/features/live-updates';
 import { apiFetch } from '@/shared/api/browser';
 import { coalesce } from '@/shared/lib/coalesce';
@@ -33,6 +34,7 @@ export function PostReader({
   const path = postPath(organizationId, first.id);
   const [given, setGiven] = useState(first);
   const [post, setPost] = useState(first);
+  useChatAbout(first.id, topicOf(post));
   const comments = useComments(organizationId, first.id, firstComments);
   const pickWords = usePickedWords(first.id, tab, comments);
   const text = post.version?.text ?? '';

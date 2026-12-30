@@ -68,11 +68,16 @@ async def _record(caller: Caller, purpose: Purpose) -> AsyncGenerator[_Call]:
 
 
 async def stream(
-    caller: Caller, purpose: Purpose, messages: list[Message], tools: list[Tool]
+    caller: Caller,
+    purpose: Purpose,
+    messages: list[Message],
+    tools: list[Tool],
+    *,
+    may_use_tools: bool = True,
 ) -> AsyncGenerator[str | Reply]:
     async with (
         _record(caller, purpose) as call,
-        aclosing(model.stream(purpose, messages, tools)) as parts,
+        aclosing(model.stream(purpose, messages, tools, may_use_tools=may_use_tools)) as parts,
     ):
         async for part in parts:
             if isinstance(part, Reply):

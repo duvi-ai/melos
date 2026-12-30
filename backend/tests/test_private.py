@@ -5,17 +5,27 @@ from fastapi.routing import APIRoute, iter_route_contexts
 from httpx import AsyncClient
 from sqlalchemy import func, select
 
+from app.agent import context
+from app.agent.tools import Work
+from app.agent.tools.look_up import LOOK_UP, LookUp
 from app.auth import service as auth
+from app.chat import service as chat
+from app.chat.models import AgentAction, Message
+from app.chat.schemas import Call, Step
+from app.chat.service_writing import Writing
 from app.database import transaction
 from app.main import app
+from app.notes import service as notes
 from app.notes.models import Note
 from app.organizations import repository as orgs_repo
+from app.organizations import service as orgs
 from app.organizations.models import Role
 from app.profiles.models import VoiceSample
 from app.users import service as users
 
 THEIR_WORDS = "zebra-in-the-basement"
 PRIVATE = ("notes", "voice-samples")
+REPLY = f"I kept {THEIR_WORDS} in mind"
 
 
 async def _sign_in(client: AsyncClient) -> tuple[UUID, dict[str, str]]:
@@ -26,6 +36,42 @@ async def _sign_in(client: AsyncClient) -> tuple[UUID, dict[str, str]]:
     answer = await client.post("/auth/sessions", json={"token": url.split("#token=", 1)[1]})
     assert answer.status_code == 201
     return user_id, {"Authorization": f"Bearer {answer.json()['data']['token']}"}
+
+
+async def _chat(
+    client: AsyncClient, organization_id: str, person_id: UUID, person: dict[str, str]
+) -> str:
+    path = f"/organizations/{organization_id}/messages"
+    sent = await client.post(path, headers=person, json={"text": THEIR_WORDS})
+    assert sent.status_code == 201
+    message_id = UUID(sent.json()["data"]["id"])
+    owner = UUID(organization_id), person_id
+    async with transaction() as session:
+        note = await notes.add_note(session, *owner, THEIR_WORDS)
+        await chat.add_action(
+            session,
+            *owner,
+            key=f"{message_id}:",
+            kind="note_added",
+            target_id=note.id,
+            after={"text": THEIR_WORDS},
+        )
+        reply = await chat.save_reply(
+            session,
+            *owner,
+            answers=[message_id],
+            text=REPLY,
+            steps=[Step(text="", calls=[Call(name="look_up", arguments={}, result=THEIR_WORDS)])],
+            run=f"{message_id}:",
+        )
+        await orgs.save_chat_summary(
+            session, *owner, summary=THEIR_WORDS, until=reply.id, replaces=None
+        )
+    writing = Writing(*owner, message_id)
+    await writing.start()
+    await writing.add(THEIR_WORDS)
+    await writing.send_rest()
+    return str(message_id)
 
 
 async def _organization_with_private_things(
@@ -51,10 +97,11 @@ async def _organization_with_private_things(
         )
         assert saved.status_code == 201
         ids[kind] = str(saved.json()["data"]["id"])
+    ids["messages"] = await _chat(client, organization_id, person_id, person)
     return organization_id, person_id, person, ids, others
 
 
-async def test_nobody_else_reaches_notes_or_voice_samples(client: AsyncClient) -> None:
+async def test_nobody_else_reaches_notes_voice_samples_or_chat(client: AsyncClient) -> None:
     organization_id, person_id, person, ids, others = await _organization_with_private_things(
         client
     )
@@ -63,6 +110,7 @@ async def test_nobody_else_reaches_notes_or_voice_samples(client: AsyncClient) -
         "user_id": str(person_id),
         "note_id": ids["notes"],
         "sample_id": ids["voice-samples"],
+        "message_id": ids["messages"],
     }
     paths = [
         re.sub(r"\{([a-z_]+)\}", lambda found: known.get(found[1], str(uuid4())), ctx.route.path)
@@ -80,7 +128,12 @@ async def test_nobody_else_reaches_notes_or_voice_samples(client: AsyncClient) -
                 assert (
                     THEIR_WORDS not in (await client.get(path, headers=headers, params=query)).text
                 )
-        for kind, row_id in ids.items():
+        retried = await client.post(
+            f"/organizations/{organization_id}/messages/{ids['messages']}/retry", headers=headers
+        )
+        assert retried.status_code == 404
+        for kind in PRIVATE:
+            row_id = ids[kind]
             path = f"/organizations/{organization_id}/{kind}/{row_id}"
             changed = await client.patch(path, headers=headers, json={"text": "Changed"})
             assert changed.status_code == 404
@@ -88,10 +141,64 @@ async def test_nobody_else_reaches_notes_or_voice_samples(client: AsyncClient) -
 
     for kind in PRIVATE:
         mine = await client.get(f"/organizations/{organization_id}/{kind}", headers=person)
-        assert [row["text"] for row in mine.json()["data"][kind.replace("-", "_")]] == [THEIR_WORDS]
+        texts = {row["text"] for row in mine.json()["data"][kind.replace("-", "_")]}
+        assert texts == {THEIR_WORDS}
+
+    path = f"/organizations/{organization_id}/messages"
+    said = (await client.get(path, headers=person)).json()["data"]["messages"]
+    assert [row["text"] for row in said] == [REPLY, THEIR_WORDS]
+    assert said[0]["actions"][0]["after"] == {"text": THEIR_WORDS}
+    assert said[1]["reply_id"] == said[0]["id"]
+    assert "steps" not in said[0]
+    now = (await client.get(f"{path}/writing", headers=person)).json()["data"]["writing"]
+    assert now["text"] == THEIR_WORDS
 
 
-async def test_notes_and_voice_samples_are_gone_when_the_person_leaves(
+async def test_the_agent_finds_only_the_chat_of_the_person_it_works_for(
+    client: AsyncClient,
+) -> None:
+    organization_id, person_id, _, _, others = await _organization_with_private_things(client)
+    async with transaction() as session:
+        members, _, _ = await orgs.list_members(
+            session, UUID(organization_id), query=None, team_id=None, offset_id=None, limit=100
+        )
+        theirs = next(user for _, user in members if user.id == person_id)
+    assert len(members) == len(others) + 1
+
+    async def look(user_id: UUID, **given: str) -> str:
+        work = Work(UUID(organization_id), user_id, uuid4())
+        return await LOOK_UP.run(work, LookUp.model_validate({"what": "chat", **given}))
+
+    for _, user in members:
+        asks = [
+            {},
+            {"query": THEIR_WORDS},
+            {"person": theirs.email},
+            {"query": THEIR_WORDS, "person": theirs.email, "since": "2026-01-01"},
+        ]
+        for given in asks:
+            found = await look(user.id, **given)
+            assert (THEIR_WORDS in found) is (user.id == person_id)
+
+
+async def test_the_agent_sees_only_what_is_theirs(client: AsyncClient) -> None:
+    organization_id, person_id, person, _, others = await _organization_with_private_things(client)
+    path = f"/organizations/{organization_id}/messages"
+    for headers in (person, *others.values()):
+        assert (await client.post(path, headers=headers, json={"text": "Hi"})).status_code == 201
+
+    async with transaction() as session:
+        members, _, _ = await orgs.list_members(
+            session, UUID(organization_id), query=None, team_id=None, offset_id=None, limit=100
+        )
+        for _, user in members:
+            work = Work(UUID(organization_id), user.id, uuid4())
+            waiting = await chat.list_waiting(session, work.organization_id, user.id)
+            page = await context.build(session, work, waiting, room=100_000, tools_tokens=0)
+            assert (THEIR_WORDS in str(page.messages)) is (user.id == person_id)
+
+
+async def test_everything_private_is_gone_when_the_person_leaves(
     client: AsyncClient,
 ) -> None:
     organization_id, person_id, person, _, _ = await _organization_with_private_things(client)
@@ -102,7 +209,7 @@ async def test_notes_and_voice_samples_are_gone_when_the_person_leaves(
     assert left.status_code == 204
 
     async with transaction() as session:
-        for table in (Note, VoiceSample):
+        for table in (Note, VoiceSample, Message, AgentAction):
             kept = await session.scalar(
                 select(func.count()).select_from(table).where(table.user_id == person_id)
             )

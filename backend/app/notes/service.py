@@ -23,6 +23,15 @@ async def add_note(session: AsyncSession, organization_id: UUID, user_id: UUID, 
     return note
 
 
+async def get_note(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, note_id: UUID
+) -> Note:
+    note = await notes_repo.get_note(session, organization_id, user_id, note_id)
+    if note is None:
+        raise AppError("NOTE_NOT_FOUND", "This note is already deleted", 404)
+    return note
+
+
 async def update_note(
     session: AsyncSession, organization_id: UUID, user_id: UUID, note_id: UUID, text: str
 ) -> Note:

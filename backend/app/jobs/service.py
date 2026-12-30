@@ -9,7 +9,6 @@ from app.jobs import repository as jobs_repo
 from app.jobs.errors import HoldLost
 from app.jobs.models import Job
 
-MAX_ATTEMPTS = 5
 CLEAN_DAYS = 30
 CLEAN_KIND = "jobs.clean"
 CHANNEL = jobs_repo.CHANNEL
@@ -119,12 +118,38 @@ async def release(
     )
 
 
-async def stop(session: AsyncSession, job_id: UUID, token: str, error: str) -> bool:
-    return await jobs_repo.stop_job(session, job_id, token, error[:500])
+async def _tell_stopped(session: AsyncSession, job: Job) -> None:
+    handler = registry.lookup(job.kind)
+    if handler is not None and handler.on_stop is not None:
+        await handler.on_stop(session, job)
+
+
+async def stop(session: AsyncSession, job: Job, token: str, error: str) -> bool:
+    stopped = await jobs_repo.stop_job(session, job.id, token, error[:500])
+    if stopped:
+        await _tell_stopped(session, job)
+    return stopped
+
+
+async def restart(session: AsyncSession, organization_id: UUID, once_key: str) -> bool:
+    lane = await jobs_repo.restart_job(session, organization_id, once_key)
+    if lane is not None:
+        await jobs_repo.notify(session, lane)
+    return lane is not None
+
+
+async def list_stopped(
+    session: AsyncSession, organization_id: UUID, once_keys: list[str]
+) -> set[str]:
+    return await jobs_repo.list_stopped_keys(session, organization_id, once_keys)
 
 
 async def reclaim_expired(session: AsyncSession) -> int:
-    return await jobs_repo.reclaim_expired_everywhere(session, MAX_ATTEMPTS)
+    tries = {lane.value: most for lane, most in registry.LANE_TRIES.items()}
+    stopped = await jobs_repo.stop_expired_everywhere(session, tries)
+    for job in stopped:
+        await _tell_stopped(session, job)
+    return len(stopped) + await jobs_repo.requeue_expired_everywhere(session)
 
 
 async def clean_old_done(session: AsyncSession) -> int:
