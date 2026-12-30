@@ -69,7 +69,3 @@ def lookup(kind: str) -> RegisteredHandler | None:
 
 def repeating_kinds() -> list[str]:
     return [entry.kind for entry in _HANDLERS.values() if entry.repeats]
-
-
-def all_handlers() -> list[RegisteredHandler]:
-    return list(_HANDLERS.values())
