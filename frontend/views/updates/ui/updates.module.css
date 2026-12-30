@@ -21,18 +21,16 @@
   max-width: 100%;
 }
 
-.menus > * {
+.menus > select {
   flex: 0 1 auto;
+  width: auto;
   min-width: min(6.5rem, 30%);
-}
-
-.menus > :last-child {
-  flex-shrink: 0;
-}
-
-.menus select {
-  width: 100%;
+  max-width: 12rem;
   text-overflow: ellipsis;
+}
+
+.menus > select:last-child {
+  flex-shrink: 0;
 }
 
 .feed {
@@ -164,7 +162,8 @@
     width: 100%;
   }
 
-  .menus > * {
+  .menus > select {
     flex-grow: 1;
+    max-width: none;
   }
 }
