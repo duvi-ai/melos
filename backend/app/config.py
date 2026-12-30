@@ -8,7 +8,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from app.users.schemas import Email
 
 DEFAULT_EMBEDDING_MODEL = "local:BAAI/bge-small-en-v1.5"
-MODEL_PROVIDERS = ("anthropic", "openai", "google", "openrouter", "ollama")
+MODEL_PROVIDERS = ("anthropic", "openai", "google", "vertex", "openrouter", "ollama")
+WITHOUT_KEY = {"ollama", "vertex"}
 LEAST_CONTEXT_TOKENS = 32_000
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
@@ -80,7 +81,7 @@ class Settings(BaseSettings):
         if provider == "ollama" and not self.model_base_url:
             raise ValueError("Set MODEL_BASE_URL to where Ollama runs")
         has_access = self.model_api_key or (provider == "openai" and self.model_base_url)
-        if provider and provider != "ollama" and not has_access:
+        if provider and provider not in WITHOUT_KEY and not has_access:
             raise ValueError("Set MODEL_API_KEY to the provider's key")
         return self
 

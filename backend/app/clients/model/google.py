@@ -7,11 +7,20 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import SecretStr
 
 from app.clients.model.errors import KEY_REFUSED, NO_ANSWER
-from app.clients.model.types import LIMITS, Purpose
+from app.clients.model.types import LIMITS, Limits, Purpose
 from app.config import get_settings
 from app.jobs.errors import Blocked, Outside
 
 WRONG_KEY = "API_KEY_INVALID"
+GEMINI = "gemini-"
+
+
+def set_thinking(model: ChatGoogleGenerativeAI, limits: Limits) -> None:
+    can_think = (
+        model.profile.get("reasoning_output") if model.profile else model.model.startswith(GEMINI)
+    )
+    if can_think:
+        model.reasoning_effort = limits.thinking
 
 
 @lru_cache
@@ -25,8 +34,7 @@ def connect(name: str, purpose: Purpose) -> BaseChatModel:
         max_tokens=limits.output_tokens,
         max_retries=0,
     )
-    if (model.profile or {}).get("reasoning_output"):
-        model.reasoning_effort = limits.thinking
+    set_thinking(model, limits)
     return model
 
 

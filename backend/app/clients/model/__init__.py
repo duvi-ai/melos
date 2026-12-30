@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncGenerator, Generator
 from contextlib import aclosing, contextmanager
 from types import ModuleType
@@ -8,7 +9,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage
 from pydantic import BaseModel
 
-from app.clients.model import anthropic, calls, google, ollama, openai, openrouter
+from app.clients.model import anthropic, calls, google, ollama, openai, openrouter, vertex
 from app.clients.model.calls import estimate_tokens
 from app.clients.model.errors import (
     TOO_SLOW,
@@ -64,6 +65,7 @@ PROVIDERS: dict[str, ModuleType] = {
     "anthropic": anthropic,
     "openai": openai,
     "google": google,
+    "vertex": vertex,
     "openrouter": openrouter,
     "ollama": ollama,
 }
@@ -112,7 +114,7 @@ async def _prepare(
     ready = [calls.to_langchain(message, cache_mark) for message in messages]
     if provider is ollama:
         await ollama.check_size(name, purpose, calls.estimate_tokens(messages, schemas))
-    return provider.connect(name, purpose), ready
+    return await asyncio.to_thread(provider.connect, name, purpose), ready
 
 
 async def read_window() -> int:
@@ -121,7 +123,8 @@ async def read_window() -> int:
         if provider is ollama:
             window = await ollama.read_window(name)
         else:
-            known = provider.connect(name, Purpose.CHAT).profile or {}
+            connected = await asyncio.to_thread(provider.connect, name, Purpose.CHAT)
+            known = connected.profile or {}
             window = (
                 get_settings().model_context_tokens
                 or known.get("max_input_tokens")
