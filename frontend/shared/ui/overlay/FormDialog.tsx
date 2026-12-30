@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from 'react';
 
 import { PanelButton } from '../action/PanelButton';
 import formStyles from '../form/AccountEdit.module.css';
@@ -30,6 +30,14 @@ export function FormDialog({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const form = useRef<HTMLFormElement>(null);
+
+  useLayoutEffect(() => {
+    form.current
+      ?.querySelector<HTMLElement>('input, select, textarea')
+      ?.focus({ preventScroll: true });
+  }, []);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void onSubmit();
@@ -41,7 +49,7 @@ export function FormDialog({
 
   return (
     <Modal open title={title} description={description} onClose={close}>
-      <form className={formStyles.form} onSubmit={submit}>
+      <form ref={form} className={formStyles.form} onSubmit={submit}>
         {children}
         {error && <FormError message={error} />}
         <div className={formStyles.actions}>
