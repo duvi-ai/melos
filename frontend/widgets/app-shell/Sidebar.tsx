@@ -8,6 +8,7 @@ import { Avatar } from '@/shared/ui/data/Avatar';
 import styles from './AppShell.module.css';
 import { Bell } from './Bell';
 import { PrimaryNav } from './PrimaryNav';
+import { SearchTrigger } from './SearchTrigger';
 import { SidebarTrigger } from './SidebarTrigger';
 import { NARROW, useSidebar } from './sidebar-context';
 
@@ -105,6 +106,7 @@ export function Sidebar({
           </button>
         </div>
 
+        <SearchTrigger />
         <PrimaryNav />
 
         <Link

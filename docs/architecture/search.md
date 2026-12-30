@@ -22,6 +22,8 @@ Each list is at most 50 long, and a search answers with the best 20, best first.
 
 `search/service.py` is the only way in. Each domain ranks its own rows, and `search/` puts the lists together. From [task 17](/build/17-agent), which adds chat and notes, it also takes the person.
 
+Search from anywhere (⌘K) has no route of its own. The browser asks the lists of posts, updates and people at the same time, so each keeps its own rules about who sees what. If one fails, the others still show.
+
 | Source         | Searched for                                         |
 | -------------- | ---------------------------------------------------- |
 | Updates, posts | The whole organization                               |

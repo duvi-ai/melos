@@ -137,6 +137,8 @@ Hover and press change the colour, never the size or place.
 
 **Search and filters** of a page sit in its top bar: one search field and one filter button (`FilterMenu`). Filters in use show as tags above the list, and pressing a tag removes it.
 
+**Search from anywhere** opens with ⌘K, Ctrl K or Search at the top of the menu. It lists pages at once, and posts, updates and people from the third letter on: five of each, then "See all in" that page. Before you type, it shows what you opened last in this tab. It only finds and opens things. A page keeps its own search field, because that one narrows the list you are reading.
+
 ## One person to hundreds
 
 A screen shows people, teams and filters only when there are enough of them to need it.
