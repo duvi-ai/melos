@@ -80,6 +80,12 @@ services:
       migrate:
         condition: service_completed_successfully
     environment: *backend-environment
+    healthcheck:
+      test: ['CMD-SHELL', 'test -n "$$(find /tmp/worker-alive -mmin -1)"']
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     develop:
       watch:
         - action: sync
