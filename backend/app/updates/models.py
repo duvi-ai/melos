@@ -5,7 +5,7 @@ from sqlalchemy import Computed, ForeignKey, Index, Text, text
 from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database import Base, Timestamped
+from app.database import Base, Timestamped, link_in_organization, unique_in_organization
 
 _SEARCH_EXPR = (
     "setweight(to_tsvector('simple', headline), 'A') "
@@ -18,6 +18,9 @@ _SEARCH_EXPR = (
 class Update(Timestamped, Base):
     __tablename__ = "updates"
     __table_args__ = (
+        unique_in_organization("updates"),
+        link_in_organization("updates", "connection_id", "connections", ondelete="SET NULL"),
+        link_in_organization("updates", "feature_id", "features", ondelete="RESTRICT"),
         Index("ix_updates_search", "search", postgresql_using="gin"),
         Index(
             "ix_updates_org_created_id",
@@ -57,11 +60,9 @@ class Update(Timestamped, Base):
         nullable=False,
     )
     connection_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("connections.id", ondelete="SET NULL"),
         nullable=True,
     )
     feature_id: Mapped[UUID] = mapped_column(
-        ForeignKey("features.id", ondelete="RESTRICT"),
         nullable=False,
     )
     headline: Mapped[str] = mapped_column(Text, nullable=False)

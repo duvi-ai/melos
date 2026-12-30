@@ -75,6 +75,12 @@ Measured with 200 organizations, 200,000 updates, 40,000 posts and 200,000 comme
 
 Keys to `organizations` and `users` have no index for this. Organizations are rarely deleted and each table is read once, and Melos never deletes a user. An index more on every table would slow every write.
 
+### The database keeps organizations apart too
+
+Every query filters on `organization_id`, and one mistake there could still save a comment under the wrong organization. So a link inside an organization is a [foreign key on two columns](https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-FK), `organization_id` and the id. It costs a unique index on each table that others point to: 305 MB of indexes instead of 262 with the data above, and 18 µs instead of 13 to save a comment.
+
+Turned down: row level security, because PostgreSQL's [own checks of links skip it](https://www.postgresql.org/docs/18/ddl-rowsecurity.html), and triggers, which are code that does what a foreign key already does.
+
 ### Ids that sort by time
 
 `uuidv7()` came with [PostgreSQL 18](https://www.postgresql.org/docs/18/functions-uuid.html). A random id lands anywhere in its index, and a new one that sorts by time lands at the end. Adding 2,000 rows to a million took 2 ms instead of 10, and wrote 0.3 MB of log instead of 10. The older ids stay valid beside the new ones. An id now says when its row was made, which the API says anyway. It was never a secret: links, keys and tokens are [random values of their own](/architecture/data-model#hashes-not-secrets).

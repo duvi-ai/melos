@@ -17,7 +17,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database import Base, Timestamped
+from app.database import Base, Timestamped, link_in_organization, unique_in_organization
 
 PostState = Literal["planned", "question", "ready", "posted"]
 Maker = Literal["person", "melos"]
@@ -29,6 +29,11 @@ EventKind = Literal[
 class Post(Timestamped, Base):
     __tablename__ = "posts"
     __table_args__ = (
+        unique_in_organization("posts"),
+        link_in_organization("posts", "feature_id", "features", ondelete="SET NULL"),
+        link_in_organization(
+            "posts", "version_id", "post_versions", ondelete="SET NULL", use_alter=True
+        ),
         CheckConstraint(
             "state IN ('planned', 'question', 'ready', 'posted')",
             name="ck_posts_state",
@@ -70,16 +75,14 @@ class Post(Timestamped, Base):
         ForeignKey("users.id", ondelete="RESTRICT"),
         nullable=False,
     )
-    feature_id: Mapped[UUID | None] = mapped_column(ForeignKey("features.id", ondelete="SET NULL"))
+    feature_id: Mapped[UUID | None]
     topic: Mapped[str] = mapped_column(Text, server_default=text("''"), nullable=False)
     angle: Mapped[str] = mapped_column(Text, server_default=text("''"), nullable=False)
     day: Mapped[date | None]
     day_reason: Mapped[str] = mapped_column(Text, server_default=text("''"), nullable=False)
     state: Mapped[PostState] = mapped_column(Text, server_default=text("'planned'"), nullable=False)
     question: Mapped[str | None] = mapped_column(Text)
-    version_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("post_versions.id", name="fk_posts_version", ondelete="SET NULL", use_alter=True)
-    )
+    version_id: Mapped[UUID | None]
     edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     posted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     posted_text: Mapped[str | None] = mapped_column(Text)
@@ -93,6 +96,8 @@ class Post(Timestamped, Base):
 class PostVersion(Timestamped, Base):
     __tablename__ = "post_versions"
     __table_args__ = (
+        unique_in_organization("post_versions"),
+        link_in_organization("post_versions", "post_id", "posts", ondelete="CASCADE"),
         CheckConstraint("made_by IN ('person', 'melos')", name="ck_post_versions_made_by"),
         UniqueConstraint("post_id", "number", name="uq_post_versions_post_number"),
     )
@@ -102,7 +107,6 @@ class PostVersion(Timestamped, Base):
         nullable=False,
     )
     post_id: Mapped[UUID] = mapped_column(
-        ForeignKey("posts.id", ondelete="CASCADE"),
         nullable=False,
     )
     number: Mapped[int] = mapped_column(nullable=False)
@@ -118,6 +122,7 @@ class PostVersion(Timestamped, Base):
 class PostEvent(Timestamped, Base):
     __tablename__ = "post_events"
     __table_args__ = (
+        link_in_organization("post_events", "post_id", "posts", ondelete="CASCADE"),
         CheckConstraint(
             "kind IN ('planned', 'moved', 'copied', 'posted', 'not_posted', 'deleted', "
             "'recovered', 'comment_done')",
@@ -137,7 +142,6 @@ class PostEvent(Timestamped, Base):
         nullable=False,
     )
     post_id: Mapped[UUID] = mapped_column(
-        ForeignKey("posts.id", ondelete="CASCADE"),
         nullable=False,
     )
     user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
@@ -148,6 +152,8 @@ class PostEvent(Timestamped, Base):
 class PostUpdate(Timestamped, Base):
     __tablename__ = "post_updates"
     __table_args__ = (
+        link_in_organization("post_updates", "post_id", "posts", ondelete="CASCADE"),
+        link_in_organization("post_updates", "update_id", "updates", ondelete="CASCADE"),
         UniqueConstraint("post_id", "update_id", name="uq_post_updates_post_update"),
         Index("ix_post_updates_update", "update_id"),
     )
@@ -157,10 +163,8 @@ class PostUpdate(Timestamped, Base):
         nullable=False,
     )
     post_id: Mapped[UUID] = mapped_column(
-        ForeignKey("posts.id", ondelete="CASCADE"),
         nullable=False,
     )
     update_id: Mapped[UUID] = mapped_column(
-        ForeignKey("updates.id", ondelete="CASCADE"),
         nullable=False,
     )

@@ -37,15 +37,18 @@ Things may have changed in between, which is why saving says which version it st
 class Comment(Timestamped, Base):
     __tablename__ = "comments"
     __table_args__ = (
+        unique_in_organization("comments"),
+        link_in_organization("comments", "post_id", "posts", ondelete="CASCADE"),
         Index("ix_comments_post_org_created_id", "post_id", "organization_id", "created_at", "id"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
-    post_id: Mapped[UUID] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"))
+    post_id: Mapped[UUID]
     text: Mapped[str]
 ```
 
 - `Timestamped` brings `id`, `created_at` and `updated_at`. The database makes the id, so never pass one.
+- **Link inside an organization with `link_in_organization`.** It links on `organization_id` and the id together, so PostgreSQL refuses a comment whose post belongs to someone else. The table it points to needs `unique_in_organization`. A test refuses a link that leaves the organization out.
 - Say `ondelete` on every foreign key, and think about someone leaving. Their updates and comments stay.
 - **A foreign key to a row that Melos deletes needs an index that starts with it.** PostgreSQL doesn't add one, and without it each delete reads the whole table. When the index also serves a list, `organization_id` comes second: `("post_id", "organization_id", "created_at", "id")`. Keys to `organizations` and `users` need none for this. A test holds the rule.
 - **Let the database hold the rules that must never break:** `NOT NULL`, `UNIQUE`, `CHECK`, foreign keys. Two requests at the same moment get past a check in Python.

@@ -13,12 +13,13 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database import Base, Timestamped
+from app.database import Base, Timestamped, link_in_organization, unique_in_organization
 
 
 class Connection(Timestamped, Base):
     __tablename__ = "connections"
     __table_args__ = (
+        unique_in_organization("connections"),
         ForeignKeyConstraint(
             ["organization_id", "user_id"],
             ["memberships.organization_id", "memberships.user_id"],
@@ -72,6 +73,7 @@ class OAuthRequest(Timestamped, Base):
 class OAuthCode(Timestamped, Base):
     __tablename__ = "oauth_codes"
     __table_args__ = (
+        link_in_organization("oauth_codes", "connection_id", "connections", ondelete="CASCADE"),
         UniqueConstraint("code_hash", name="uq_oauth_codes_code_hash"),
         Index("ix_oauth_codes_connection", "connection_id"),
         Index("ix_oauth_codes_expires_at", "expires_at"),
@@ -82,7 +84,6 @@ class OAuthCode(Timestamped, Base):
         nullable=False,
     )
     connection_id: Mapped[UUID] = mapped_column(
-        ForeignKey("connections.id", ondelete="CASCADE"),
         nullable=False,
     )
     code_hash: Mapped[str] = mapped_column(Text, nullable=False)
@@ -101,6 +102,7 @@ class OAuthCode(Timestamped, Base):
 class OAuthTokenRow(Timestamped, Base):
     __tablename__ = "oauth_tokens"
     __table_args__ = (
+        link_in_organization("oauth_tokens", "connection_id", "connections", ondelete="CASCADE"),
         UniqueConstraint("access_hash", name="uq_oauth_tokens_access_hash"),
         UniqueConstraint("refresh_hash", name="uq_oauth_tokens_refresh_hash"),
         Index("ix_oauth_tokens_connection", "connection_id"),
@@ -112,7 +114,6 @@ class OAuthTokenRow(Timestamped, Base):
         nullable=False,
     )
     connection_id: Mapped[UUID] = mapped_column(
-        ForeignKey("connections.id", ondelete="CASCADE"),
         nullable=False,
     )
     access_hash: Mapped[str] = mapped_column(Text, nullable=False)

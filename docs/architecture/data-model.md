@@ -9,6 +9,8 @@ Every table and column of version 1. A task creates the tables it needs, in its 
 - Text columns with a fixed set of values are `TEXT` with a `CHECK`, never a PostgreSQL enum.
 - Times are `TIMESTAMPTZ` in UTC. A planned day is a `DATE`.
 
+**A link inside an organization is on two columns,** `organization_id` and the id, so a row can't point into another organization. The database refuses it.
+
 **What goes when someone leaves** hangs on their membership, so the database deletes it by itself: `voice_samples`, `notes`, `messages`, `agent_actions` and `connections` have a foreign key on `(organization_id, user_id)` to `memberships`, with `ON DELETE CASCADE`.
 
 ```mermaid
