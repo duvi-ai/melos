@@ -42,6 +42,8 @@ def _body_for(method: str, path: str) -> dict[str, object] | None:
         return {"email": "nobody@example.com", "role": "member"}
     if path.endswith("/teams") or path.endswith("/teams/{team_id}"):
         return {"name": "Core"}
+    if "/notes" in path or "/voice-samples" in path:
+        return {"text": "Hello"}
     if path.endswith("/connections") or path.endswith("/connections/{connection_id}"):
         return {"name": "Claude Code"}
     if path.endswith("/posts/{post_id}/text"):

@@ -5,15 +5,12 @@ from uuid import UUID
 from pydantic import Field
 
 from app.health.schemas import Problem
-from app.schemas import Body, Line, Out, Token
+from app.schemas import Body, Line, Out, Token, Words
 from app.users.schemas import MAX_NAME_LENGTH, Email, TimeZone, UserOut
 
 MAX_WRITING_RULES_LENGTH = 2000
-MAX_PRIVATE_WORDS = 100
-MAX_WORD_LENGTH = 60
 
 RoleLiteral = Literal["member", "lead", "admin", "owner"]
-PrivateWord = Annotated[Line, Field(min_length=1, max_length=MAX_WORD_LENGTH)]
 
 
 class MyOrganizationOut(Out):
@@ -41,7 +38,7 @@ class OrganizationPatchIn(Body):
     name: Annotated[Line, Field(min_length=1, max_length=MAX_NAME_LENGTH)] | None = None
     time_zone: TimeZone | None = None
     writing_rules: Annotated[str, Field(max_length=MAX_WRITING_RULES_LENGTH)] | None = None
-    private_words: Annotated[list[PrivateWord], Field(max_length=MAX_PRIVATE_WORDS)] | None = None
+    private_words: Words | None = None
 
 
 class OrganizationDeleteIn(Body):

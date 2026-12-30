@@ -111,6 +111,11 @@ Hover and press change the colour, never the size or place.
 
 **Settings pages** (Profile, Connections, People, Settings) are one centred column, 768 wide. A group is a heading, at most one line under it, and one card. Adding something is the card's last row.
 
+- **What you type there saves by itself** when you leave the field, with a quiet "Saved" beside its name. Only a dialog has a Save button. If it can't be saved, the text stays and the reason stands under the field.
+- **A list of words** is one field with the words inside it. Enter or a comma adds one, × or Backspace removes it.
+- **A longer text of your own,** such as a note, is a row of two lines at most. Pressing it opens it in a dialog, with Delete on the left.
+- **No setting for what the agent can judge itself,** such as days and pace. Consent is a setting, because it is never a guess.
+
 **The editor** is the one raised card on Write. The post looks like it will on LinkedIn, and the tools around it are clearly not part of it. A box under it asks for a change, so writing by hand and asking never mix. Details, Comments and History sit at the side.
 
 - "Edit text" puts the cursor in the post and turns into "Done". Never hide editing behind a hover.

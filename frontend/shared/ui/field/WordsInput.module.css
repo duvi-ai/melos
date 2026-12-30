@@ -1,0 +1,107 @@
+.box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: var(--layout-control-height-compact);
+  padding: calc(var(--space-1) + 1px);
+  border: var(--border-hairline-width) solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-control-bg);
+  cursor: text;
+  transition: border-color var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.box:hover:not(:focus-within) {
+  border-color: var(--color-border);
+}
+
+.box[data-invalid] {
+  border-color: var(--color-danger-line);
+}
+
+.box:has(.input:focus) {
+  border-color: var(--color-focus-ring);
+}
+
+.word {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 1.5rem;
+  padding-left: var(--space-2);
+  border-radius: var(--radius-ui);
+  background: var(--color-state-hover);
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-input);
+  line-height: var(--line-height-input);
+  color: var(--color-text-primary);
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: none;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: var(--color-text-primary);
+}
+
+.remove:focus-visible {
+  outline: var(--border-emphasis-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--border-emphasis-width) * -1);
+}
+
+.remove > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.input {
+  flex: 1 1 9rem;
+  min-width: 0;
+  min-height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-input);
+  line-height: var(--line-height-input);
+  color: var(--color-text-primary);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .word {
+    min-height: 2.25rem;
+  }
+  .input {
+    min-height: 2rem;
+  }
+  .remove {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    transition: none;
+  }
+}

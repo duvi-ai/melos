@@ -15,7 +15,8 @@ import { PageBody, SiteHeader } from '@/widgets/app-shell';
 import { DeleteOrganization } from './DeleteOrganization';
 import { LeaveOrganization } from './LeaveOrganization';
 import { RenameOrganization } from './RenameOrganization';
-import { TimeZoneRow } from './TimeZoneRow';
+import { WritingGroup } from './WritingGroup';
+import { OrganizationTimeZone } from './OrganizationTimeZone';
 
 export function SettingsView({
   organization,
@@ -59,7 +60,7 @@ export function SettingsView({
               <SettingRow label="Name" description={organization.name}>
                 {manages && <RenameOrganization organization={organization} />}
               </SettingRow>
-              <TimeZoneRow
+              <OrganizationTimeZone
                 organization={organization}
                 timeZones={timeZones}
                 editable={manages}
@@ -72,11 +73,12 @@ export function SettingsView({
               </SettingRow>
             </SettingsCard>
           </SettingsGroup>
+          <WritingGroup organization={organization} editable={manages} />
           <SettingsGroup heading="Leave">
             <SettingsCard>
               <SettingRow
                 label={`Leave ${organization.name}`}
-                description="Your posts and updates stay here"
+                description="Your posts and updates stay here. Your notes and samples are deleted."
               >
                 <LeaveOrganization
                   organization={organization}

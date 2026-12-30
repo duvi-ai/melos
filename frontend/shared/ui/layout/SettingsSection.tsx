@@ -121,6 +121,17 @@ export function SettingAdd({
   );
 }
 
+export function SettingItem({
+  children,
+  ...props
+}: Omit<ComponentProps<'button'>, 'className' | 'type'>) {
+  return (
+    <button {...props} className={styles.item} type="button">
+      <span className={styles.itemText}>{children}</span>
+    </button>
+  );
+}
+
 export function SettingsForm({
   onSubmit,
   children,

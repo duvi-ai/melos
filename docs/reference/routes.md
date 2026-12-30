@@ -78,9 +78,9 @@ Only the author changes a post. Everyone in the organization reads it and commen
 | Route                                                                         | Does                                                                                 | Since                    |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------ |
 | `POST O/posts/{post_id}/answer`                                               | Answers the question of a post, and starts its draft again                           | [19](/build/19-drafting) |
-| `GET O/profile`, `PATCH`                                                      | Job, about, banned words, posting days, reminder, messages first                     | [16](/build/16-profile)  |
-| `GET O/voice-samples`, `POST`, `DELETE O/voice-samples/{id}`                  |                                                                                      | [16](/build/16-profile)  |
-| `GET O/notes`, `POST`, `PATCH O/notes/{note_id}`, `DELETE`                    |                                                                                      | [16](/build/16-profile)  |
+| `GET O/profile`, `PATCH`                                                      | Your job, about, banned words, and whether Melos writes posts for you                | Now                      |
+| `GET O/voice-samples`, `POST`, `PATCH O/voice-samples/{sample_id}`, `DELETE`  | Only your own, five at most, oldest first                                            | Now                      |
+| `GET O/notes`, `POST`, `PATCH O/notes/{note_id}`, `DELETE`                    | Only your own, 100 at most, newest first                                             | Now                      |
 | `GET O/messages`, `POST`                                                      | Your chat, each message with its actions. `POST` takes `text` and the open `post_id` | [17](/build/17-agent)    |
 | `GET O/messages/writing`                                                      | The words so far of a running reply, and the number of the last piece                | [17](/build/17-agent)    |
 | `POST O/messages/opened`                                                      | For the dot on the chat button                                                       | [18](/build/18-chat)     |

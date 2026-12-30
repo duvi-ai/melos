@@ -13,6 +13,10 @@
   border-top: var(--border-hairline-width) solid var(--color-border-soft);
 }
 
+.aside {
+  margin-right: auto;
+}
+
 @container overlay (min-width: 0) {
   .actions {
     position: sticky;

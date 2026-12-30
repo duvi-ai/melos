@@ -19,7 +19,7 @@ export function LeaveOrganization({
     <ConfirmButton
       variant="secondary"
       title={`Leave ${organization.name}?`}
-      description="You can't open it again unless someone invites you. Your posts stay."
+      description="You can't open it again unless someone invites you. Your posts stay, your notes and samples are deleted."
       confirmLabel={`Leave ${organization.name}`}
       failure="Unable to leave. Try again."
       errors={{

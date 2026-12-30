@@ -35,9 +35,12 @@ export function OverlayPresence({ children }: { children: ReactNode }) {
     };
   }, [open]);
 
+  const content = children || retained;
+  if (!content) return null;
+
   return (
     <div ref={host} data-overlay-presence style={{ display: 'contents' }}>
-      {children || retained}
+      {content}
     </div>
   );
 }

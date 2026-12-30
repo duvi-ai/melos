@@ -9,11 +9,15 @@ import {
 } from 'react';
 
 import { isApiError } from '@/shared/api/api-error';
-import { serial } from '@/shared/lib/serial';
+import { serial } from './serial';
 
 const PAUSE_MS = 800;
 
-export function useSaves(unsaved: boolean, write: () => Promise<void>) {
+export function useSaves(
+  unsaved: boolean,
+  write: () => Promise<void>,
+  failure: string,
+) {
   const [inOrder] = useState(serial);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<number>(undefined);
@@ -36,12 +40,12 @@ export function useSaves(unsaved: boolean, write: () => Promise<void>) {
         await latest.current();
         setError(null);
       } catch (err) {
-        setError(isApiError(err) ? err.message : 'Unable to save.');
+        setError(isApiError(err) ? err.message : failure);
       } finally {
         running.current = false;
       }
     });
-  }, [inOrder]);
+  }, [inOrder, failure]);
 
   const saveSoon = useCallback(
     (onPause: () => void) => {

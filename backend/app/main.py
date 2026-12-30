@@ -17,10 +17,12 @@ from app.health.router import router as health_router
 from app.jobs import registry
 from app.mcp.server import mcp_app
 from app.mcp.server import server as mcp_server
+from app.notes.router import router as notes_router
 from app.oauth.router import router as oauth_router
 from app.oauth.routes import oauth_routes
 from app.organizations.router import router as organizations_router
 from app.posts.router import router as posts_router
+from app.profiles.router import router as profiles_router
 from app.request_id import RequestId
 from app.updates.router import router as updates_router
 from app.users.router import router as users_router
@@ -51,6 +53,8 @@ app.include_router(updates_router)
 app.include_router(posts_router)
 app.include_router(comments_router)
 app.include_router(bell_router)
+app.include_router(profiles_router)
+app.include_router(notes_router)
 app.include_router(oauth_router)
 
 app.router.routes.extend(oauth_routes)

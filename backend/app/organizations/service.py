@@ -50,6 +50,11 @@ async def get_member(
     return membership
 
 
+async def lock_member(session: AsyncSession, organization_id: UUID, user_id: UUID) -> None:
+    if await orgs_repo.lock_membership(session, organization_id, user_id) is None:
+        raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
+
+
 async def create_organization(
     session: AsyncSession,
     user: User,
@@ -201,6 +206,22 @@ async def update_member(
         raise AppError("MEMBER_NOT_FOUND", "Member not found", 404)
     events.tell_organization(session, organization_id, "member", target_user_id)
     return updated
+
+
+async def update_profile(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+    *,
+    changes: dict[str, object],
+) -> Membership:
+    cleaned = {key: value for key, value in changes.items() if value is not None}
+    updated = await orgs_repo.update_membership(session, organization_id, user_id, changes=cleaned)
+    if updated is None:
+        raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
+    if "job_title" in cleaned:
+        events.tell_organization(session, organization_id, "member", user_id)
+    return updated[0]
 
 
 async def open_bell(session: AsyncSession, organization_id: UUID, user_id: UUID) -> None:

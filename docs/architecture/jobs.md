@@ -28,7 +28,7 @@ Each lane has its own share of the worker, so a busy lane never blocks another.
 | Lane    | Jobs                                                        | At once |
 | ------- | ----------------------------------------------------------- | ------- |
 | `now`   | Chat replies, edits. Someone is watching                    | 8       |
-| `mail`  | Sign-in links, invites, reminders                           | 4       |
+| `mail`  | Sign-in links, invites                                      | 4       |
 | `write` | Draft runs, embeddings                                      | 4       |
 | `plan`  | Wakes, morning checks, weekly plans, summaries, cleaning up | 4       |
 
@@ -47,7 +47,7 @@ A job that waits for another try doesn't block newer ones with its key. Only job
 
 ## Jobs by the clock
 
-There is no separate scheduler. Once a minute, each worker adds the morning checks, weekly plans and reminders that are due in each person's time zone. A job marked `daily=True`, such as cleaning up, is added once a day. The `once_key` lets only one through. A run missed by up to 12 hours is added late, and an older one is skipped.
+There is no separate scheduler. Once a minute, each worker adds the morning checks and weekly plans that are due in each person's time zone. A job marked `daily=True`, such as cleaning up, is added once a day. The `once_key` lets only one through. A run missed by up to 12 hours is added late, and an older one is skipped.
 
 ## When a job fails
 

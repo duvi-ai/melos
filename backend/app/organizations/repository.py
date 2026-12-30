@@ -83,6 +83,17 @@ async def get_membership(
     return result.scalar_one_or_none()
 
 
+async def lock_membership(
+    session: AsyncSession, organization_id: UUID, user_id: UUID
+) -> Membership | None:
+    result = await session.execute(
+        select(Membership)
+        .where(Membership.organization_id == organization_id, Membership.user_id == user_id)
+        .with_for_update(key_share=True)
+    )
+    return result.scalar_one_or_none()
+
+
 async def add_membership(
     session: AsyncSession,
     organization_id: UUID,
