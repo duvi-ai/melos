@@ -28,7 +28,7 @@ export default async function PeoplePage({
   const [members, teams, invites] = await Promise.all([
     readMembers(organization.id, query),
     readTeams(organization.id),
-    manages ? readInvites(organization.id) : [],
+    manages ? readInvites(organization.id) : null,
   ]);
 
   return (

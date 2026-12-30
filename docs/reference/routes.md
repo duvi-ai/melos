@@ -32,7 +32,7 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 | `GET O/members?query=&team_id=`                            | All                                   | Now   |
 | `PATCH O/members/{user_id}`                                | Admins. Owners, for admins and owners | Now   |
 | `DELETE O/members/{user_id}`                               | The same, or yourself to leave        | Now   |
-| `GET`, `POST O/invites`, `DELETE O/invites/{invite_id}`    | Admins                                | Now   |
+| `GET`, `POST O/invites`, `DELETE O/invites/{invite_id}`    | Admins. The list comes in pages       | Now   |
 | `GET`, `POST O/teams`, `PATCH`, `DELETE O/teams/{team_id}` | All read, admins change               | Now   |
 | `GET O/events`                                             | All. The live connection              | Now   |
 

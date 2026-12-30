@@ -4,8 +4,8 @@ Every table and column of version 1. A task creates the tables it needs, in its 
 
 ## Shared by every table
 
-- `id` is a UUID, `created_at` and `updated_at` are set by `Timestamped`.
-- Every table marked **org** has `organization_id`, not null, first in its indexes, deleted with the organization.
+- `id` is a UUID that sorts by time, made by the database. `created_at` and `updated_at` are set by `Timestamped`.
+- Every table marked **org** has `organization_id`, not null, deleted with the organization. An index starts with it, or with the parent the rows belong to, such as `post_id`. [Why](/architecture/decisions#indexes-start-with-the-parent)
 - Text columns with a fixed set of values are `TEXT` with a `CHECK`, never a PostgreSQL enum.
 - Times are `TIMESTAMPTZ` in UTC. A planned day is a `DATE`.
 

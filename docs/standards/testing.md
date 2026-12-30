@@ -1,6 +1,6 @@
 # Testing
 
-## Four areas have tests
+## Five areas have tests
 
 | Area                                      | Because                                                                                       |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -8,8 +8,9 @@
 | **Private chat and notes**                | The same                                                                                      |
 | **Sign-in:** links, sessions, keys, OAuth | A mistake lets someone in, and nobody notices                                                 |
 | **The job queue**                         | What matters is what happens when two workers race or one dies, which nobody sees by clicking |
+| **The rules every table follows**         | A missing index or default shows no error. It only gets slow, later, on a full database       |
 
-A change in one of these comes with its tests in the same pull request. Nothing else gets a test without an agreed issue. `tests/` has one file per area: `test_organizations.py`, `test_private.py`, `test_sign_in.py`, `test_jobs.py`. One that passes 400 lines becomes two, such as `test_sign_in_oauth.py`. `test_ready.py` shows the pattern.
+A change in one of these comes with its tests in the same pull request. Nothing else gets a test without an agreed issue. `tests/` has one file per area: `test_organizations.py`, `test_private.py`, `test_sign_in.py`, `test_jobs.py`, `test_database.py`. One that passes 400 lines becomes two, such as `test_sign_in_oauth.py`. `test_ready.py` shows the pattern.
 
 ## How they work
 

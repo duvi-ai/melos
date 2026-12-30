@@ -1,11 +1,9 @@
 import 'server-only';
 
 import { fetchAsPerson } from '@/shared/session';
-import type { Invite } from '../model/types';
+import type { InvitePage } from '../model/types';
+import { invitesPath } from './path';
 
-export async function readInvites(organizationId: string): Promise<Invite[]> {
-  const { invites } = await fetchAsPerson<{ invites: Invite[] }>(
-    `/organizations/${organizationId}/invites`,
-  );
-  return invites;
+export function readInvites(organizationId: string): Promise<InvitePage> {
+  return fetchAsPerson(invitesPath(organizationId));
 }

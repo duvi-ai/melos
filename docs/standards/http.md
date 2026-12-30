@@ -91,7 +91,7 @@ Every list that can grow pages the same way.
 { "data": { "updates": [], "has_more": true, "next_offset_id": "..." } }
 ```
 
-- **The service** looks up `offset_id` in the same organization and with the same filters. Not found is `CURSOR_NOT_FOUND`, 404, never a silent first page.
+- **The service** looks up `offset_id` in the same organization, or the same post for its comments and history, and hands that row on as `cursor`. The filters stay out of it: a post whose state changes while someone scrolls still says where the page ended. Not found is `CURSOR_NOT_FOUND`, 404, never a silent first page. `check_cursor` and `cut_page` in `paging.py` do this part for every list.
 - **The repository** orders by its key and then `id`, both descending, takes what comes after the cursor, and asks for `limit + 1`. The extra row says whether there is more.
 
 ```python
@@ -103,4 +103,4 @@ if cursor:
 statement = statement.order_by(Update.created_at.desc(), Update.id.desc()).limit(limit + 1)
 ```
 
-Page numbers would skip or repeat items when new ones arrive. Search by meaning returns only its best matches, so it doesn't page. Neither does a range of days, which is limited by its length.
+Page numbers would skip or repeat items when new ones arrive. Search by meaning returns only its best matches, so it doesn't page. Neither does a range of days, which is limited by its length, nor teams and a person's own connections, which people add by hand.

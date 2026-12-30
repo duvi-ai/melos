@@ -28,7 +28,7 @@ Breaking one gets the change rejected.
 
 1. **Every route and MCP tool has a schema.** Bodies extend `Body`, which refuses unknown fields.
 2. **No comments** in code or config, docstrings included. Names explain the code, `docs/` explains why. Only `.env.example` has them, for the people who fill it in.
-3. **Tests in four areas only**, against a real database: organizations staying separate, private chat and notes, sign-in, and the job queue. See `docs/standards/testing.md`.
+3. **Tests in five areas only**, against a real database: organizations staying separate, private chat and notes, sign-in, the job queue, and the rules every table follows. See `docs/standards/testing.md`.
 4. **No mocks, stubs, fake data or placeholders.** Build it for real, or leave it out and say so.
 5. **No workarounds.** Fix the cause. Never silence a check to get past it.
 6. **Nothing is kept in memory between requests.** State lives in PostgreSQL. Redis only carries live updates.

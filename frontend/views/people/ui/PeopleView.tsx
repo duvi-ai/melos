@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import type { Invite } from '@/entities/invite';
+import type { InvitePage } from '@/entities/invite';
 import type { MemberPage } from '@/entities/member';
 import { isAdminRole, type MyOrganization } from '@/entities/session';
 import type { Team } from '@/entities/team';
@@ -35,7 +35,7 @@ export function PeopleView({
   tab: PeopleTab;
   members: MemberPage;
   teams: Team[];
-  invites: Invite[];
+  invites: InvitePage | null;
   query: string | null;
 }) {
   const [inviting, setInviting] = useState(false);
@@ -87,8 +87,8 @@ export function PeopleView({
               manages={manages}
             />
           )}
-          {tab === 'invites' && (
-            <InviteList organizationId={organization.id} invites={invites} />
+          {tab === 'invites' && invites && (
+            <InviteList organizationId={organization.id} first={invites} />
           )}
         </SettingsLayout>
       </PageBody>

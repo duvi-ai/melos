@@ -61,13 +61,37 @@ A rule in a document gets forgotten, by people and by AI. `scripts/check_structu
 
 Turned down: Celery, Dramatiq, or Redis as a queue. A job in the same database is saved together with the change that caused it, or not at all. It is also one service less for people who host it themselves.
 
+### Indexes start with the parent
+
+A comment's index starts with `post_id`, not `organization_id`. PostgreSQL's docs say it is ["often a good idea to index the referencing columns"](https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-FK), and GitLab [requires it](https://docs.gitlab.com/development/database/foreign_keys/), with the key in first place.
+
+Measured with 200 organizations, 200,000 updates, 40,000 posts and 200,000 comments:
+
+| Delete          | `organization_id` first, or no index | The parent first |
+| --------------- | ------------------------------------ | ---------------- |
+| One draft       | 51 ms                                | 3 ms             |
+| One person      | 96 ms                                | 3 ms             |
+| An organization | 1,946 ms                             | 64 ms            |
+
+Keys to `organizations` and `users` have no index for this. Organizations are rarely deleted and each table is read once, and Melos never deletes a user. An index more on every table would slow every write.
+
+### Ids that sort by time
+
+`uuidv7()` came with [PostgreSQL 18](https://www.postgresql.org/docs/18/functions-uuid.html). A random id lands anywhere in its index, and a new one that sorts by time lands at the end. Adding 2,000 rows to a million took 2 ms instead of 10, and wrote 0.3 MB of log instead of 10. The older ids stay valid beside the new ones. An id now says when its row was made, which the API says anyway. It was never a secret: links, keys and tokens are [random values of their own](/architecture/data-model#hashes-not-secrets).
+
+### Fixed values, versions and reactions
+
+- **Fixed values are `TEXT` with a `CHECK`.** Turned down: PostgreSQL's enums, which can't drop a value.
+- **A version keeps its whole text,** as in [Outline](https://github.com/outline/outline/blob/main/server/models/Revision.ts). Turned down: keeping the differences, as [Discourse](https://github.com/discourse/discourse/blob/main/app/models/post_revision.rb) does. A post is 3,000 characters, and a whole text can be shown and restored without the ones before it.
+- **A reaction is a row,** unique for a person, a comment and a kind, as in [Mattermost](https://github.com/mattermost/mattermost/blob/master/server/channels/db/migrations/postgres/000016_create_reactions.up.sql). Two people who react at once can't overwrite each other.
+
 ### One transaction for each request
 
 `Session` uses FastAPI's [function scope](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/), so it ends "after the path operation function ends, but before the response is sent". The change is committed before the browser hears about it, and any error undoes all of it. With the default scope, the commit would run after the answer had been sent.
 
-### Tests in four areas
+### Tests in five areas
 
-12 of 14 projects we looked at have a real test suite. We test only where a mistake is silent and harmful: organizations staying separate, private chat and notes, sign-in, and the queue. They run against a real database. Everything else is proven by running it.
+12 of 14 projects we looked at have a real test suite. We test only where a mistake is silent and harmful: organizations staying separate, private chat and notes, sign-in, the queue, and the rules every table follows. They run against a real database. Everything else is proven by running it.
 
 ### No comments in the code
 

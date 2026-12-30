@@ -6,7 +6,7 @@ The rules for people and for AI agents. Every rule here is one we would reject a
 | --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | 1   | **Every route and MCP tool has a schema**             | Anything from outside is untrusted until it is checked. [HTTP](./http)                                      |
 | 2   | **No comments** in code or config                     | Names explain the code. These docs explain why. Only `.env.example` has them, for the people who fill it in |
-| 3   | **Tests in four areas only,** against a real database | A mistake there is silent and harmful. [Testing](./testing)                                                 |
+| 3   | **Tests in five areas only,** against a real database | A mistake there is silent and harmful. [Testing](./testing)                                                 |
 | 4   | **No mocks, stubs, fake data or placeholders**        | Fake data hides real bugs. Build it for real, or leave it out and say so                                    |
 | 5   | **No workarounds**                                    | A workaround is next month's mystery. Fix the cause                                                         |
 | 6   | **Nothing is kept in memory between requests**        | Two copies must run side by side. [Runtime](./runtime)                                                      |

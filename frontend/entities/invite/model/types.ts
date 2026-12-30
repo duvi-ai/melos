@@ -3,6 +3,7 @@ import type {
   Role,
   SessionData,
 } from '@/entities/session/@x/invite';
+import type { CursorPage } from '@/shared/api/cursor';
 
 export type Invite = {
   id: string;
@@ -12,6 +13,8 @@ export type Invite = {
   expires_at: string | null;
   created_at: string;
 };
+
+export type InvitePage = CursorPage & { invites: Invite[] };
 
 export type InviteLook = {
   organization_name: string;

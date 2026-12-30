@@ -30,6 +30,7 @@ backend/
 │   ├── database.py     engine, Base, Timestamped, Session, transaction
 │   ├── errors.py       AppError and the error shape
 │   ├── schemas.py      Body, Out, Data
+│   ├── paging.py       the page of a list and its cursor
 │   ├── request_id.py   gives each request an id
 │   │
 │   ├── auth/ users/ organizations/ profiles/
