@@ -47,6 +47,13 @@ export function SettingsView({
               detail="The search model isn't answering. On the server, run python -m app.cli jobs to see why."
             />
           )}
+          {organization.problems.includes('MODEL_BLOCKED') && (
+            <Callout
+              tone="warning"
+              title="The agent can't use its model"
+              detail="On the server, run python -m app.cli check-model to see why."
+            />
+          )}
           <SettingsGroup heading="General">
             <SettingsCard>
               <SettingRow label="Name" description={organization.name}>

@@ -1,6 +1,7 @@
 import logging
 from uuid import UUID
 
+from app.agent import service as agent
 from app.database import AsyncSession
 from app.errors import AppError
 from app.health import repository
@@ -22,6 +23,11 @@ async def check(session: AsyncSession) -> None:
 async def list_problems(session: AsyncSession, organization_id: UUID, role: str) -> list[Problem]:
     if ROLE_ORDER[Role(role)] < ROLE_ORDER[Role.ADMIN]:
         return []
+    problems: list[Problem] = []
     if await search.needs_reembedding(session):
-        return ["REEMBED_NEEDED"]
-    return ["EMBEDDING_FAILING"] if await search.is_behind(session, organization_id) else []
+        problems.append("REEMBED_NEEDED")
+    elif await search.is_behind(session, organization_id):
+        problems.append("EMBEDDING_FAILING")
+    if await agent.is_blocked(session, organization_id):
+        problems.append("MODEL_BLOCKED")
+    return problems

@@ -5,6 +5,7 @@ from langchain_openai import OpenAIEmbeddings
 from pydantic import SecretStr
 
 from app.clients.embeddings.vectors import Vector
+from app.clients.openai import is_out_of_money
 from app.config import get_settings
 from app.jobs.errors import Blocked, Outside, TryLater
 
@@ -29,7 +30,7 @@ async def embed(name: str, texts: list[str]) -> list[Vector]:
     try:
         return await _connect(name).aembed_documents(texts)
     except openai.RateLimitError as exc:
-        if exc.code == "insufficient_quota":
+        if is_out_of_money(exc):
             raise Blocked("The account behind EMBEDDING_API_KEY has reached its limit") from exc
         raise TryLater from exc
     except (openai.AuthenticationError, openai.PermissionDeniedError) as exc:

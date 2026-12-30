@@ -1,0 +1,160 @@
+import asyncio
+import json
+from collections.abc import AsyncGenerator
+from contextlib import aclosing
+from typing import Any, cast
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import (
+    AIMessage,
+    AIMessageChunk,
+    BaseMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+    message_chunk_to_message,
+)
+from pydantic import BaseModel
+
+from app.clients.model.errors import FAILED, CutOff, Refused, Unfit
+from app.clients.model.types import (
+    Answer,
+    FromModel,
+    FromPerson,
+    FromTool,
+    Message,
+    Reply,
+    Rules,
+    Tool,
+    ToolCall,
+    Usage,
+)
+from app.jobs.errors import Outside
+
+CUT_OFF = {"length", "context_exceeded"}
+REFUSED = {"refusal", "content_filter"}
+BROKEN = {"error"}
+BYTES_PER_TOKEN = 3
+TRIES = 2
+
+
+def to_langchain(message: Message) -> BaseMessage:
+    match message:
+        case Rules(text):
+            return SystemMessage(text)
+        case FromPerson(text):
+            return HumanMessage(text)
+        case FromTool(call_id, text):
+            return ToolMessage(text, tool_call_id=call_id)
+        case FromModel(text, tool_calls, original):
+            return original or AIMessage(
+                text,
+                tool_calls=[
+                    {"id": call.id, "name": call.name, "args": call.arguments}
+                    for call in tool_calls
+                ],
+            )
+
+
+def _to_schema(tool: Tool) -> dict[str, Any]:
+    return {
+        "type": "function",
+        "function": {
+            "name": tool.name,
+            "description": tool.description,
+            "parameters": tool.input.model_json_schema(),
+        },
+    }
+
+
+def _read_usage(message: AIMessage) -> Usage:
+    counted = message.usage_metadata
+    if counted is None:
+        return Usage()
+    details = cast("dict[str, int | None]", counted.get("input_token_details") or {})
+    written = [
+        details[key]
+        for key in ("cache_creation", "ephemeral_5m_input_tokens", "ephemeral_1h_input_tokens")
+        if details.get(key) is not None
+    ]
+    return Usage(
+        input_tokens=counted["input_tokens"],
+        cached_tokens=details.get("cache_read"),
+        cache_write_tokens=sum(count or 0 for count in written) if written else None,
+        output_tokens=counted["output_tokens"],
+    )
+
+
+def _check_ending(message: AIMessage, usage: Usage) -> None:
+    details = message.response_metadata
+    ending = (
+        details.get("normalized_finish_reason")
+        or details.get("finish_reason")
+        or details.get("done_reason")
+    )
+    if ending in CUT_OFF:
+        raise CutOff("The model reached its length limit before it was done", usage)
+    if ending in REFUSED or message.additional_kwargs.get("refusal"):
+        raise Refused("The model refused to answer", usage)
+    if ending is None or ending in BROKEN:
+        raise Outside(FAILED)
+
+
+def _to_reply(message: AIMessage) -> Reply:
+    usage = _read_usage(message)
+    _check_ending(message, usage)
+    if message.invalid_tool_calls:
+        raise Unfit("The model called a tool in a way that can't be read", usage)
+    calls = [
+        ToolCall(id=call["id"] or "", name=call["name"], arguments=call["args"])
+        for call in message.tool_calls
+    ]
+    if not calls and not message.text.strip():
+        raise Unfit("The model answered with nothing", usage)
+    return Reply(FromModel(message.text, calls, original=message), usage)
+
+
+def estimate_tokens(messages: list[Message], schemas: list[type[BaseModel]]) -> int:
+    texts = [message.text for message in messages]
+    texts += [json.dumps(schema.model_json_schema()) for schema in schemas]
+    return sum(len(text.encode()) for text in texts) // BYTES_PER_TOKEN
+
+
+async def stream(
+    model: BaseChatModel, messages: list[BaseMessage], tools: list[Tool], *, seconds: int
+) -> AsyncGenerator[str | Reply]:
+    ready = model.bind_tools([_to_schema(tool) for tool in tools]) if tools else model
+    chunks = cast("AsyncGenerator[AIMessageChunk]", ready.astream(messages))
+    whole: AIMessageChunk | None = None
+    deadline = asyncio.get_running_loop().time() + seconds
+    async with aclosing(chunks):
+        while True:
+            async with asyncio.timeout_at(deadline):
+                chunk = await anext(chunks, None)
+            if chunk is None:
+                break
+            whole = chunk if whole is None else whole + chunk
+            if chunk.text:
+                yield str(chunk.text)
+    if whole is None:
+        raise Outside(FAILED)
+    yield _to_reply(cast("AIMessage", message_chunk_to_message(whole)))
+
+
+async def answer[T: BaseModel](
+    model: BaseChatModel, messages: list[BaseMessage], schema: type[T], *, seconds: int
+) -> Answer[T]:
+    ready = model.with_structured_output(schema, method="json_schema", include_raw=True)
+    sent = list(messages)
+    usage = Usage()
+    async with asyncio.timeout(seconds):
+        for _ in range(TRIES):
+            result = cast("dict[str, Any]", await ready.ainvoke(sent))
+            raw = cast("AIMessage", result["raw"])
+            usage += _read_usage(raw)
+            _check_ending(raw, usage)
+            if isinstance(result["parsed"], schema):
+                return Answer(result["parsed"], usage)
+            problem = result["parsing_error"] or "it is empty"
+            sent += [raw, HumanMessage(f"That answer can't be used: {problem}\nAnswer once more.")]
+    raise Unfit("The model's answer didn't have the right form, twice", usage)
