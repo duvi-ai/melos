@@ -51,10 +51,7 @@ async def create_organization(
     name: str,
     time_zone: str = "UTC",
 ) -> tuple[Organization, Membership]:
-    normalized_tz = users.normalize_time_zone(time_zone)
-    if not await users.is_valid_time_zone(session, normalized_tz):
-        raise AppError("VALIDATION_FAILED", "time_zone must be a valid IANA time zone", 422)
-    org = await orgs_repo.create_organization(session, name=name, time_zone=normalized_tz)
+    org = await orgs_repo.create_organization(session, name=name, time_zone=time_zone)
     membership = await orgs_repo.add_membership(session, org.id, user.id, role=Role.OWNER)
     return org, membership
 
@@ -85,12 +82,6 @@ async def update_organization(
     changes: dict[str, object],
 ) -> Organization:
     cleaned = {key: value for key, value in changes.items() if value is not None}
-    tz = cleaned.get("time_zone")
-    if isinstance(tz, str):
-        normalized_tz = users.normalize_time_zone(tz)
-        if not await users.is_valid_time_zone(session, normalized_tz):
-            raise AppError("VALIDATION_FAILED", "time_zone must be a valid IANA time zone", 422)
-        cleaned["time_zone"] = normalized_tz
     org = await orgs_repo.update_organization(session, organization_id, changes=cleaned)
     if org is None:
         raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
@@ -232,7 +223,7 @@ async def remove_member(
         await auth.end_user_sessions(session, target_user_id)
 
 
-async def list_teams(session: AsyncSession, organization_id: UUID) -> list[Team]:
+async def list_teams(session: AsyncSession, organization_id: UUID) -> list[tuple[Team, int]]:
     return await orgs_repo.list_teams(session, organization_id)
 
 

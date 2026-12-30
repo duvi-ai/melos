@@ -4,20 +4,21 @@ import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 
+import { Avatar } from '@/shared/ui/data/Avatar';
 import styles from './AppShell.module.css';
 import { PrimaryNav } from './PrimaryNav';
 import { SidebarTrigger } from './SidebarTrigger';
 import { NARROW, useSidebar } from './sidebar-context';
 
 export function Sidebar({
+  personId,
   name,
-  email,
-  initials,
+  detail,
   brand,
 }: {
+  personId: string;
   name: string;
-  email: string;
-  initials: string;
+  detail: string;
   brand: ReactNode;
 }) {
   const panelRef = useRef<HTMLElement>(null);
@@ -42,6 +43,7 @@ export function Sidebar({
     }
     targets()[0]?.focus();
     function onKey(event: KeyboardEvent) {
+      if (document.querySelector('dialog[open], :popover-open')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         setOpenMobile(false);
@@ -110,12 +112,10 @@ export function Sidebar({
           aria-label={collapsed ? `Profile of ${name}` : undefined}
           title={collapsed ? name : undefined}
         >
-          <span className={styles.avatar} aria-hidden="true">
-            {initials}
-          </span>
+          <Avatar id={personId} name={name} />
           <span className={styles.identity}>
             <span className={styles.name}>{name}</span>
-            <span className={styles.email}>{email}</span>
+            <span className={styles.detail}>{detail}</span>
           </span>
         </Link>
       </aside>

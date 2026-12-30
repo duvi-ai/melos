@@ -2,6 +2,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Badge } from '../status/Badge';
+import { Skeleton } from '../status/Skeleton';
+import { SkeletonText } from '../status/SkeletonText';
 import styles from './Row.module.css';
 
 export function RowList({ children }: { children: ReactNode }) {
@@ -66,4 +68,16 @@ export function Row({
   }
 
   return <div className={styles.line}>{content}</div>;
+}
+
+export function RowSkeleton() {
+  return (
+    <div className={styles.line}>
+      <Skeleton width="2rem" height="2rem" radius="var(--radius-round)" />
+      <span className={styles.lineMain}>
+        <SkeletonText width="9rem" />
+        <SkeletonText width="6rem" size="meta" />
+      </span>
+    </div>
+  );
 }

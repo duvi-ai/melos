@@ -26,7 +26,7 @@ Melos turns finished work into LinkedIn posts. Coding agents such as Claude Code
 - Your chat and your notes are yours alone. Everything else is open to your organization.
 - It works with Anthropic, OpenAI, Google, OpenRouter, or a model on your own machine.
 
-> **Status: being built.** The website, the API and the database start and reach each other. No feature exists yet, and there is no release to install. [The build plan](docs/build/index.md) lists every task, in order.
+> **Status: being built.** You can sign in, invite people and manage an organization. Updates and posts don't exist yet, and there is no release to install. [The build plan](docs/build/index.md) lists every task, in order.
 
 ## Run it on your laptop
 

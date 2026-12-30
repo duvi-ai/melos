@@ -1,18 +1,7 @@
-import { EmptyState } from '@/shared/ui/layout/EmptyState';
-import { PageBody, SiteHeader } from '@/widgets/app-shell';
+import { readCurrent } from '@/entities/session/server';
+import { ProfileView } from '@/views/profile';
 
-export const dynamic = 'force-dynamic';
-
-export default function ProfilePage() {
-  return (
-    <>
-      <SiteHeader title="Profile" />
-      <PageBody>
-        <EmptyState
-          title="Profile is not built yet"
-          description="Your voice samples, notes, and posting days appear here once the profile task is built."
-        />
-      </PageBody>
-    </>
-  );
+export default async function ProfilePage() {
+  const current = await readCurrent();
+  return current && <ProfileView email={current.me.email} />;
 }

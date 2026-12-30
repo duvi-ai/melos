@@ -1,62 +1,46 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
-import { createOrganization, signOut } from '@/features/auth/server';
-import { Button } from '@/shared/ui/action/Button';
+import { createOrganization } from '@/features/auth';
+import { useWrite } from '@/shared/lib/use-write';
 import { Form } from '@/shared/ui/form/Form';
 import { FormError } from '@/shared/ui/form/FormError';
 import { FormField } from '@/shared/ui/form/FormField';
 import { SubmitButton } from '@/shared/ui/form/SubmitButton';
 import { AuthShell } from '@/widgets/auth-shell';
+import { SignOutButton } from './SignOutButton';
 
 export function WelcomeView() {
-  const router = useRouter();
   const [name, setName] = useState('');
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { pending, error, run, touch } = useWrite();
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
-    setPending(true);
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    const result = await createOrganization(name, tz);
-    setPending(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    router.refresh();
+    void run(
+      () => createOrganization(name),
+      'Unable to create the organization. Try again.',
+    );
   }
 
   return (
     <AuthShell
       title="Create your organization"
-      lede="Name the workspace your team will share."
-      alt={
-        <Button
-          variant="quiet"
-          size="small"
-          type="button"
-          onClick={() => void signOut()}
-        >
-          Sign out
-        </Button>
-      }
+      lede="It's where your team's posts and updates live."
+      alt={<SignOutButton />}
     >
-      <Form onSubmit={(event) => void onSubmit(event)}>
+      <Form onSubmit={create}>
         <FormField
-          id="org-name"
-          label="Organization name"
+          id="organization-name"
+          label="Name"
           type="text"
+          autoComplete="organization"
           placeholder="Acme"
           maxLength={80}
           value={name}
           onChange={(value) => {
             setName(value);
-            if (error) setError(null);
+            touch();
           }}
         />
         {error && <FormError message={error} />}

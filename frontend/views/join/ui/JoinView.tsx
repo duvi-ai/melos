@@ -2,134 +2,98 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
-import type { InviteLook } from '@/entities/session';
-import { acceptInvite, lookUpInvite } from '@/features/auth/server';
-import { Button } from '@/shared/ui/action/Button';
+import type { InviteLook } from '@/entities/invite';
+import { ROLE_LABELS } from '@/entities/session';
+import {
+  acceptInvite,
+  forgetHashToken,
+  lookUpInvite,
+  useHashToken,
+} from '@/features/auth';
+import { unpack, type ActionResult } from '@/shared/api/action';
+import { useRequest } from '@/shared/lib/use-request';
+import { Form } from '@/shared/ui/form/Form';
 import { FormError } from '@/shared/ui/form/FormError';
-import { Callout } from '@/shared/ui/status/Callout';
+import { SubmitButton } from '@/shared/ui/form/SubmitButton';
 import { Spinner } from '@/shared/ui/status/Spinner';
 import { AuthShell, StatusBadge } from '@/widgets/auth-shell';
-import styles from './JoinView.module.css';
-
-function readHashToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  const hash = window.location.hash;
-  if (!hash) return null;
-  return new URLSearchParams(hash.slice(1)).get('token');
-}
 
 export function JoinView() {
-  const router = useRouter();
-  const startedRef = useRef(false);
-  const [token, setToken] = useState<string | null>(null);
-  const [invite, setInvite] = useState<InviteLook | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const token = useHashToken();
+  if (token === undefined) return <Opening />;
+  if (token === null)
+    return <Unavailable reason="Open the link from your invite email." />;
+  return <OpenInvite key={token} token={token} />;
+}
+
+function OpenInvite({ token }: { token: string }) {
+  const [look, setLook] = useState<ActionResult<InviteLook> | null>(null);
 
   useEffect(() => {
-    function openFromHash() {
-      const found = readHashToken();
-      if (!found) {
-        if (!startedRef.current) {
-          queueMicrotask(() => {
-            setError('This invite link is missing a token.');
-            setLoading(false);
-          });
-        }
-        return;
-      }
-      startedRef.current = true;
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${window.location.search}`,
-      );
-      queueMicrotask(() => {
-        setError(null);
-        setLoading(true);
-        setToken(found);
-      });
-      void lookUpInvite(found).then((result) => {
-        if (result.ok) {
-          setInvite(result.data);
-          setError(null);
-        } else {
-          setInvite(null);
-          setError(result.message);
-        }
-        setLoading(false);
-      });
-    }
+    let left = false;
+    void lookUpInvite(token).then((result) => {
+      if (!left) setLook(result);
+    });
+    return () => {
+      left = true;
+    };
+  }, [token]);
 
-    openFromHash();
-    window.addEventListener('hashchange', openFromHash);
-    return () => window.removeEventListener('hashchange', openFromHash);
-  }, []);
+  if (!look) return <Opening />;
+  if (!look.ok) return <Unavailable reason={look.message} />;
+  return <AcceptInvite token={token} invite={look.data} />;
+}
 
-  async function onAccept() {
-    if (!token) return;
-    setError(null);
-    setPending(true);
-    const result = await acceptInvite(token);
-    setPending(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    router.replace(result.data.redirectTo);
-    router.refresh();
-  }
+function AcceptInvite({
+  token,
+  invite,
+}: {
+  token: string;
+  invite: InviteLook;
+}) {
+  const router = useRouter();
+  const { pending, error, run } = useRequest();
+  const role = ROLE_LABELS[invite.role].toLowerCase();
 
-  if (loading) {
-    return (
-      <AuthShell title="Opening invite" lede="Checking your invite link.">
-        <div className={styles.loading}>
-          <Spinner />
-        </div>
-      </AuthShell>
+  async function accept(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const result = await run(
+      async () => unpack(await acceptInvite(token)),
+      'Unable to accept this invite. Try again.',
     );
-  }
-
-  if (!invite) {
-    return (
-      <AuthShell
-        badge={<StatusBadge tone="danger" />}
-        title="Invite unavailable"
-        lede={error ?? 'This invite has expired or was already used.'}
-        alt={<Link href="/sign-in">Go to sign in</Link>}
-      />
-    );
+    if (!result.ok) return;
+    forgetHashToken();
+    router.replace(result.value);
   }
 
   return (
     <AuthShell
       title={`Join ${invite.organization_name}`}
-      lede={
-        invite.invited_by_name
-          ? `${invite.invited_by_name} invited ${invite.email} as ${invite.role}.`
-          : `You were invited as ${invite.email} (${invite.role}).`
-      }
+      lede={`${invite.invited_by_name ?? 'Your team'} invited ${invite.email}. Your role will be ${role}.`}
     >
-      <div className={styles.stack}>
-        <Callout
-          tone="info"
-          title={`Accepting signs you in as ${invite.email}.`}
-        />
+      <Form onSubmit={(event) => void accept(event)}>
         {error && <FormError message={error} />}
-        <Button
-          variant="primary"
-          size="large"
-          block
+        <SubmitButton
           pending={pending}
-          type="button"
-          onClick={() => void onAccept()}
-        >
-          Join {invite.organization_name}
-        </Button>
-      </div>
+        >{`Join ${invite.organization_name}`}</SubmitButton>
+      </Form>
     </AuthShell>
+  );
+}
+
+function Opening() {
+  return <AuthShell badge={<Spinner />} title="Opening your invite" />;
+}
+
+function Unavailable({ reason }: { reason: string }) {
+  return (
+    <AuthShell
+      badge={<StatusBadge tone="danger" />}
+      title="Unable to open this invite"
+      lede={reason}
+      alt={<Link href="/sign-in">Go to sign in</Link>}
+    />
   );
 }

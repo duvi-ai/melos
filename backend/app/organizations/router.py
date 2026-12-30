@@ -26,6 +26,7 @@ from app.organizations.schemas import (
     TeamIn,
     TeamListOut,
     TeamOut,
+    TeamRowOut,
 )
 from app.schemas import Data, Text
 from app.users.schemas import UserOut
@@ -238,7 +239,19 @@ async def delete_invite(
 @router.get("/organizations/{organization_id}/teams")
 async def list_teams(session: Session, member: CurrentMember) -> Data[TeamListOut]:
     rows = await orgs.list_teams(session, member.organization_id)
-    return Data(data=TeamListOut(teams=[TeamOut.model_validate(row) for row in rows]))
+    return Data(
+        data=TeamListOut(
+            teams=[
+                TeamRowOut(
+                    id=team.id,
+                    name=team.name,
+                    created_at=team.created_at,
+                    member_count=member_count,
+                )
+                for team, member_count in rows
+            ]
+        )
+    )
 
 
 @router.post("/organizations/{organization_id}/teams", status_code=201)

@@ -1,5 +1,4 @@
-import { ApiError } from './api-error';
-import { isErrorEnvelope, isSuccessEnvelope } from './envelope';
+import { readEnvelope } from './envelope';
 
 export function backendPath(path: string): string {
   return `/api/backend${path}`;
@@ -16,24 +15,6 @@ export async function apiFetch<T>(
       ? init.headers
       : { 'content-type': 'application/json', ...init.headers },
   });
-  if (response.status === 204) return undefined as T;
-
-  const body: unknown = await response.json().catch(() => null);
-  if (isErrorEnvelope(body)) {
-    throw new ApiError(
-      body.error.code,
-      body.error.message,
-      response.status,
-      body.error.rid,
-    );
-  }
-  if (!response.ok || !isSuccessEnvelope<T>(body)) {
-    throw new ApiError(
-      'UNEXPECTED_RESPONSE',
-      'Unable to finish that. Try again.',
-      response.status,
-      '',
-    );
-  }
-  return body.data;
+  if (response.status === 401) window.location.reload();
+  return readEnvelope<T>(response);
 }

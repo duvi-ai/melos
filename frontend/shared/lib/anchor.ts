@@ -5,6 +5,17 @@ function declaredWidth(panel: HTMLElement): number | null {
   return Number.isFinite(width) ? width : null;
 }
 
+export function anchorBelowStart(
+  panel: HTMLElement,
+  trigger: HTMLElement | null,
+) {
+  const rect = trigger?.getBoundingClientRect();
+  if (!rect) return;
+  const furthest = window.innerWidth - (declaredWidth(panel) ?? 0) - GAP;
+  panel.style.top = `${rect.bottom + GAP}px`;
+  panel.style.left = `${Math.max(GAP, Math.min(rect.left, furthest))}px`;
+}
+
 export function anchorBelow(panel: HTMLElement, trigger: HTMLElement | null) {
   const rect = trigger?.getBoundingClientRect();
   if (!rect) return;
