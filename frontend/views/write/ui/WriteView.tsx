@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
+import type { ThreadPage } from '@/entities/comment';
 import {
   postsPath,
+  type HistoryPage,
   type Post,
   type PostFilters,
   type PostPage,
@@ -18,11 +20,20 @@ import { useCursorPage } from '@/shared/lib/use-cursor-page';
 import { Melos } from '@/shared/ui/brand/Melos';
 import { EmptyState } from '@/shared/ui/layout/EmptyState';
 import { PageBody, SiteHeader } from '@/widgets/app-shell';
+import type { SideTab } from '../model/side-tab';
 import { NewPostButton } from './NewPostButton';
+import { DeletedPost } from './DeletedPost';
 import { PostEditor } from './PostEditor';
 import { PostList } from './PostList';
 import { PostReader } from './PostReader';
 import styles from './write.module.css';
+
+export type OpenedPost = {
+  post: Post;
+  tab: SideTab;
+  comments: ThreadPage;
+  history: HistoryPage | null;
+};
 
 export function WriteView({
   organizationId,
@@ -41,7 +52,7 @@ export function WriteView({
   alone: boolean;
   today: string;
   first: PostPage;
-  opened: Post | null;
+  opened: OpenedPost | null;
   asked: boolean;
   welcome: string | null;
 }) {
@@ -63,7 +74,7 @@ export function WriteView({
     if (!filters.query) revalidate();
   });
 
-  const openId = opened?.id ?? null;
+  const openId = opened?.post.id ?? null;
   useEffect(() => {
     if (!focusNext.current) return;
     columns.current
@@ -79,7 +90,7 @@ export function WriteView({
 
   function openNew(post: Post) {
     setStartedId(post.id);
-    router.push(`/write?post=${post.id}`, { scroll: false });
+    router.push(`/write?post=${post.id}&tab=details`, { scroll: false });
   }
 
   function showChange(post: Post) {
@@ -94,6 +105,31 @@ export function WriteView({
     focusNext.current = rows[at + 1] ?? rows[at - 1] ?? null;
     update((posts) => posts.filter(({ id }) => id !== postId));
     router.replace(list, { scroll: false });
+  }
+
+  function openPost({ post, tab, comments, history }: OpenedPost) {
+    const shared = { organizationId, personId, today, tab, comments };
+    if (post.person.id !== personId)
+      return <PostReader key={post.id} {...shared} first={post} />;
+    if (post.deleted_at)
+      return (
+        <DeletedPost
+          key={post.id}
+          organizationId={organizationId}
+          post={post}
+        />
+      );
+    return (
+      <PostEditor
+        key={post.id}
+        {...shared}
+        first={post}
+        started={post.id === startedId}
+        history={history}
+        onChanged={showChange}
+        onDeleted={() => leaveDeleted(post.id)}
+      />
+    );
   }
 
   return (
@@ -142,37 +178,21 @@ export function WriteView({
             onMore={() => void loadMore()}
           />
           <section className={styles.pane} aria-label="Post">
-            {welcome !== null && <Melos act="cheer" text={welcome} />}
-            {!opened ? (
-              <EmptyState
-                title={asked ? 'This post isn’t here' : 'No post open'}
-                description={
-                  asked
-                    ? 'The person who wrote it may have deleted it.'
-                    : items.length > 0
-                      ? 'Pick one from the list, or start a new one.'
-                      : 'Press New post to start your first.'
-                }
-              />
+            {opened ? (
+              openPost(opened)
             ) : (
-              <div className={styles.post}>
-                {opened.person.id === personId && !opened.deleted_at ? (
-                  <PostEditor
-                    key={opened.id}
-                    organizationId={organizationId}
-                    first={opened}
-                    started={opened.id === startedId}
-                    onChanged={showChange}
-                    onDeleted={() => leaveDeleted(opened.id)}
-                  />
-                ) : (
-                  <PostReader
-                    key={opened.id}
-                    organizationId={organizationId}
-                    first={opened}
-                    own={opened.person.id === personId}
-                  />
-                )}
+              <div className={styles.main}>
+                {welcome !== null && <Melos act="cheer" text={welcome} />}
+                <EmptyState
+                  title={asked ? 'This post isn’t here' : 'No post open'}
+                  description={
+                    asked
+                      ? 'The person who wrote it may have deleted it.'
+                      : items.length > 0
+                        ? 'Pick one from the list, or start a new one.'
+                        : 'Press New post to start your first.'
+                  }
+                />
               </div>
             )}
           </section>

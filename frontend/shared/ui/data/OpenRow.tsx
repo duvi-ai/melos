@@ -5,9 +5,8 @@ import Link from 'next/link';
 import { useRef, type MouseEvent, type ReactNode } from 'react';
 
 import { isPlainClick } from '@/shared/lib/plain-click';
+import { isPlainPress } from '@/shared/lib/plain-press';
 import styles from './data-table.module.css';
-
-const INTERACTIVE = 'a, button, input, select, textarea, label';
 
 export function OpenRow({
   href,
@@ -25,8 +24,7 @@ export function OpenRow({
   const link = useRef<HTMLAnchorElement>(null);
 
   function follow(event: MouseEvent<HTMLTableRowElement>) {
-    if ((event.target as Element).closest(INTERACTIVE)) return;
-    if (window.getSelection()?.isCollapsed === false) return;
+    if (!isPlainPress(event)) return;
     link.current?.dispatchEvent(
       new window.MouseEvent('click', {
         bubbles: true,

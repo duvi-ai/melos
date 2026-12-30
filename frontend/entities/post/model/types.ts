@@ -31,6 +31,35 @@ export type Post = PostRow & {
   deleted_at: string | null;
 };
 
+type HistoryEntryBase = { id: string; created_at: string };
+
+export type PostSave = HistoryEntryBase & {
+  kind: 'version';
+  version_number: number;
+  text: string;
+  made_by: 'person' | 'melos';
+  request: string | null;
+  based_on: number | null;
+};
+
+export type PostEvent = HistoryEntryBase & {
+  kind:
+    | 'planned'
+    | 'moved'
+    | 'copied'
+    | 'posted'
+    | 'not_posted'
+    | 'deleted'
+    | 'recovered'
+    | 'comment_done';
+  from_day: string | null;
+  to_day: string | null;
+};
+
+export type HistoryEntry = PostSave | PostEvent;
+
+export type HistoryPage = CursorPage & { history: HistoryEntry[] };
+
 export const POST_STATE_LABELS: Record<PostState, string> = {
   planned: 'Not written yet',
   question: 'Needs an answer',

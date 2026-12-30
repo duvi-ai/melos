@@ -21,11 +21,13 @@ export function Tabs({
   tabs,
   current,
   placement = 'page',
+  scroll,
 }: {
   label: string;
   tabs: Tab[];
   current: string | null;
   placement?: TabsPlacement;
+  scroll?: boolean;
 }) {
   if (tabs.length < 2) return null;
 
@@ -35,6 +37,7 @@ export function Tabs({
         <Link
           key={tab.key}
           href={tab.href}
+          scroll={scroll}
           aria-current={tab.key === current ? 'page' : undefined}
           aria-label={tab.icon ? tab.label : undefined}
           title={tab.icon ? tab.label : undefined}

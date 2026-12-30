@@ -131,6 +131,11 @@ export function usePost(
     void reload();
   });
 
+  async function act(call: () => Promise<Post>) {
+    void saveNow();
+    receive(await inOrder(call));
+  }
+
   function settle(text: string, editing: boolean) {
     const { other } = now.current;
     if (!other) return;
@@ -144,7 +149,7 @@ export function usePost(
     changedElsewhere: textOf(held.post.version) !== textOf(held.seen),
     error,
     inOrder,
-    receive,
+    act,
     saveNow,
     saveSoon,
     wait,

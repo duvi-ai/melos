@@ -23,12 +23,14 @@ export function WriteSkeleton() {
             ))}
           </div>
           <div className={styles.pane}>
-            <div className={styles.post}>
-              <SkeletonText width="14rem" size="heading" />
-              <div className={styles.card}>
-                {LINES.map((width) => (
-                  <SkeletonText key={width} width={width} />
-                ))}
+            <div className={styles.main}>
+              <div className={styles.post}>
+                <SkeletonText width="14rem" size="heading" />
+                <div className={styles.card}>
+                  {LINES.map((width) => (
+                    <SkeletonText key={width} width={width} />
+                  ))}
+                </div>
               </div>
             </div>
           </div>

@@ -2,9 +2,8 @@
 
 import type { MouseEvent, ReactNode } from 'react';
 
+import { isPlainPress } from '@/shared/lib/plain-press';
 import styles from './data-table.module.css';
-
-const INTERACTIVE = 'a, button, input, select, textarea, label, [popover]';
 
 export function PressRow({
   onPress,
@@ -14,9 +13,7 @@ export function PressRow({
   children: ReactNode;
 }) {
   function press(event: MouseEvent<HTMLTableRowElement>) {
-    if ((event.target as Element).closest(INTERACTIVE)) return;
-    if (window.getSelection()?.isCollapsed === false) return;
-    onPress();
+    if (isPlainPress(event)) onPress();
   }
 
   return (

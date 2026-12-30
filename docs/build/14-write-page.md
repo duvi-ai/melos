@@ -2,7 +2,7 @@
 
 **Goal:** the page people spend their time on: their posts, the editor, and Details, Comments and History beside it.
 
-This is the biggest screen, so it comes in two pull requests. The list, the editor, and reading someone else's post are there. Details, Comments, History and the bell come next.
+This is the biggest screen, so it comes in two pull requests. Everything but the bell is there. The bell has no agreed look yet, so it needs a mockup first.
 
 ## Read first
 
