@@ -1,0 +1,10 @@
+.stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4);
+}

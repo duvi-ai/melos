@@ -51,9 +51,10 @@ async def create_organization(
     name: str,
     time_zone: str = "UTC",
 ) -> tuple[Organization, Membership]:
-    if not await users.is_valid_time_zone(session, time_zone):
+    normalized_tz = users.normalize_time_zone(time_zone)
+    if not await users.is_valid_time_zone(session, normalized_tz):
         raise AppError("VALIDATION_FAILED", "time_zone must be a valid IANA time zone", 422)
-    org = await orgs_repo.create_organization(session, name=name, time_zone=time_zone)
+    org = await orgs_repo.create_organization(session, name=name, time_zone=normalized_tz)
     membership = await orgs_repo.add_membership(session, org.id, user.id, role=Role.OWNER)
     return org, membership
 
@@ -83,10 +84,13 @@ async def update_organization(
     *,
     changes: dict[str, object],
 ) -> Organization:
-    tz = changes.get("time_zone")
-    if isinstance(tz, str) and not await users.is_valid_time_zone(session, tz):
-        raise AppError("VALIDATION_FAILED", "time_zone must be a valid IANA time zone", 422)
     cleaned = {key: value for key, value in changes.items() if value is not None}
+    tz = cleaned.get("time_zone")
+    if isinstance(tz, str):
+        normalized_tz = users.normalize_time_zone(tz)
+        if not await users.is_valid_time_zone(session, normalized_tz):
+            raise AppError("VALIDATION_FAILED", "time_zone must be a valid IANA time zone", 422)
+        cleaned["time_zone"] = normalized_tz
     org = await orgs_repo.update_organization(session, organization_id, changes=cleaned)
     if org is None:
         raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)

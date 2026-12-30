@@ -4,6 +4,11 @@ What changed in each release, for people who run Melos. A new major version mean
 
 ## Unreleased
 
+### 0.4 App
+
+- Added the website screens: `/sign-in`, `/join`, `/people` (with Everyone, Invites, and Teams tabs plus team assignment), `/settings` (with canonical IANA time zone dropdown), organization switcher, first-minutes setup, `AppShell` with all eight menu pages, and moved the health check page to `/status`.
+- Normalized legacy IANA time zone aliases (such as `Asia/Calcutta` to `Asia/Kolkata`) before validation and storage.
+
 ### 0.3 Organizations
 
 - Added organizations, roles (`member`, `lead`, `admin`, `owner`), teams, invites (`mail.invite`), cursor-paged member lists, and `python -m app.cli create-owner <email> <organization>` (migration `0004_organizations`).
