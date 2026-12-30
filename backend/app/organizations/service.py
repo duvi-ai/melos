@@ -10,6 +10,7 @@ from app.events import service as events
 from app.jobs import service as jobs
 from app.organizations import repository as orgs_repo
 from app.organizations.models import ROLE_ORDER, Membership, Organization, Role, Team
+from app.paging import check_cursor, cut_page
 from app.posts import service as posts
 from app.users import service as users
 from app.users.models import User
@@ -120,17 +121,18 @@ async def list_members(
     offset_id: UUID | None,
     limit: int,
 ) -> tuple[list[tuple[Membership, User]], bool, UUID | None]:
-    rows, has_more, next_offset_id, cursor_missing = await orgs_repo.list_members(
+    cursor = None
+    if offset_id is not None:
+        cursor = check_cursor(await orgs_repo.get_membership(session, organization_id, offset_id))
+    rows = await orgs_repo.list_members(
         session,
         organization_id,
         query=query,
         team_id=team_id,
-        offset_id=offset_id,
+        cursor=cursor,
         limit=limit,
     )
-    if cursor_missing:
-        raise AppError("CURSOR_NOT_FOUND", "Page cursor was not found", 404)
-    return rows, has_more, next_offset_id
+    return cut_page(rows, limit, lambda row: row[0].user_id)
 
 
 async def update_member(

@@ -201,9 +201,19 @@ async def delete_member(
 async def list_invites(
     session: Session,
     member: AdminMember,
+    offset_id: UUID | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> Data[InviteListOut]:
-    rows = await invites.list_pending_invites(session, member.organization_id)
-    return Data(data=InviteListOut(invites=[InviteOut.model_validate(row) for row in rows]))
+    rows, has_more, next_offset_id = await invites.list_pending_invites(
+        session, member.organization_id, offset_id=offset_id, limit=limit
+    )
+    return Data(
+        data=InviteListOut(
+            invites=[InviteOut.model_validate(row) for row in rows],
+            has_more=has_more,
+            next_offset_id=next_offset_id,
+        )
+    )
 
 
 @router.post("/organizations/{organization_id}/invites", status_code=201)

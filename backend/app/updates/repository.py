@@ -145,31 +145,20 @@ async def list_updates(
     organization_id: UUID,
     filters: UpdateFilters,
     *,
-    offset_id: UUID | None = None,
+    cursor: Update | None,
     limit: int,
-) -> tuple[list[UpdateRow], bool, UUID | None, bool]:
+) -> list[UpdateRow]:
     conditions = _filter(organization_id, filters)
-    if offset_id is not None:
-        cursor = (
-            await session.execute(
-                _select_rows(*conditions, Update.id == offset_id).with_only_columns(
-                    Update.created_at, Update.id
-                )
-            )
-        ).one_or_none()
-        if cursor is None:
-            return [], False, None, True
-        conditions.append(tuple_(Update.created_at, Update.id) < tuple_(*cursor))
-
+    if cursor is not None:
+        conditions.append(
+            tuple_(Update.created_at, Update.id) < tuple_(cursor.created_at, cursor.id)
+        )
     result = await session.execute(
         _select_rows(*conditions)
         .order_by(Update.created_at.desc(), Update.id.desc())
         .limit(limit + 1)
     )
-    rows = [(row[0], row[1], row[2]) for row in result.all()]
-    has_more = len(rows) > limit
-    page = rows[:limit]
-    return page, has_more, page[-1][0].id if has_more else None, False
+    return [(row[0], row[1], row[2]) for row in result.all()]
 
 
 async def list_by_ids(

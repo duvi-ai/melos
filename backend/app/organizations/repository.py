@@ -164,9 +164,9 @@ async def list_members(
     *,
     query: str | None,
     team_id: UUID | None,
-    offset_id: UUID | None,
+    cursor: Membership | None,
     limit: int,
-) -> tuple[list[tuple[Membership, User]], bool, UUID | None, bool]:
+) -> list[tuple[Membership, User]]:
     filters = [Membership.organization_id == organization_id]
     if team_id is not None:
         filters.append(Membership.team_id == team_id)
@@ -177,34 +177,19 @@ async def list_members(
                 User.email.icontains(query, autoescape=True),
             )
         )
-
-    cursor_missing = False
-    cursor_key = None
-    if offset_id is not None:
-        cursor_row = (
-            await session.execute(
-                select(Membership.created_at, Membership.user_id)
-                .join(User, User.id == Membership.user_id)
-                .where(*filters, Membership.user_id == offset_id)
-            )
-        ).one_or_none()
-        if cursor_row is None:
-            return [], False, None, True
-        cursor_key = (cursor_row[0], cursor_row[1])
-
-    statement = select(Membership, User).join(User, User.id == Membership.user_id).where(*filters)
-    if cursor_key is not None:
-        statement = statement.where(
-            tuple_(Membership.created_at, Membership.user_id) < tuple_(*cursor_key)
+    if cursor is not None:
+        filters.append(
+            tuple_(Membership.created_at, Membership.user_id)
+            < tuple_(cursor.created_at, cursor.user_id)
         )
-    statement = statement.order_by(Membership.created_at.desc(), Membership.user_id.desc()).limit(
-        limit + 1
+    result = await session.execute(
+        select(Membership, User)
+        .join(User, User.id == Membership.user_id)
+        .where(*filters)
+        .order_by(Membership.created_at.desc(), Membership.user_id.desc())
+        .limit(limit + 1)
     )
-    rows = [(row[0], row[1]) for row in (await session.execute(statement)).all()]
-    has_more = len(rows) > limit
-    page = rows[:limit]
-    next_offset_id = page[-1][0].user_id if has_more and page else None
-    return page, has_more, next_offset_id, cursor_missing
+    return [(row[0], row[1]) for row in result.all()]
 
 
 async def list_teams(session: AsyncSession, organization_id: UUID) -> list[tuple[Team, int]]:

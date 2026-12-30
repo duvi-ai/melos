@@ -7,6 +7,7 @@ from app.database import AsyncSession
 from app.errors import AppError
 from app.events import service as events
 from app.jobs import service as jobs
+from app.paging import check_cursor, cut_page
 from app.posts import repository as posts_repo
 from app.posts import repository_versions as versions_repo
 from app.posts import service as posts
@@ -180,9 +181,12 @@ async def list_history(
     opened = await posts.get(session, organization_id, user_id, post_id)
     if opened.post.user_id != user_id:
         raise AppError("NOT_YOUR_POST", "Only the author can do this", 403)
-    rows, has_more, next_offset_id, cursor_missing = await versions_repo.list_history(
-        session, organization_id, post_id, offset_id=offset_id, limit=limit
+    cursor = None
+    if offset_id is not None:
+        cursor = check_cursor(
+            await versions_repo.get_entry(session, organization_id, post_id, offset_id)
+        )
+    rows = await versions_repo.list_history(
+        session, organization_id, post_id, cursor=cursor, limit=limit
     )
-    if cursor_missing:
-        raise AppError("CURSOR_NOT_FOUND", "Page cursor was not found", 404)
-    return [_to_entry(row) for row in rows], has_more, next_offset_id
+    return cut_page([_to_entry(row) for row in rows], limit, lambda entry: entry.id)

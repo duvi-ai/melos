@@ -10,6 +10,7 @@ from app.comments.repository import CommentRow
 from app.database import AsyncSession
 from app.errors import AppError
 from app.events import service as events
+from app.paging import check_cursor, cut_page
 from app.posts import service as posts
 from app.posts import service_versions as versions
 from app.users.models import User
@@ -197,11 +198,15 @@ async def list_page(
     limit: int,
 ) -> tuple[list[Thread], bool, UUID | None]:
     await posts.get(session, organization_id, user_id, post_id)
-    rows, has_more, next_offset_id, cursor_missing = await comments_repo.list_threads(
-        session, organization_id, post_id, offset_id=offset_id, limit=limit
+    cursor = None
+    if offset_id is not None:
+        cursor = check_cursor(
+            await comments_repo.get_thread(session, organization_id, post_id, offset_id)
+        )
+    found = await comments_repo.list_threads(
+        session, organization_id, post_id, cursor=cursor, limit=limit
     )
-    if cursor_missing:
-        raise AppError("CURSOR_NOT_FOUND", "Page cursor was not found", 404)
+    rows, has_more, next_offset_id = cut_page(found, limit, lambda row: row[0].id)
     threads = await _read_threads(session, organization_id, rows)
     return threads, has_more, next_offset_id
 

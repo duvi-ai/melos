@@ -120,6 +120,8 @@ class InviteOut(Out):
 
 class InviteListOut(Out):
     invites: list[InviteOut]
+    has_more: bool
+    next_offset_id: UUID | None
 
 
 class InviteLookOut(Out):

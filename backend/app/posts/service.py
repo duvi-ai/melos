@@ -10,6 +10,7 @@ from app.database import AsyncSession
 from app.errors import AppError
 from app.events import service as events
 from app.features.models import Feature
+from app.paging import check_cursor, cut_page
 from app.posts import repository as posts_repo
 from app.posts import repository_versions as versions_repo
 from app.posts.models import EventKind, Post, PostState, PostVersion
@@ -73,12 +74,13 @@ async def list_page(
         if offset_id is not None:
             raise AppError("VALIDATION_FAILED", "A range of days has one page", 422)
         return await posts_repo.list_days(session, organization_id, filters), False, None
-    rows, has_more, next_offset_id, cursor_missing = await posts_repo.list_posts(
-        session, organization_id, filters, offset_id=offset_id, limit=limit
+    cursor = None
+    if offset_id is not None:
+        cursor, _, _ = check_cursor(await posts_repo.get_post(session, organization_id, offset_id))
+    rows = await posts_repo.list_posts(
+        session, organization_id, filters, cursor=cursor, limit=limit
     )
-    if cursor_missing:
-        raise AppError("CURSOR_NOT_FOUND", "Page cursor was not found", 404)
-    return rows, has_more, next_offset_id
+    return cut_page(rows, limit, lambda row: row[0].id)
 
 
 async def list_by_ids(
