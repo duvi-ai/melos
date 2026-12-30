@@ -1,4 +1,5 @@
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from app.auth import service as auth
 from app.database import AsyncSession
@@ -74,6 +75,10 @@ async def get_organization(session: AsyncSession, organization_id: UUID) -> Orga
     if org is None:
         raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
     return org
+
+
+async def get_time_zone(session: AsyncSession, organization_id: UUID) -> ZoneInfo:
+    return ZoneInfo((await get_organization(session, organization_id)).time_zone)
 
 
 async def update_organization(

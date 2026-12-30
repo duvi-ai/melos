@@ -14,7 +14,7 @@ Every `code` the API can return. Add a new one here with the change that adds it
 | `LINK_EXPIRED`           | 410      | The sign-in link or invite was used or is too old                         |
 | `TOO_MANY_LINKS`         | 429      | More than 5 an hour for one address                                       |
 | `ORGANIZATION_NOT_FOUND` | 404      | Doesn't exist, or you aren't in it                                        |
-| `<THING>_NOT_FOUND`      | 404      | `MEMBER_`, `TEAM_`, `INVITE_`, `UPDATE_`                                  |
+| `<THING>_NOT_FOUND`      | 404      | `MEMBER_`, `TEAM_`, `INVITE_`, `UPDATE_`, `CONNECTION_`                   |
 | `FORBIDDEN`              | 403      | Your role may not                                                         |
 | `LAST_OWNER`             | 409      | It would leave nobody in charge                                           |
 | `OWN_ROLE`               | 409      | Nobody changes their own role                                             |
@@ -27,7 +27,7 @@ The website itself adds `UNAUTHORIZED` (401) when there is no session, and `UNEX
 
 | Code                  | Status | When                                                                            | Task                     |
 | --------------------- | ------ | ------------------------------------------------------------------------------- | ------------------------ |
-| `<THING>_NOT_FOUND`   | 404    | `POST_`, `COMMENT_`, `MEDIA_`, `NOTE_`, `LAUNCH_`, `CONNECTION_`                | Each                     |
+| `<THING>_NOT_FOUND`   | 404    | `POST_`, `COMMENT_`, `MEDIA_`, `NOTE_`, `LAUNCH_`                               | Each                     |
 | `POST_CHANGED`        | 409    | It changed since you opened it. The page asks for the post again and shows both | [13](/build/13-posts)    |
 | `POST_TOO_LONG`       | 422    | Over 3,000 characters when marking it posted                                    | [13](/build/13-posts)    |
 | `NOT_YOUR_POST`       | 403    | Only the author does this                                                       | [13](/build/13-posts)    |

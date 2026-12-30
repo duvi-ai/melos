@@ -23,6 +23,7 @@ from httpx import ASGITransport, AsyncClient  # noqa: E402
 
 from alembic import command  # noqa: E402
 from app.main import app  # noqa: E402
+from app.mcp.server import server as mcp_server  # noqa: E402
 
 
 async def _run_on_server(statement: str, **values: str) -> None:
@@ -38,6 +39,22 @@ async def database() -> AsyncGenerator[None]:
     await asyncio.to_thread(command.upgrade, Config("alembic.ini"), "head")
     yield
     await _run_on_server(f'DROP DATABASE "{TEST_DATABASE}" WITH (FORCE)')
+
+
+@pytest.fixture(scope="session", autouse=True)
+async def mcp_sessions() -> AsyncGenerator[None]:
+    started, ended = asyncio.Event(), asyncio.Event()
+
+    async def run() -> None:
+        async with mcp_server.session_manager.run():
+            started.set()
+            await ended.wait()
+
+    running = asyncio.create_task(run())
+    await started.wait()
+    yield
+    ended.set()
+    await running
 
 
 @pytest.fixture

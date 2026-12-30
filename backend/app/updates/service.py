@@ -1,6 +1,5 @@
 from datetime import date, datetime, time, timedelta
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from app.database import AsyncSession
 from app.errors import AppError
@@ -65,8 +64,7 @@ async def list_page(
 ) -> tuple[list[UpdateRow], bool, UUID | None]:
     if from_day and to_day and from_day > to_day:
         raise AppError("VALIDATION_FAILED", "The first day is after the last", 422)
-    organization = await orgs.get_organization(session, organization_id)
-    zone = ZoneInfo(organization.time_zone)
+    zone = await orgs.get_time_zone(session, organization_id)
     rows, has_more, next_offset_id, cursor_missing = await updates_repo.list_updates(
         session,
         organization_id,
@@ -81,6 +79,29 @@ async def list_page(
     if cursor_missing:
         raise AppError("CURSOR_NOT_FOUND", "Page cursor was not found", 404)
     return rows, has_more, next_offset_id
+
+
+async def search(
+    session: AsyncSession,
+    organization_id: UUID,
+    *,
+    query: str,
+    feature: str,
+    person: str,
+    since: date | None,
+    limit: int,
+) -> list[UpdateRow]:
+    zone = await orgs.get_time_zone(session, organization_id)
+    rows, _, _, _ = await updates_repo.list_updates(
+        session,
+        organization_id,
+        query=query,
+        feature_key=features.get_name_key(feature),
+        person=person,
+        start=datetime.combine(since, time.min, zone) if since else None,
+        limit=limit,
+    )
+    return rows
 
 
 async def get(session: AsyncSession, organization_id: UUID, update_id: UUID) -> UpdateRow:

@@ -11,6 +11,6 @@ What changed in each release, for people who run Melos. A new major version mean
 - People, with roles, teams and invites.
 - The website has its pages: sign in, join from an invite, People and Settings. The other pages say what will be on them.
 - People changes by itself when someone else changes it. Use HTTP/2 at your proxy, because every open tab keeps one connection.
-- Updates and features, in the API only. Coding agents can send them once the MCP server is in.
+- Coding agents send updates and search them at `/mcp`, with a personal key. The website has no page for keys yet, only the API.
 - `/` opens the app now. The page that says "Melos is running" moved to `/status`.
 - The website, the API and the database start and reach each other.

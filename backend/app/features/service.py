@@ -7,13 +7,20 @@ from app.features.models import Feature
 MOST_FEATURES = 100
 
 
+def _tidy(name: str) -> str:
+    return " ".join(name.split())
+
+
+def get_name_key(name: str) -> str:
+    return _tidy(name).lower()
+
+
 async def find_or_create(session: AsyncSession, organization_id: UUID, name: str) -> Feature:
-    cleaned = " ".join(name.split())
     return await features_repo.upsert_feature(
         session,
         organization_id,
-        name=cleaned,
-        name_key=cleaned.lower(),
+        name=_tidy(name),
+        name_key=get_name_key(name),
     )
 
 

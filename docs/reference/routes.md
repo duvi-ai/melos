@@ -46,8 +46,8 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 | `GET O/updates?query=&feature_id=&user_id=&from=&to=` |                                                         | Now                    |
 | `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                              | Now                    |
 | `GET O/updates/{update_id}/close`                     | The closest others                                      | [11](/build/11-search) |
-| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once | [07](/build/07-mcp)    |
-| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                         | [07](/build/07-mcp)    |
+| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once | Now                    |
+| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                         | Now                    |
 
 ## Posts
 
@@ -91,8 +91,8 @@ At the root, because the [MCP spec](https://modelcontextprotocol.io/specificatio
 
 | Route                                                             | Since                 |
 | ----------------------------------------------------------------- | --------------------- |
-| `/mcp`                                                            | [07](/build/07-mcp)   |
-| `GET /.well-known/oauth-protected-resource/mcp`                   | [07](/build/07-mcp)   |
+| `/mcp`                                                            | Now                   |
+| `GET /.well-known/oauth-protected-resource/mcp`                   | Now                   |
 | `GET /.well-known/oauth-authorization-server`                     | [08](/build/08-oauth) |
 | `GET /oauth/authorize`, `POST /oauth/token`, `POST /oauth/revoke` | [08](/build/08-oauth) |
 

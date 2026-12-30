@@ -113,12 +113,14 @@ async def list_updates(
     session: AsyncSession,
     organization_id: UUID,
     *,
-    query: str | None,
-    feature_ids: list[UUID] | None,
-    user_ids: list[UUID] | None,
-    start: datetime | None,
-    end: datetime | None,
-    offset_id: UUID | None,
+    query: str | None = None,
+    feature_ids: list[UUID] | None = None,
+    feature_key: str | None = None,
+    user_ids: list[UUID] | None = None,
+    person: str | None = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
+    offset_id: UUID | None = None,
     limit: int,
 ) -> tuple[list[UpdateRow], bool, UUID | None, bool]:
     filters = [Update.organization_id == organization_id]
@@ -126,8 +128,12 @@ async def list_updates(
         filters.append(_matches(organization_id, query))
     if feature_ids:
         filters.append(Update.feature_id.in_(feature_ids))
+    if feature_key:
+        filters.append(Feature.name_key == feature_key)
     if user_ids:
         filters.append(Update.user_id.in_(user_ids))
+    if person:
+        filters.append(User.name.icontains(person, autoescape=True))
     if start is not None:
         filters.append(Update.created_at >= start)
     if end is not None:
@@ -136,7 +142,9 @@ async def list_updates(
     if offset_id is not None:
         cursor = (
             await session.execute(
-                select(Update.created_at, Update.id).where(*filters, Update.id == offset_id)
+                _select_rows(*filters, Update.id == offset_id).with_only_columns(
+                    Update.created_at, Update.id
+                )
             )
         ).one_or_none()
         if cursor is None:

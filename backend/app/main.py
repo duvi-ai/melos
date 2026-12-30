@@ -5,6 +5,7 @@ from importlib import import_module
 from pathlib import Path
 
 from fastapi import FastAPI
+from starlette.routing import Route
 
 from app.auth.router import router as auth_router
 from app.database import engine
@@ -13,6 +14,9 @@ from app.events import service as events
 from app.events.router import router as events_router
 from app.features.router import router as features_router
 from app.health.router import router as health_router
+from app.mcp.server import mcp_app
+from app.mcp.server import server as mcp_server
+from app.oauth.router import router as oauth_router
 from app.organizations.router import router as organizations_router
 from app.request_id import RequestId
 from app.updates.router import router as updates_router
@@ -27,7 +31,8 @@ for path in sorted(APP.glob("*/tasks.py")):
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
-    yield
+    async with mcp_server.session_manager.run():
+        yield
     await events.close()
     await engine.dispose()
 
@@ -43,3 +48,8 @@ app.include_router(organizations_router)
 app.include_router(events_router)
 app.include_router(features_router)
 app.include_router(updates_router)
+app.include_router(oauth_router)
+
+for route in mcp_app.routes:
+    if isinstance(route, Route):
+        app.router.routes.append(Route(route.path, endpoint=mcp_app))
