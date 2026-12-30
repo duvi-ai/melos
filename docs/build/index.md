@@ -2,7 +2,7 @@
 
 Every task for version 1, in order. Each stands on the ones before it, and ends with something you can run and look at.
 
-**Today:** the website, the API and the database start and reach each other. The checks, the design kit and the frame of the app are in place. No feature exists yet.
+**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. Nothing about updates or posts exists yet.
 
 ## How to take one
 
@@ -22,7 +22,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 - [x] [01 The Job Queue](./01-jobs)
 - [x] [02 Signing In](./02-sign-in)
 - [x] [03 Organizations and People](./03-organizations)
-- [ ] [04 The App Opens](./04-app)
+- [x] [04 The App Opens](./04-app)
 - [ ] [05 Live Updates](./05-live-updates)
 
 ### Updates from coding agents

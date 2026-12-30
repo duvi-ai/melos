@@ -5,7 +5,7 @@ import { Count } from '../status/Count';
 import { SkeletonText } from '../status/SkeletonText';
 import styles from './Tabs.module.css';
 
-type TabsPlacement = 'page' | 'pane';
+type TabsPlacement = 'page' | 'section' | 'pane';
 
 export type Tab = {
   key: string;

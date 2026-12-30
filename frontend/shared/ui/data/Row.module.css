@@ -12,7 +12,7 @@
   min-width: 0;
 }
 
-.line + .line {
+.line ~ .line {
   border-top: var(--border-hairline-width) solid var(--color-border-soft);
 }
 
@@ -135,18 +135,4 @@ a.line:focus-visible {
 .lineEnd > :is(button, a) {
   position: relative;
   z-index: 1;
-}
-
-@container workspace (max-width: 40rem) {
-  .line:has(select) {
-    flex-wrap: wrap;
-  }
-
-  .line:has(select) > .lineMain {
-    flex-basis: calc(100% - 3rem);
-  }
-
-  .lineEnd {
-    margin-left: auto;
-  }
 }

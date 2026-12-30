@@ -1,0 +1,78 @@
+import {
+  isAdminRole,
+  ROLE_DESCRIPTIONS,
+  ROLE_LABELS,
+  type Organization,
+} from '@/entities/session';
+import {
+  SettingRow,
+  SettingsCard,
+  SettingsGroup,
+  SettingsLayout,
+} from '@/shared/ui/layout/SettingsSection';
+import { PageBody, SiteHeader } from '@/widgets/app-shell';
+import { DeleteOrganization } from './DeleteOrganization';
+import { LeaveOrganization } from './LeaveOrganization';
+import { RenameOrganization } from './RenameOrganization';
+import { TimeZoneRow } from './TimeZoneRow';
+
+export function SettingsView({
+  organization,
+  personId,
+  timeZones,
+}: {
+  organization: Organization;
+  personId: string;
+  timeZones: string[];
+}) {
+  const manages = isAdminRole(organization.role);
+
+  return (
+    <>
+      <SiteHeader title="Settings" />
+      <PageBody flush layout="settings">
+        <SettingsLayout>
+          <SettingsGroup heading="General">
+            <SettingsCard>
+              <SettingRow label="Name" description={organization.name}>
+                {manages && <RenameOrganization organization={organization} />}
+              </SettingRow>
+              <TimeZoneRow
+                organization={organization}
+                timeZones={timeZones}
+                editable={manages}
+              />
+              <SettingRow
+                label="Your role"
+                description={ROLE_DESCRIPTIONS[organization.role]}
+              >
+                {ROLE_LABELS[organization.role]}
+              </SettingRow>
+            </SettingsCard>
+          </SettingsGroup>
+          <SettingsGroup heading="Leave">
+            <SettingsCard>
+              <SettingRow
+                label={`Leave ${organization.name}`}
+                description="Your posts and updates stay here"
+              >
+                <LeaveOrganization
+                  organization={organization}
+                  personId={personId}
+                />
+              </SettingRow>
+              {organization.role === 'owner' && (
+                <SettingRow
+                  label="Delete organization"
+                  description="Every post, update and launch goes, for everyone"
+                >
+                  <DeleteOrganization organization={organization} />
+                </SettingRow>
+              )}
+            </SettingsCard>
+          </SettingsGroup>
+        </SettingsLayout>
+      </PageBody>
+    </>
+  );
+}

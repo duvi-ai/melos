@@ -13,7 +13,7 @@
 1. **Sign-in pages** with `AuthShell`: `/sign-in`, which asks for the address and then says to look at your email, and the same page with a token, which shows the button. `/join` for an invite.
 2. **Writing the session:** a Server Action calls the backend and then `writeSession`. The four calls without a session go this way: `/auth/links`, `/auth/sessions`, `/invites/look` and `/invites/accept`. Everything else goes through `/api/backend`.
 3. **`app/(app)/layout.tsx`:** reads the session, `/me` and the organization, and puts `AppShell` around every page. Without a session it goes to `/sign-in?next=...`.
-4. **The current organization** in a cookie, checked on the server against `/me`. The switcher in `OrganizationBrand` lists the others and makes a new one.
+4. **The current organization** in a cookie, checked on the server against `/me`. `OrganizationSwitcher` in the menu lists the others and makes a new one.
 5. **People:** members, roles, teams, invites. Search appears with more than 12 people.
 6. **Settings:** name, time zone, deleting the organization. Writing rules and private words come with the agent.
 7. **The first minutes:** a new person is asked their name and job. Nothing else. A new organization asks its name.

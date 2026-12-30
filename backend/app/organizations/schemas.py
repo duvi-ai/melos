@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import Field
 
 from app.schemas import Body, Line, Out
-from app.users.schemas import MAX_NAME_LENGTH, MAX_TIME_ZONE_LENGTH, Email, UserOut
+from app.users.schemas import MAX_NAME_LENGTH, Email, TimeZone, UserOut
 
 MAX_WRITING_RULES_LENGTH = 2000
 MAX_PRIVATE_WORDS = 100
@@ -34,12 +34,12 @@ class MeOut(Out):
 
 class OrganizationCreateIn(Body):
     name: Annotated[Line, Field(min_length=1, max_length=MAX_NAME_LENGTH)]
-    time_zone: Annotated[str, Field(min_length=1, max_length=MAX_TIME_ZONE_LENGTH)] = "UTC"
+    time_zone: TimeZone = "UTC"
 
 
 class OrganizationPatchIn(Body):
     name: Annotated[Line, Field(min_length=1, max_length=MAX_NAME_LENGTH)] | None = None
-    time_zone: Annotated[str, Field(min_length=1, max_length=MAX_TIME_ZONE_LENGTH)] | None = None
+    time_zone: TimeZone | None = None
     writing_rules: Annotated[str, Field(max_length=MAX_WRITING_RULES_LENGTH)] | None = None
     private_words: Annotated[list[PrivateWord], Field(max_length=MAX_PRIVATE_WORDS)] | None = None
 
@@ -68,8 +68,12 @@ class TeamOut(Out):
     created_at: datetime
 
 
+class TeamRowOut(TeamOut):
+    member_count: int
+
+
 class TeamListOut(Out):
-    teams: list[TeamOut]
+    teams: list[TeamRowOut]
 
 
 class MemberPatchIn(Body):

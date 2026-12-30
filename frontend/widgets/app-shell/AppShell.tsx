@@ -7,18 +7,18 @@ import { ShellProviders } from './ShellProviders';
 import { Sidebar } from './Sidebar';
 
 export function AppShell({
+  personId,
   name,
-  email,
-  initials,
+  detail,
   brand,
   collapsed,
   chatOpen,
   chat,
   children,
 }: {
+  personId: string;
   name: string;
-  email: string;
-  initials: string;
+  detail: string;
   brand: ReactNode;
   collapsed: boolean;
   chatOpen: boolean;
@@ -33,9 +33,9 @@ export function AppShell({
       <div className={styles.shell}>
         <div className={styles.shellMain}>
           <Sidebar
+            personId={personId}
             name={name}
-            email={email}
-            initials={initials}
+            detail={detail}
             brand={brand}
           />
           <div className={styles.workbench} id="workbench">

@@ -1,5 +1,7 @@
-import { StatusPage } from '@/views/status';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
-export default StatusPage;
+export default function HomePage() {
+  redirect('/write');
+}

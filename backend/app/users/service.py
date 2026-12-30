@@ -35,10 +35,6 @@ async def create_if_missing(
     )
 
 
-async def is_valid_time_zone(session: AsyncSession, time_zone: str) -> bool:
-    return await users_repo.is_valid_time_zone(session, time_zone)
-
-
 async def update_me(
     session: AsyncSession,
     user_id: UUID,
@@ -46,8 +42,6 @@ async def update_me(
     name: str | None = None,
     time_zone: str | None = None,
 ) -> User:
-    if time_zone is not None and not await users_repo.is_valid_time_zone(session, time_zone):
-        raise AppError("VALIDATION_FAILED", "time_zone must be a valid IANA time zone", 422)
     updated = await users_repo.update_user(session, user_id, name=name, time_zone=time_zone)
     if updated is None:
         raise AppError("UNAUTHORIZED", "Sign in to continue", 401)
