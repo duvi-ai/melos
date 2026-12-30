@@ -56,11 +56,11 @@ Built in the tasks named here.
 | `remember`      | `note`, or `note_id` with a new `note`, or `note_id` with `forget`                                                                                       | [17](/build/17-agent)    |
 | `write`         | `post_id`, and `request` with what to do differently                                                                                                     | [19](/build/19-drafting) |
 | `edit`          | `post_id`, and `changes`: up to 10 of `find` and `replace`                                                                                               | [19](/build/19-drafting) |
-| `plan`          | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`                                                       | [20](/build/20-planning) |
-| `search_web`    | `query`                                                                                                                                                  | [22](/build/22-web)      |
-| `read_page`     | `url`, `question`                                                                                                                                        | [22](/build/22-web)      |
-| `make_graphic`  | `post_id`, `template`, and the words for it                                                                                                              | [23](/build/23-graphics) |
-| `look_at_image` | `media_id`                                                                                                                                               | [23](/build/23-graphics) |
+| `plan`          | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`                                                       | [21](/build/21-planning) |
+| `search_web`    | `query`                                                                                                                                                  | [23](/build/23-web)      |
+| `read_page`     | `url`, `question`                                                                                                                                        | [23](/build/23-web)      |
+| `make_graphic`  | `post_id`, `template`, and the words for it                                                                                                              | [24](/build/24-graphics) |
+| `look_at_image` | `media_id`                                                                                                                                               | [24](/build/24-graphics) |
 
 `chat` and `notes` search only the person's own. A tool is offered only when it can work: without a search setting there is no `search_web`.
 

@@ -1,4 +1,4 @@
-# 26 The First Release
+# 27 The First Release
 
 **Goal:** a stranger can host Melos from the docs alone, and we can put out a version without holding our breath.
 

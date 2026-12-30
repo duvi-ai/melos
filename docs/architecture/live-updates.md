@@ -18,16 +18,16 @@ sequenceDiagram
 
 **A signal carries only a kind and an id, never content.** Permission is therefore checked on the normal request, and a signal can't leak anything. The one exception is a chat reply while it is being written, sent word by word to the one person reading it.
 
-| Signal    | Sent to          | Refreshes                                 |
-| --------- | ---------------- | ----------------------------------------- |
-| `update`  | The organization | Updates                                   |
-| `post`    | The organization | Write, Calendar, Launches, the open post  |
-| `comment` | The organization | The open post, the author's bell          |
-| `launch`  | The organization | Launches                                  |
-| `member`  | The organization | People                                    |
-| `message` | The person       | Chat                                      |
-| `reply`   | The person       | The words of a reply, as they are written |
-| `note`    | The person       | Profile                                   |
+| Signal    | Sent to          | Refreshes                                              |
+| --------- | ---------------- | ------------------------------------------------------ |
+| `update`  | The organization | Updates                                                |
+| `post`    | The organization | Write, Calendar, Launches, the open post               |
+| `comment` | The organization | The open post, the author's bell. The id is the post's |
+| `launch`  | The organization | Launches                                               |
+| `member`  | The organization | People                                                 |
+| `message` | The person       | Chat                                                   |
+| `reply`   | The person       | The words of a reply, as they are written              |
+| `note`    | The person       | Profile                                                |
 
 Rules:
 
@@ -39,4 +39,4 @@ Rules:
 
 ## The bell
 
-It lists what needs this person: a new comment on their post, and a question that waits for an answer. It has no table. The list is read from open comments and posts each time, so an entry goes away when the matter is dealt with. Only `bell_opened_at` is saved, for the count.
+It lists what needs this person: a new comment on their post, a reply under a comment they wrote or answered, and a question that waits for an answer. A reaction is not in it. It has no table. The list is read from open comments and posts each time, so an entry goes away when the matter is dealt with. Only `bell_opened_at` is saved, for the count.

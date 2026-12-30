@@ -43,6 +43,12 @@ def _body_for(method: str, path: str) -> dict[str, object] | None:
         return {"name": "Core"}
     if path.endswith("/connections") or path.endswith("/connections/{connection_id}"):
         return {"name": "Claude Code"}
+    if path.endswith("/posts/{post_id}/text"):
+        return {"text": "Hello", "based_on": None}
+    if path.endswith(("/posts/{post_id}/comments", "/comments/{comment_id}/replies")):
+        return {"text": "Hello"}
+    if path.endswith("/comments/{comment_id}") and method == "PATCH":
+        return {"text": "Hello"}
     if path.endswith("/organizations/{organization_id}") and method == "DELETE":
         return {"name": "Target"}
     if path.endswith("/members/{user_id}") and method == "PATCH":

@@ -95,6 +95,7 @@ Hover and press change the colour, never the size or place.
 
 ## Buttons and fields
 
+- **No button for something that can already be done.** Writing `@melos` again is "try again", pressing the open thing again closes it. Before adding one, say what can't be done without it.
 - The label says what happens and starts with a verb: Copy post.
 - A busy button shows a spinner, keeps its width, and can't be pressed twice.
 - An icon alone is for actions people already know: back, undo, close. It always has a spoken name and a tooltip.
@@ -112,7 +113,19 @@ Hover and press change the colour, never the size or place.
 
 - "Edit text" puts the cursor in the post and turns into "Done". Never hide editing behind a hover.
 - The character count shows only in the last 300. Over the limit, "Copy post" is off.
+- **History** is grouped by day: who, when, and what they did in words, such as "Made the first line shorter". Moves and copies stand between the versions. Pressing a version opens it in the post's own card with the changes marked, and Restore takes the place of Copy. Pressing it again goes back. As in [Google Docs](https://support.google.com/docs/answer/190843).
+- **Details** are rows, a label and its value. Pressing the day opens the calendar.
+- **Delete post** is under "More" beside the topic, never a button on the page.
 - History underlines added words and strikes out removed ones, so it works without colour.
+
+**Comments** are one card for each, with its replies inside. Modelled on [Linear](https://linear.app/docs/comment-on-issues) and [Vercel](https://vercel.com/docs/comments/using-comments).
+
+- Name and time on one line, the words under them. Nothing else, until you point at it.
+- Melos shows its logo where a person shows their initials, here and in History.
+- React, Done and "More" are small icons in the corner. They appear when you point at a comment or reach it with the keyboard, and are always there on touch. Change and Delete are under "More".
+- All reactions on a comment share one soft pill with one count. It names the people when you point at it, and pressing it opens the five to choose from. No row of outlined pills, and no pill without a reaction.
+- The field for a new comment stays at the bottom edge, on phones too, and the newest comment is right above it, as in the chat. Older ones load upwards, and finished ones are folded away at the top.
+- Pressing a card marks its words in the post and opens the field for a reply inside it. There is no Reply button.
 
 **The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen.
 

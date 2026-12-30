@@ -1,4 +1,4 @@
-# 25 The Claude Code Plugin
+# 26 The Claude Code Plugin
 
 **Goal:** with one install, Claude Code is connected and reminds itself to send an update when something is finished.
 

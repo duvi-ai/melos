@@ -10,6 +10,7 @@ from app.events import service as events
 from app.jobs import service as jobs
 from app.organizations import repository as orgs_repo
 from app.organizations.models import ROLE_ORDER, Membership, Organization, Role, Team
+from app.posts import service as posts
 from app.users import service as users
 from app.users.models import User
 
@@ -227,6 +228,7 @@ async def remove_member(
             raise AppError("LAST_OWNER", "There must always be at least one owner", 409)
 
     await orgs_repo.delete_membership(session, organization_id, target_user_id)
+    await posts.delete_drafts(session, organization_id, target_user_id)
     await jobs.delete_waiting_for_member(session, organization_id, target_user_id)
     events.tell_organization(session, organization_id, "member", target_user_id)
     if await orgs_repo.count_memberships_for_user(session, target_user_id) == 0:

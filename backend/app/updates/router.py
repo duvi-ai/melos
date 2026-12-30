@@ -4,20 +4,19 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Response
 
 from app.database import Session
+from app.features.schemas import FeatureNameOut
 from app.organizations.dependencies import CurrentMember
-from app.schemas import Data
+from app.schemas import Data, Day
 from app.search import service as search
 from app.search.dependencies import CurrentQuestion
 from app.updates import service as updates
 from app.updates.schemas import (
     CloseListOut,
     CloseOut,
-    Day,
-    UpdateFeatureOut,
     UpdateListOut,
     UpdateOut,
-    UpdatePersonOut,
 )
+from app.users.schemas import PersonOut
 
 router = APIRouter(tags=["updates"])
 
@@ -26,8 +25,8 @@ def _update(row: updates.UpdateRow) -> UpdateOut:
     update, feature, person = row
     return UpdateOut(
         id=update.id,
-        person=UpdatePersonOut.model_validate(person),
-        feature=UpdateFeatureOut.model_validate(feature),
+        person=PersonOut.model_validate(person),
+        feature=FeatureNameOut.model_validate(feature),
         headline=update.headline,
         detail=update.detail,
         created_at=update.created_at,

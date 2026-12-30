@@ -14,6 +14,8 @@ One name for one thing, in the code, the API, the screens and these pages.
 | **Post**                      | A LinkedIn post, from planned to posted                          | Draft (unless it isn't posted yet), article |
 | **Topic, angle**              | What a post is about, and what makes this one different          |                                             |
 | **Version**                   | One saved text of a post                                         | Revision                                    |
+| **Comment, reply**            | Advice on a post, and an answer under it                         | Thread, note                                |
+| **Done**                      | The author has dealt with a comment. It can be opened again      | Resolved, closed                            |
 | **Launch**                    | One announcement told by several people                          | Campaign                                    |
 | **The agent**                 | The one inside Melos that belongs to a person                    | Bot, assistant, AI                          |
 | **Coding agent**              | Claude Code, Cursor, Codex and others that send updates          | Client, integration                         |

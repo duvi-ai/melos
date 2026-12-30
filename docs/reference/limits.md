@@ -18,7 +18,9 @@ Every number in one place. In code, each is a constant with a name, next to what
 | Names of people, organizations, teams, connections, launches | 80                                                                                          |
 | Banned words, private words                                  | 100 each, 60 characters a word                                                              |
 
-A post may be saved while it is too long, so nobody loses text. It can't be marked as posted.
+A post may be saved while it is too long, up to 10,000 characters, so nobody loses text. It can't be marked as posted.
+
+**How a post is counted.** LinkedIn doesn't say what one character is, and [Buffer](https://developers.buffer.com/guides/character-limits.md) and [others](https://contentin.io/blog/linkedin-post-character-limit/) disagree. We count UTF-16 units, like JavaScript's `length`, so most emoji are 2. That is the stricter way: what fits here fits either way. Nobody has tried it in LinkedIn's own box yet.
 
 ## Files
 
@@ -39,6 +41,8 @@ A post may be saved while it is too long, so nobody loses text. It can't be mark
 | Hold on a job, renewed every            | 2 minutes, 30 seconds                                       |
 | Done jobs, `model_calls`                | 30 days, 1 year. `jobs.clean` and `agent.clean` delete them |
 | One sitting of typing                   | Until 5 quiet minutes                                       |
+| Before a changed post is embedded again | 1 quiet minute                                              |
+| A range of days in the list of posts    | 6 weeks                                                     |
 | The same update sent again              | Ignored for 24 hours                                        |
 | Stopping a worker                       | 1 minute to finish                                          |
 | One call to a model, for a draft        | 2 minutes, 5 minutes                                        |
@@ -54,6 +58,7 @@ A post may be saved while it is too long, so nobody loses text. It can't be mark
 | Messages it sends without being asked           | 1 a day                                 |
 | Tries of a failing job                          | 5                                       |
 | Sign-in links for one address                   | 5 an hour                               |
+| Replies under one comment                       | 100                                     |
 | People in one launch                            | 8                                       |
 | What a model may write in one call, for a draft | 8,000 tokens, 16,000, thinking included |
 | What a model in Ollama gets to read and write   | 32,768 tokens, or less if it can't      |

@@ -22,6 +22,10 @@ stateDiagram-v2
 | `ready`    | Ready                |
 | `posted`   | Posted               |
 
+The person's own typing decides between the first and the third: a post with text is `ready`, and one emptied again is `planned`. Editing a posted one leaves it posted, and `posted_text` keeps what went out.
+
+A day can only be today or later, by the author's own clock. When the author moves a post, the old reason for its day goes away.
+
 A deleted post has `deleted_at` set and keeps its state, so bringing it back returns it to where it was. "Being written" is not a state. It is shown while a job for that post is running, so a crashed worker can't leave a post stuck.
 
 ## Versions
@@ -33,12 +37,12 @@ A deleted post has `deleted_at` set and keeps its state, so bringing it back ret
 - **Moves, copies and postings** are rows in `post_events`. History shows both, in order.
 
 ::: info The one exception to "only ever added"
-The newest version may be updated while its author is still in the same sitting. Once five minutes pass, or anything else happens to the post, it is closed.
+The newest version may be updated while its author is still in the same sitting. Once five minutes pass, or anything else happens to the post, it is closed. Every event says which version it happened to, so an event on the newest version closes it, without comparing clocks.
 :::
 
 ## When two changes meet
 
-Every save says which version it started from.
+Every save says which version it started from: its id, and when it was last saved, because a version that is still open changes without getting a new id. A save with the text that is already there always works, so a page can safely send the same one twice.
 
 | Who saves  | The post has not changed | The post has changed                                                                                                                    |
 | ---------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -69,11 +73,13 @@ After any change by the agent, code runs the same checks as for a draft.
 
 ## Comments
 
-Advice for the author. They never change the post, wake the agent or send an email.
+Advice for the author. A comment never changes the post by itself, and never sends an email.
 
-- Anyone in the organization can comment on any post. Up to 400 characters, and up to 160 quoted from the text.
-- The author presses Done on any comment. A comment is deleted only by whoever wrote it.
-- One flat list. No replies, no reactions.
+- Anyone in the organization can comment on any post, reply, and react. Up to 400 characters, and up to 160 quoted from the text.
+- **Replies are one level deep,** at most 100 under one comment. A reply to a reply lands under the same comment. Google Docs and [Notion](https://www.notion.com/help/comments-mentions-and-reminders) do the same, because a tree of answers is hard to read beside a text.
+- **The author presses Done,** on the first comment and so on everything under it. It folds away and can be opened again. A reply opens it again too, because then the matter isn't finished.
+- **Reactions** are 👍 ❤️ 😄 🎉 👀, each once for one person. They are for "yes" and "thanks", which would open a finished comment as a reply. Five that everyone reads the same way, instead of [all of them](https://linear.app/docs/comment-on-issues).
+- People change and delete only what they wrote themselves. A changed comment says "Edited". Deleting the first comment takes its replies with it, so the page asks and says how many.
 
 **Keeping a comment on the right words.** The quote, its position and the version are saved. Each time the post is shown, the page looks for the quote:
 
@@ -85,7 +91,29 @@ Advice for the author. They never change the post, wake the agent or send an ema
 
 Nothing about the comment is rewritten, so restoring an older version finds the words again.
 
-**Asking the agent to act on one.** The agent sees the open comments of the open post, with names. "Do what Kabir said" works because the author asked. Kabir's comment alone does nothing.
+### Asking Melos in a comment
+
+The author writes `@melos` in a comment or a reply, and Melos changes the post or answers. It comes with [task 20](/build/20-ask-in-comments).
+
+**Only the author can start it.** Someone else's `@melos` does nothing. The author who agrees replies "@melos yes, do that" under it. Otherwise anyone could change a post that carries another person's name, and spend their share of the model. GitHub draws the same line: Copilot [only answers people who may change the code](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/make-changes-to-an-existing-pr).
+
+The comment shows where it is, so nobody has to ask twice:
+
+| State               | Means                                                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Seen**            | Saved, and waiting for its turn                                                                                                         |
+| **Working**         | A worker has it                                                                                                                         |
+| **Changed**         | Melos replied with what it did, with "Undo". History shows the change. When it only answered, the reply is enough and no state is shown |
+| **Needs an answer** | Melos replied with a question. The author's next reply goes on from there                                                               |
+| **Couldn't do it**  | Melos replied with the reason. Writing `@melos` again tries again                                                                       |
+
+It is a state and not a reaction, because a reaction belongs to a person and says nothing when the work fails. [Linear](https://linear.app/developers/agent-interaction) found it needs nearly the same five for the agents of others.
+
+**It sees every open comment on the post,** with names, replies and the words they are about, so "@melos handle all of these" works. It makes one change, so one Undo takes it all back, answers under each comment it dealt with, and says under the request what is left. What it can't know, it asks. Finished comments are left out.
+
+Melos never presses Done on the comment. The author does, after looking.
+
+Without `@melos`, a comment is between people. The agent still sees the open comments of the open post, with names, so "do what Kabir said" in the chat works because the author asked.
 
 ## What it learns from
 

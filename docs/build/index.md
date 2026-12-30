@@ -42,7 +42,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 
 ### Posts
 
-- [ ] [13 Posts, Versions and Comments](./13-posts)
+- [x] [13 Posts, Versions and Comments](./13-posts)
 - [ ] [14 The Write Page](./14-write-page)
 - [ ] [15 Images and Video](./15-media)
 - [ ] [16 Profile, Voice and Notes](./16-profile)
@@ -54,18 +54,19 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 - [ ] [17 The Agent's Loop](./17-agent)
 - [ ] [18 The Chat](./18-chat)
 - [ ] [19 Drafting and Editing](./19-drafting)
-- [ ] [20 Planning](./20-planning)
-- [ ] [21 The Calendar](./21-calendar)
+- [ ] [20 Asking Melos in a Comment](./20-ask-in-comments)
+- [ ] [21 Planning](./21-planning)
+- [ ] [22 The Calendar](./22-calendar)
 
 **After this:** Melos does what it is for. Use it for two weeks with three people before going on, and answer the [open questions](/architecture/open-questions).
 
 ### The rest
 
-- [ ] [22 Reading the Web](./22-web)
-- [ ] [23 Graphics](./23-graphics)
-- [ ] [24 Launches](./24-launches)
-- [ ] [25 The Claude Code Plugin](./25-plugin)
-- [ ] [26 The First Release](./26-release)
+- [ ] [23 Reading the Web](./23-web)
+- [ ] [24 Graphics](./24-graphics)
+- [ ] [25 Launches](./25-launches)
+- [ ] [26 The Claude Code Plugin](./26-plugin)
+- [ ] [27 The First Release](./27-release)
 
 ## Not in version 1
 
