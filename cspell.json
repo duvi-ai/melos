@@ -94,6 +94,7 @@
     "Trafilatura",
     "tsquery",
     "tsvector",
+    "tzdata",
     "urllib",
     "urlopen",
     "urlsafe",
