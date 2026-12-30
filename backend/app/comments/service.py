@@ -20,8 +20,7 @@ MOST_REPLIES = 100
 @dataclass(frozen=True)
 class Reaction:
     kind: ReactionKind
-    count: int
-    mine: bool
+    people: list[User]
 
 
 @dataclass(frozen=True)
@@ -57,23 +56,32 @@ async def _get_own(
 
 
 async def _with_reactions(
-    session: AsyncSession, organization_id: UUID, user_id: UUID, rows: Sequence[CommentRow]
+    session: AsyncSession, organization_id: UUID, rows: Sequence[CommentRow]
 ) -> list[Said]:
-    reactions: defaultdict[UUID, list[Reaction]] = defaultdict(list)
-    for comment_id, kind, count, mine in await comments_repo.list_reactions(
-        session, organization_id, user_id, [comment.id for comment, _ in rows]
+    people: defaultdict[UUID, defaultdict[ReactionKind, list[User]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    for comment_id, kind, person in await comments_repo.list_reactions(
+        session, organization_id, [comment.id for comment, _ in rows]
     ):
-        reactions[comment_id].append(Reaction(kind, count, mine))
-    return [Said(comment, author, reactions[comment.id]) for comment, author in rows]
+        people[comment_id][kind].append(person)
+    return [
+        Said(
+            comment,
+            author,
+            [Reaction(kind, reacted) for kind, reacted in people[comment.id].items()],
+        )
+        for comment, author in rows
+    ]
 
 
 async def _read_threads(
-    session: AsyncSession, organization_id: UUID, user_id: UUID, firsts: Sequence[CommentRow]
+    session: AsyncSession, organization_id: UUID, firsts: Sequence[CommentRow]
 ) -> list[Thread]:
     replies = await comments_repo.list_replies(
         session, organization_id, [comment.id for comment, _ in firsts]
     )
-    said = await _with_reactions(session, organization_id, user_id, [*firsts, *replies])
+    said = await _with_reactions(session, organization_id, [*firsts, *replies])
     by_thread: defaultdict[UUID | None, list[Said]] = defaultdict(list)
     for reply in said[len(firsts) :]:
         by_thread[reply.comment.parent_id].append(reply)
@@ -85,7 +93,7 @@ async def _read_thread(
 ) -> Thread:
     comment, _ = await _get(session, organization_id, user_id, comment_id)
     first = await _get(session, organization_id, user_id, comment.parent_id or comment.id)
-    return (await _read_threads(session, organization_id, user_id, [first]))[0]
+    return (await _read_threads(session, organization_id, [first]))[0]
 
 
 async def add(
@@ -194,7 +202,7 @@ async def list_page(
     )
     if cursor_missing:
         raise AppError("CURSOR_NOT_FOUND", "Page cursor was not found", 404)
-    threads = await _read_threads(session, organization_id, user_id, rows)
+    threads = await _read_threads(session, organization_id, rows)
     return threads, has_more, next_offset_id
 
 

@@ -11,7 +11,7 @@ from app.comments.models import Comment, CommentReaction, ReactionKind
 from app.users.models import User
 
 type CommentRow = tuple[Comment, User]
-type ReactionRow = tuple[UUID, ReactionKind, int, bool]
+type ReactionRow = tuple[UUID, ReactionKind, User]
 
 
 def _select_rows(*conditions: ColumnElement[bool]) -> Select[Comment, User]:
@@ -106,23 +106,18 @@ async def count_replies(session: AsyncSession, organization_id: UUID, thread_id:
 
 
 async def list_reactions(
-    session: AsyncSession, organization_id: UUID, user_id: UUID, comment_ids: Sequence[UUID]
+    session: AsyncSession, organization_id: UUID, comment_ids: Sequence[UUID]
 ) -> list[ReactionRow]:
     result = await session.execute(
-        select(
-            CommentReaction.comment_id,
-            CommentReaction.kind,
-            func.count(),
-            func.bool_or(CommentReaction.user_id == user_id),
-        )
+        select(CommentReaction.comment_id, CommentReaction.kind, User)
+        .join(User, User.id == CommentReaction.user_id)
         .where(
             CommentReaction.organization_id == organization_id,
             CommentReaction.comment_id.in_(comment_ids),
         )
-        .group_by(CommentReaction.comment_id, CommentReaction.kind)
-        .order_by(func.min(CommentReaction.created_at), CommentReaction.kind)
+        .order_by(CommentReaction.created_at, CommentReaction.id)
     )
-    return [(row[0], row[1], row[2], row[3]) for row in result.all()]
+    return [(row[0], row[1], row[2]) for row in result.all()]
 
 
 async def add_reaction(

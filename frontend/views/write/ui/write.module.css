@@ -17,6 +17,13 @@
 }
 
 .pane {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.main {
   flex: 1;
   min-width: 0;
   padding: var(--space-6);
@@ -34,6 +41,12 @@
   margin-inline: auto;
 }
 
+.text mark {
+  border-radius: 0.1875rem;
+  background: color-mix(in srgb, var(--color-human-400) 24%, transparent);
+  color: inherit;
+}
+
 .filters {
   display: grid;
   gap: var(--space-2);
@@ -48,7 +61,7 @@
   flex: 1;
 }
 
-.columns[data-welcome] > .pane {
+.columns[data-welcome] .main {
   padding-top: var(--space-16);
 }
 
@@ -359,6 +372,22 @@ textarea.text:focus {
   justify-items: start;
 }
 
+@container workspace (max-width: 70rem) {
+  .pane {
+    display: block;
+    padding: var(--space-6) var(--space-6) 0;
+    overflow: clip auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+
+  .main {
+    padding: 0;
+    overflow: visible;
+  }
+}
+
 @container workspace (max-width: 56.24rem) {
   .list {
     width: 100%;
@@ -375,7 +404,7 @@ textarea.text:focus {
   }
 
   .pane {
-    padding: var(--space-4) var(--layout-gutter);
+    padding: var(--space-4) var(--layout-gutter) 0;
   }
 
   .columns:not([data-asked]) > .pane,

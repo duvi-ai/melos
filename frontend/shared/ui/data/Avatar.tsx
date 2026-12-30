@@ -9,9 +9,22 @@ function colorOf(id: string): number {
   return (sum % COLORS) + 1;
 }
 
-export function Avatar({ id, name }: { id: string; name: string }) {
+export function Avatar({
+  id,
+  name,
+  size,
+}: {
+  id: string;
+  name: string;
+  size?: 'small';
+}) {
   return (
-    <span className={styles.avatar} data-color={colorOf(id)} aria-hidden="true">
+    <span
+      className={styles.avatar}
+      data-color={colorOf(id)}
+      data-size={size}
+      aria-hidden="true"
+    >
       {firstLetter(name)}
     </span>
   );

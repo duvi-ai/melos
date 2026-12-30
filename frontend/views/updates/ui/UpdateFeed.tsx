@@ -9,6 +9,7 @@ import {
   type UpdateFilters,
   type UpdatePage,
 } from '@/entities/update';
+import { byDay } from '@/shared/lib/by-day';
 import {
   pushSearchParams,
   replaceSearchParams,
@@ -20,7 +21,6 @@ import { DayDivider } from '@/shared/ui/data/DayDivider';
 import { ListMore } from '@/shared/ui/data/ListMore';
 import { SettingsCard } from '@/shared/ui/layout/SettingsSection';
 import { OverlayPresence } from '@/shared/ui/overlay/OverlayPresence';
-import { byDay } from '../model/by-day';
 import { useUpdateFeed } from '../model/use-update-feed';
 import { UpdateDrawer } from './UpdateDrawer';
 import { UpdateRow } from './UpdateRow';
@@ -101,7 +101,7 @@ export function UpdateFeed({
       {filters.query && items.length > 0 ? (
         <SettingsCard>{items.map(row)}</SettingsCard>
       ) : (
-        byDay(items, timeZone).map(({ day, at, updates }) => (
+        byDay(items, timeZone).map(({ day, at, items: updates }) => (
           <section key={day} className={styles.day}>
             <DayDivider at={at} />
             <SettingsCard>{updates.map(row)}</SettingsCard>

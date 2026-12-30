@@ -22,6 +22,14 @@ export function postsPath(
   return `/organizations/${organizationId}/posts${search}`;
 }
 
+export function historyPath(
+  organizationId: string,
+  postId: string,
+  cursor?: string,
+): string {
+  return `${postPath(organizationId, postId)}/history${cursorQuery({ limit: PAGE_SIZE, cursor })}`;
+}
+
 export function postPath(organizationId: string, postId: string): string {
   return `/organizations/${organizationId}/posts/${postId}`;
 }

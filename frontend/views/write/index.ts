@@ -1,2 +1,3 @@
 export { WriteSkeleton } from './ui/WriteSkeleton';
-export { WriteView } from './ui/WriteView';
+export { readSideTab } from './model/side-tab';
+export { WriteView, type OpenedPost } from './ui/WriteView';

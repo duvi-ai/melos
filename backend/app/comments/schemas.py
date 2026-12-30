@@ -32,8 +32,7 @@ class CommentTextIn(Body):
 
 class ReactionOut(Out):
     kind: ReactionKind
-    count: int
-    mine: bool
+    people: list[PersonOut]
 
 
 class CommentOut(Out):

@@ -32,6 +32,7 @@ Write it from real posts that people here liked and disliked, and say in the pul
 - **The draft and a person's typing** meet all the time. The run remembers the version it started from. If the post changed, its text goes into History and doesn't become the current one.
 - **`find` must be there exactly once.** Models change quotes and spaces: `'` and `’`, a normal and a narrow space. Compare without that difference, but replace in the original text.
 - **Several changes at once** are all checked before the first is made. All or none.
+- **History says "Went back"** when a person's version isn't based on the one right before it. Until now only Restore does that. Once a version of yours can sit in History without being current, the next one a person types looks the same, so tell the two apart then.
 - **An `edit` that fails a check** is saved in History and not made current, and the agent hears why.
 - **Undo after something else changed** would throw that away. Refuse with `CANNOT_UNDO`.
 - **The fresh reader finds something every time,** if you let it. Tell it that "nothing" is a good answer, and look at only one round.

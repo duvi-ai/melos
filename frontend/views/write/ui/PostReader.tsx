@@ -2,28 +2,40 @@
 
 import { useState } from 'react';
 
+import type { ThreadPage } from '@/entities/comment';
 import { postPath, type Post } from '@/entities/post';
 import { useSignal } from '@/features/live-updates';
 import { apiFetch } from '@/shared/api/browser';
 import { coalesce } from '@/shared/lib/coalesce';
-import { useWrite } from '@/shared/lib/use-write';
-import { Button } from '@/shared/ui/action/Button';
+import type { SideTab } from '../model/side-tab';
+import { useComments } from '../model/use-comments';
+import { usePickedWords } from '../model/use-picked-words';
 import { PostCard } from './PostCard';
+import { PostSide } from './PostSide';
+import { PostWords } from './PostWords';
 import styles from './write.module.css';
 
 export function PostReader({
   organizationId,
+  personId,
+  today,
   first,
-  own,
+  tab,
+  comments: firstComments,
 }: {
   organizationId: string;
+  personId: string;
+  today: string;
   first: Post;
-  own: boolean;
+  tab: SideTab;
+  comments: ThreadPage;
 }) {
   const path = postPath(organizationId, first.id);
   const [given, setGiven] = useState(first);
   const [post, setPost] = useState(first);
-  const { pending, error, run } = useWrite();
+  const comments = useComments(organizationId, first.id, firstComments);
+  const pickWords = usePickedWords(first.id, tab, comments);
+  const text = post.version?.text ?? '';
   if (first !== given) {
     setGiven(first);
     setPost(first);
@@ -44,33 +56,32 @@ export function PostReader({
 
   return (
     <>
-      <h2 className={styles.topic}>{post.topic || 'No topic yet'}</h2>
-      <PostCard post={post}>
-        <p className={styles.text}>
-          {post.version?.text || (
-            <span className={styles.quiet}>Nothing written yet.</span>
-          )}
-        </p>
-      </PostCard>
-      {own && (
-        <div className={styles.bar}>
-          <p className={styles.status} role="status">
-            {error ?? 'Deleted'}
+      <div className={styles.main}>
+        <div className={styles.post}>
+          <h2 className={styles.topic}>{post.topic || 'No topic yet'}</h2>
+          <PostCard post={post}>
+            <PostWords
+              text={text}
+              mark={tab === 'comments' ? comments.markIn(text) : null}
+              onPick={pickWords}
+            />
+          </PostCard>
+          <p className={styles.status}>
+            You can read and comment. Select words to comment on them.
           </p>
-          <Button
-            variant="primary"
-            pending={pending}
-            onClick={() =>
-              void run(
-                () => apiFetch(`${path}/recover`, { method: 'POST' }),
-                'Unable to bring this post back. Try again.',
-              )
-            }
-          >
-            Bring back
-          </Button>
         </div>
-      )}
+      </div>
+      <PostSide
+        organizationId={organizationId}
+        personId={personId}
+        post={post}
+        text={text}
+        today={today}
+        tab={tab}
+        comments={comments}
+        history={null}
+        onSelect={comments.select}
+      />
     </>
   );
 }

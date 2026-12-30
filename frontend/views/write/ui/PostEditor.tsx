@@ -1,14 +1,13 @@
 'use client';
 
-import { Check, Copy, Redo2, Undo2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 
-import { MOST_POST_CHARACTERS, postPath, type Post } from '@/entities/post';
+import type { ThreadPage } from '@/entities/comment';
+import { postPath, type HistoryPage, type Post } from '@/entities/post';
 import { apiFetch } from '@/shared/api/browser';
 import { useRequest } from '@/shared/lib/use-request';
-import { Button } from '@/shared/ui/action/Button';
-import { IconButton } from '@/shared/ui/action/IconButton';
 import { RowMenu, type RowMenuItem } from '@/shared/ui/action/RowMenu';
+import type { SideTab } from '../model/side-tab';
 import {
   addStep,
   canRedo,
@@ -18,24 +17,40 @@ import {
   undo,
   type Steps,
 } from '../model/steps';
+import { useComments } from '../model/use-comments';
+import { usePickedWords } from '../model/use-picked-words';
 import { usePost } from '../model/use-post';
+import { EditorBar } from './EditorBar';
 import { PostCard } from './PostCard';
 import { PostClash } from './PostClash';
+import type { SeenSave } from './PostHistory';
+import { PostSide } from './PostSide';
 import { PostText, type PostTextHandle } from './PostText';
+import { PostWords } from './PostWords';
+import { SeenSaveBar } from './SeenSaveBar';
+import { WordChanges } from './WordChanges';
 import styles from './write.module.css';
-
-const COUNT_FROM = 300;
 
 export function PostEditor({
   organizationId,
+  personId,
+  today,
   first,
   started,
+  tab,
+  comments: firstComments,
+  history,
   onChanged,
   onDeleted,
 }: {
   organizationId: string;
+  personId: string;
+  today: string;
   first: Post;
   started: boolean;
+  tab: SideTab;
+  comments: ThreadPage;
+  history: HistoryPage | null;
   onChanged: (post: Post) => void;
   onDeleted: () => void;
 }) {
@@ -52,11 +67,14 @@ export function PostEditor({
     error,
     ...actions
   } = usePost(organizationId, first, started, onChanged);
+  const comments = useComments(organizationId, first.id, firstComments);
+  const pickWords = usePickedWords(first.id, tab, comments);
   const [steps, setSteps] = useState(() => firstStep(text));
   const [copied, setCopied] = useState(false);
+  const [chosen, setChosen] = useState<SeenSave | null>(null);
   const request = useRequest();
   const field = useRef<PostTextHandle>(null);
-  const left = MOST_POST_CHARACTERS - text.length;
+  const old = tab === 'history' && !editing ? chosen : null;
 
   function type(next: string, composing: boolean) {
     actions.setText(next);
@@ -75,16 +93,25 @@ export function PostEditor({
       return;
     }
     request.clear();
+    comments.select(null);
+    comments.pick(null);
     setCopied(false);
     setSteps(firstStep(text));
     actions.edit();
   }
 
-  function mark(action: 'copied' | 'posted' | 'not-posted') {
-    void actions.saveNow();
-    return actions.inOrder(() =>
-      apiFetch<Post>(`${path}/${action}`, { method: 'POST' }),
-    );
+  function selectThread(threadId: string) {
+    if (editing) actions.finish();
+    comments.select(threadId);
+  }
+
+  function see(next: SeenSave | null) {
+    if (editing) actions.finish();
+    setChosen(next);
+  }
+
+  function send(action: string) {
+    return () => apiFetch<Post>(`${path}/${action}`, { method: 'POST' });
   }
 
   async function copy() {
@@ -94,29 +121,45 @@ export function PostEditor({
     );
     if (!result.ok) return;
     setCopied(true);
-    await mark('copied').catch(() => null);
+    void actions.saveNow();
+    await actions.inOrder(send('copied')).catch(() => null);
   }
 
   async function changeState(action: 'posted' | 'not-posted') {
     const result = await request.run(
-      () => mark(action),
+      () => actions.act(send(action)),
       'Unable to change this post. Try again.',
     );
-    if (!result.ok) return;
-    actions.receive(result.value);
-    setCopied(false);
+    if (result.ok) setCopied(false);
   }
+
+  async function restore(versionId: string) {
+    const result = await request.run(
+      () => actions.act(send(`versions/${versionId}/restore`)),
+      'Unable to restore this version. Try again.',
+    );
+    if (result.ok) setChosen(null);
+  }
+
+  const move = (day: string) =>
+    actions.act(() =>
+      apiFetch(path, { method: 'PATCH', body: JSON.stringify({ day }) }),
+    );
 
   if (other)
     return (
-      <PostClash
-        before={seen?.text ?? ''}
-        mine={text}
-        other={other}
-        onMine={actions.keepMine}
-        onOther={actions.keepOther}
-        onBoth={actions.keepBoth}
-      />
+      <div className={styles.main}>
+        <div className={styles.post}>
+          <PostClash
+            before={seen?.text ?? ''}
+            mine={text}
+            other={other}
+            onMine={actions.keepMine}
+            onOther={actions.keepOther}
+            onBoth={actions.keepBoth}
+          />
+        </div>
+      </div>
     );
 
   const menu: RowMenuItem[] = [
@@ -149,107 +192,107 @@ export function PostEditor({
     return seen ? 'Saved' : '';
   }
 
+  function words() {
+    if (old)
+      return (
+        <WordChanges
+          before={(old.before ?? old.save).text}
+          after={old.save.text}
+        />
+      );
+    if (!editing)
+      return (
+        <PostWords
+          text={text}
+          mark={tab === 'comments' ? comments.markIn(text) : null}
+          onPick={pickWords}
+        />
+      );
+    return (
+      <PostText
+        ref={field}
+        value={text}
+        takesFocus={!started}
+        onChange={type}
+        onUndo={() => canUndo(steps, text) && step(undo(steps, text))}
+        onRedo={() => canRedo(steps, text) && step(redo(steps))}
+      />
+    );
+  }
+
   return (
     <>
-      <div className={styles.top}>
-        <input
-          className={styles.topic}
-          aria-label="Topic"
-          placeholder="What is it about?"
-          maxLength={80}
-          value={topic}
-          autoFocus={started}
-          onChange={(event) => {
-            actions.setTopic(event.target.value);
-            actions.saveSoon(() => {});
-          }}
-          onBlur={() => {
-            actions.setTopic(topic.trim());
-            void actions.saveNow();
-          }}
-        />
-        <RowMenu label="More" items={menu} />
-      </div>
-      <PostCard post={post}>
-        {editing ? (
-          <PostText
-            ref={field}
-            value={text}
-            takesFocus={!started}
-            onChange={type}
-            onUndo={() => canUndo(steps, text) && step(undo(steps, text))}
-            onRedo={() => canRedo(steps, text) && step(redo(steps))}
-          />
-        ) : (
-          <p className={styles.text}>
-            {text || <span className={styles.quiet}>Nothing written yet.</span>}
-          </p>
-        )}
-      </PostCard>
-      <div className={styles.bar}>
-        <p className={styles.status} role="status">
-          {error ?? status()}
-        </p>
-        {error && (
-          <Button size="small" onClick={() => void actions.saveNow()}>
-            Retry
-          </Button>
-        )}
-        {left < COUNT_FROM && (
-          <span className={styles.count} data-over={left < 0 || undefined}>
-            {left < 0 ? `${-left} too many` : `${left} left`}
-          </span>
-        )}
-        {editing && (
-          <>
-            <IconButton
-              label="Undo"
-              disabled={!canUndo(steps, text)}
-              onClick={() => step(undo(steps, text))}
-            >
-              <Undo2 aria-hidden="true" />
-            </IconButton>
-            <IconButton
-              label="Redo"
-              disabled={!canRedo(steps, text)}
-              onClick={() => step(redo(steps))}
-            >
-              <Redo2 aria-hidden="true" />
-            </IconButton>
-          </>
-        )}
-        <Button
-          variant={editing ? 'primary' : 'secondary'}
-          onClick={toggleEditing}
-        >
-          {editing ? 'Done' : 'Edit text'}
-        </Button>
-        {!editing &&
-          (copied && post.state !== 'posted' ? (
-            <Button
-              variant="primary"
+      <div className={styles.main}>
+        <div className={styles.post}>
+          <div className={styles.top}>
+            <input
+              className={styles.topic}
+              aria-label="Topic"
+              placeholder="What is it about?"
+              maxLength={80}
+              value={topic}
+              autoFocus={started}
+              onChange={(event) => {
+                actions.setTopic(event.target.value);
+                actions.saveSoon(() => {});
+              }}
+              onBlur={() => {
+                actions.setTopic(topic.trim());
+                void actions.saveNow();
+              }}
+            />
+            <RowMenu label="More" items={menu} />
+          </div>
+          <PostCard post={post}>{words()}</PostCard>
+          {old ? (
+            <SeenSaveBar
+              seen={old}
               pending={request.pending}
-              onClick={() => void changeState('posted')}
-            >
-              <Check aria-hidden="true" />
-              I’ve posted it
-            </Button>
+              onRestore={
+                old.save.text === text ? null : () => void restore(old.save.id)
+              }
+            />
           ) : (
-            <Button
-              variant="primary"
-              disabled={!text.trim() || left < 0}
-              onClick={() => void copy()}
-            >
-              <Copy aria-hidden="true" />
-              Copy post
-            </Button>
-          ))}
+            <EditorBar
+              status={error ?? status()}
+              text={text}
+              editing={editing}
+              pending={request.pending}
+              onRetry={error ? () => void actions.saveNow() : null}
+              onUndo={
+                canUndo(steps, text) ? () => step(undo(steps, text)) : null
+              }
+              onRedo={canRedo(steps, text) ? () => step(redo(steps)) : null}
+              onToggle={toggleEditing}
+              onCopy={() => void copy()}
+              onPosted={
+                copied && post.state !== 'posted'
+                  ? () => void changeState('posted')
+                  : null
+              }
+            />
+          )}
+          {request.error && (
+            <p className={styles.failed} role="alert">
+              {request.error}
+            </p>
+          )}
+        </div>
       </div>
-      {request.error && (
-        <p className={styles.failed} role="alert">
-          {request.error}
-        </p>
-      )}
+      <PostSide
+        organizationId={organizationId}
+        personId={personId}
+        post={post}
+        text={text}
+        today={today}
+        tab={tab}
+        comments={comments}
+        history={history}
+        seenId={old?.save.id}
+        onSelect={selectThread}
+        onMove={move}
+        onSee={see}
+      />
     </>
   );
 }

@@ -1,0 +1,314 @@
+.scroll {
+  flex: 1;
+}
+
+.threads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.none {
+  color: var(--color-text-subtle);
+}
+
+.done summary {
+  padding-block: var(--space-1);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.done > .card {
+  margin-top: var(--space-2);
+}
+
+.card {
+  scroll-margin-block: var(--space-16);
+  border: var(--border-hairline-width) solid var(--color-border-soft);
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-raised);
+  cursor: pointer;
+}
+
+.card:hover {
+  border-color: var(--color-border);
+}
+
+.card[data-selected] {
+  border-color: var(--color-border-strong);
+  cursor: default;
+}
+
+.said {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-3);
+}
+
+.said > * {
+  grid-column: 2;
+}
+
+.said > :first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.said + .said {
+  padding-top: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.meta small {
+  flex: none;
+  font-size: var(--font-size-meta);
+  color: var(--color-text-subtle);
+}
+
+.author {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: inherit;
+}
+
+.words {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.quote {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-left: var(--space-2);
+  border-left: var(--border-emphasis-width) solid var(--color-human-400);
+  color: var(--color-text-subtle);
+  quotes: none;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lost {
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-meta);
+  color: var(--color-text-subtle);
+}
+
+.tools {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  display: flex;
+  border-radius: var(--radius-ui);
+  background: var(--color-bg-raised);
+  opacity: 0;
+  transition: opacity var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.said + .said > .tools {
+  top: calc(var(--space-2) * -1);
+}
+
+.said:hover > .tools,
+.said:has(:focus-visible) > .tools,
+.said:has(:popover-open) > .tools {
+  opacity: 1;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-state-hover);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-meta);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.pill:hover {
+  background: var(--color-state-active);
+}
+
+.pill[data-mine] {
+  background: var(--color-accent-wash-strong);
+  color: var(--color-accent-text);
+}
+
+.picker {
+  composes: panel from '../../../shared/ui/overlay/anchored.module.css';
+  padding: var(--space-1);
+}
+
+.picker:popover-open {
+  display: flex;
+}
+
+.picker button {
+  width: var(--layout-control-height-compact);
+  height: var(--layout-control-height-compact);
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: none;
+  font-size: var(--font-size-heading-small);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.picker button:hover {
+  background: var(--color-state-hover);
+}
+
+.picker button[aria-pressed='true'] {
+  background: var(--color-accent-wash-strong);
+}
+
+.field {
+  position: relative;
+  border: var(--border-hairline-width) solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-raised);
+}
+
+.field:focus-within {
+  border-color: var(--color-focus-ring);
+}
+
+.field > .quote {
+  margin: var(--space-2) var(--space-3) 0;
+}
+
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: var(--layout-control-height-compact);
+  max-height: 10rem;
+  padding: var(--space-2) var(--space-10) var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: max(var(--font-size-small), var(--font-size-input));
+  line-height: var(--line-height-small);
+  resize: none;
+}
+
+.field textarea:focus {
+  outline: none;
+}
+
+.field textarea::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+
+.field button {
+  position: absolute;
+  right: var(--space-1);
+  bottom: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-action-primary);
+  color: var(--color-action-primary-text);
+  cursor: pointer;
+}
+
+.field button:disabled {
+  background: var(--color-state-hover);
+  color: var(--color-text-subtle);
+  cursor: default;
+}
+
+.field button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.card > .field {
+  border-width: var(--border-hairline-width) 0 0;
+  border-color: var(--color-border-soft);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  background: none;
+}
+
+.foot {
+  flex: none;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  background: var(--color-bg-plane);
+}
+
+.failed {
+  padding: var(--space-1) 0;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  color: var(--color-danger-text);
+}
+
+.card > .failed {
+  padding: var(--space-2) var(--space-3);
+}
+
+@media (hover: none) {
+  .tools {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .pill {
+    min-height: 1.875rem;
+  }
+
+  .field button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .field textarea {
+    padding-right: var(--space-12);
+  }
+}
+
+@container workspace (max-width: 70rem) {
+  .threads {
+    padding-inline: 0;
+  }
+
+  .foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-inline: 0;
+  }
+}

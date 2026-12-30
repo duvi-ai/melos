@@ -241,6 +241,7 @@ async def mark_copied(
 ) -> None:
     post = await lock_own(session, organization_id, user_id, post_id)
     await add_event(session, post, user_id, "copied")
+    events.tell_organization(session, organization_id, "post", post_id)
 
 
 async def mark_posted(

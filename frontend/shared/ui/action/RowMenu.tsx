@@ -7,7 +7,7 @@ import { useWrite } from '@/shared/lib/use-write';
 import { ConfirmDialog } from '../overlay/ConfirmDialog';
 import { ActionMenu } from './ActionMenu';
 
-type PlainItem = { label: string; onSelect: () => void };
+type PlainItem = { label: string; danger?: boolean; onSelect: () => void };
 
 type ConfirmItem = {
   label: string;

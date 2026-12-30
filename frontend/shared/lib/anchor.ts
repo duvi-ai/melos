@@ -1,8 +1,23 @@
 const GAP = 6;
 
-function declaredWidth(panel: HTMLElement): number | null {
-  const width = Number.parseFloat(getComputedStyle(panel).width);
-  return Number.isFinite(width) ? width : null;
+function sizeOf(panel: HTMLElement): { width: number; height: number } {
+  const { display, visibility } = panel.style;
+  panel.style.visibility = 'hidden';
+  panel.style.display = 'block';
+  const { width, height } = panel.getBoundingClientRect();
+  panel.style.display = display;
+  panel.style.visibility = visibility;
+  return { width, height };
+}
+
+function placeBelow(panel: HTMLElement, trigger: DOMRect, height: number) {
+  const fits = trigger.bottom + GAP + height <= window.innerHeight - GAP;
+  const fitsAbove = trigger.top - GAP - height >= GAP;
+  const above = !fits && fitsAbove;
+  panel.style.top = above ? 'auto' : `${trigger.bottom + GAP}px`;
+  panel.style.bottom = above
+    ? `${window.innerHeight - trigger.top + GAP}px`
+    : 'auto';
 }
 
 export function anchorBelowStart(
@@ -11,20 +26,20 @@ export function anchorBelowStart(
 ) {
   const rect = trigger?.getBoundingClientRect();
   if (!rect) return;
-  const furthest = window.innerWidth - (declaredWidth(panel) ?? 0) - GAP;
-  panel.style.top = `${rect.bottom + GAP}px`;
+  const { width, height } = sizeOf(panel);
+  const furthest = window.innerWidth - width - GAP;
+  placeBelow(panel, rect, height);
   panel.style.left = `${Math.max(GAP, Math.min(rect.left, furthest))}px`;
 }
 
 export function anchorBelow(panel: HTMLElement, trigger: HTMLElement | null) {
   const rect = trigger?.getBoundingClientRect();
   if (!rect) return;
-  const width = declaredWidth(panel);
+  const { width, height } = sizeOf(panel);
   const fromTrigger = window.innerWidth - rect.right;
-  const overflows =
-    width !== null && fromTrigger + width > window.innerWidth - GAP;
+  const overflows = fromTrigger + width > window.innerWidth - GAP;
   const right = overflows ? (window.innerWidth - width) / 2 : fromTrigger;
-  panel.style.top = `${rect.bottom + GAP}px`;
+  placeBelow(panel, rect, height);
   panel.style.right = `${Math.max(GAP, right)}px`;
 }
 

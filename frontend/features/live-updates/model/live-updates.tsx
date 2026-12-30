@@ -15,7 +15,7 @@ import { isApiError } from '@/shared/api/api-error';
 import { apiFetch } from '@/shared/api/browser';
 import { openEvents } from '@/shared/api/events';
 
-const KINDS = ['member', 'update', 'post'] as const;
+const KINDS = ['member', 'update', 'post', 'comment'] as const;
 const FIRST_WAIT_MS = 1000;
 const LONGEST_WAIT_MS = 30_000;
 
