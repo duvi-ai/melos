@@ -172,8 +172,12 @@ async def list_members(
     if team_id is not None:
         filters.append(Membership.team_id == team_id)
     if query:
-        pattern = f"%{query}%"
-        filters.append(or_(User.name.ilike(pattern), User.email.ilike(pattern)))
+        filters.append(
+            or_(
+                User.name.icontains(query, autoescape=True),
+                User.email.icontains(query, autoescape=True),
+            )
+        )
 
     cursor_missing = False
     cursor_key = None

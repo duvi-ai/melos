@@ -1,5 +1,6 @@
 from datetime import datetime
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Text, UniqueConstraint, text
@@ -7,6 +8,8 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base, Timestamped
+
+RoleName = Literal["member", "lead", "admin", "owner"]
 
 
 class Role(StrEnum):
@@ -79,7 +82,7 @@ class Membership(Timestamped, Base):
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
     )
-    role: Mapped[str] = mapped_column(Text, nullable=False)
+    role: Mapped[RoleName] = mapped_column(Text, nullable=False)
     team_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("teams.id", ondelete="SET NULL"),
         nullable=True,
@@ -119,7 +122,7 @@ class Invite(Timestamped, Base):
         nullable=False,
     )
     email: Mapped[str] = mapped_column(Text, nullable=False)
-    role: Mapped[str] = mapped_column(Text, nullable=False)
+    role: Mapped[RoleName] = mapped_column(Text, nullable=False)
     team_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("teams.id", ondelete="SET NULL"),
         nullable=True,

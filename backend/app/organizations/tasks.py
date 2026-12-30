@@ -1,4 +1,5 @@
 import logging
+from html import escape
 from uuid import UUID
 
 from app.clients import mail
@@ -25,7 +26,7 @@ async def send_invite_email(job: Job) -> None:
     who = f"{inviter_name} invited you" if inviter_name else "You were invited"
     text = f"{who} to join {org_name} on Melos:\n\n{url}\n\nThis invite expires in 7 days.\n"
     html = (
-        f"<p>{who} to join <strong>{org_name}</strong> on Melos:</p>"
+        f"<p>{escape(who)} to join <strong>{escape(org_name)}</strong> on Melos:</p>"
         f'<p><a href="{url}">Accept invite</a></p>'
         "<p>This invite expires in 7 days.</p>"
     )
