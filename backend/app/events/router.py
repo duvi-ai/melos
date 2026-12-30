@@ -59,7 +59,7 @@ async def stream_events(
             logger.warning("stream ended organization=%s error=%s", organization_id, error)
             return
         if signal is not None:
-            yield ServerSentEvent(event=signal.kind, data={"id": signal.id})
+            yield ServerSentEvent(event=signal.kind, data={"id": signal.id, **signal.content})
         if monotonic() >= check_at:
             if not await _still_allowed(organization_id, token):
                 return

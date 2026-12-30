@@ -17,5 +17,9 @@ class Blocked(Exception):
         self.reason = reason
 
 
+class Final(Exception):
+    pass
+
+
 class HoldLost(Exception):
     pass

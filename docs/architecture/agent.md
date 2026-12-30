@@ -30,21 +30,36 @@ flowchart LR
 
 ## What it sees
 
-Always in front, built by `agent/context.py` in this order. The parts that rarely change come first, because providers charge less for a beginning they have just read.
+Always in front, built by `agent/context.py` in this order. What rarely changes comes first, because providers charge less for a beginning they have just read, and answer sooner.
 
 1. **The rules**, from `agent/prompts/`.
 2. **The names of the four skills.**
 3. **The organization:** its writing rules and private words.
 4. **The person:** job, about, banned words, and every note.
-5. **The calendar:** the next four weeks, everyone's posts, one line each.
-6. **The open post,** if one is on screen, with its open comments.
-7. **The chat:** the summary, then the newest messages word for word.
+5. **The memory** of the older part of the chat.
+6. **The chat:** the newest messages word for word, with what was looked up for them.
+7. **Now:** the time, the calendar of the next four weeks with one line for each post, the open post with its open comments, and what the person has just written.
+
+The seventh part is made new each time and isn't kept, so an old calendar never stands beside a new one.
 
 Everything else it looks up. We send little and let it find the rest because models get worse as text gets longer, even on simple tasks ([Chroma tested 18 models](https://www.trychroma.com/research/context-rot)), and because a few things must always be there: it can't look up a note it doesn't know exists. Anthropic [recommends the same mix](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents).
 
 ### The endless chat
 
-Every message is kept, and the model never reads them all. When the messages after the summary pass 12,000 tokens, a job folds the older half into `chat_summary`. The newest half stays word for word. A fact worth keeping forever becomes a note, because a summary can drop a detail that mattered.
+Every message is kept, and the model never reads them all. **How much chat it reads depends on the model,** and is worked out before every reply, so it follows a change of `MODEL` by itself: half of what the model can read after its answer is taken off, and 200,000 tokens at most.
+
+| The model reads | Chat word for word |
+| --------------- | ------------------ |
+| 1,000,000       | 200,000            |
+| 272,000         | About 132,000      |
+| 128,000         | About 60,000       |
+| 32,768          | About 12,000       |
+
+LangChain knows what most models can read, and Ollama is asked. For one that nobody knows, we take 128,000. `MODEL_CONTEXT_TOKENS` overrides it. A model that reads less than 32,000 is refused, with a message for the admin.
+
+When the chat gets close to its share, a job folds the older part into `chat_summary` and keeps the newest quarter word for word. This happens between replies, so nobody waits for it. If it is late or fails, the oldest messages are left out of the page, and the agent is told that there is more to look up. A fact worth keeping forever becomes a note, because a summary can drop a detail that mattered.
+
+**Only words and tool calls are saved,** never a model's thinking, because no other model can read it. So a chat goes on after `MODEL` changes, to a smaller one too.
 
 ## Its ten tools
 
@@ -67,11 +82,25 @@ One reading tool covers everything, because reading can't break anything. Each k
 
 ## Its four skills
 
-A skill is a short Markdown guide for one kind of work: `planning`, `writing`, `editing`, `launches`. The agent sees the four names and opens one when it needs it. When a post is open on screen, code opens `editing` for it. This is where the quality comes from, and anyone can improve one without touching code.
+A skill is a short Markdown guide for one kind of work: `planning`, `writing`, `editing`, `launches`. The agent sees the four names and opens one when it needs it. When a post is open on screen, code opens `editing` for it. This is where the quality comes from, and anyone can improve one without touching code. What `writing` says, and what it is based on, is in [Decisions](/architecture/decisions#what-the-writing-guide-is-based-on).
 
 ## The loop
 
-`agent/loop.py` is one plain loop: call the model, run the tools it asks for, add the results, call it again. It ends when the model answers without a tool, or after 12 rounds. There is one loop and no graph library. [Decisions](/architecture/decisions#no-langgraph) says why.
+`agent/loop.py` is one plain loop: call the model, run the tools it asks for, add the results, call it again. It ends when the model answers without a tool. There is one loop and no graph library. [Decisions](/architecture/decisions#no-langgraph) says why.
+
+**It always ends in an answer.** After 12 rounds, after 2 minutes, or when the page is nearly full, the model is asked to answer with what it has. The tools stay on the page and only their use is switched off, because taking them away would change the beginning, which the provider would then have to read again. `AGENT_MAX_ROUNDS` changes the 12.
+
+| What can go wrong                       | What happens                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| A tool gets a wrong input or fails      | The model reads why, as the tool's answer, and can try something else                            |
+| A tool's answer is long                 | It is cut at a whole line, and says so                                                           |
+| The model answers with nothing          | It is asked once more. Then the reply fails                                                      |
+| It refuses                              | The reply fails, and later pages leave the message out, or every reply after it would fail too   |
+| Several messages before it could answer | One reply answers them together, and each points to it                                           |
+| The worker dies in the middle           | The next one starts over and is told what was already done. An action has a key, so it runs once |
+| The reply fails twice                   | "Unable to reply. Try again." beside the message                                                 |
+
+The reply is saved in the same transaction that finishes the job, so there is never half a reply, and never two.
 
 Reading and thinking happen with no transaction open. Each tool that changes something opens its own short one.
 

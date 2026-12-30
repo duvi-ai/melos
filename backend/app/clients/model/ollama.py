@@ -15,23 +15,31 @@ SHOW_SECONDS = 10
 NO_TOOLS = "does not support tools"
 
 
+def _choose_window() -> int:
+    return get_settings().model_context_tokens or WINDOW_TOKENS
+
+
 @lru_cache
 def connect(name: str, purpose: Purpose) -> BaseChatModel:
     return ChatOllama(
         model=name,
         base_url=get_settings().model_base_url,
-        num_ctx=WINDOW_TOKENS,
+        num_ctx=_choose_window(),
         num_predict=LIMITS[purpose].output_tokens,
     )
 
 
-async def check_size(name: str, purpose: Purpose, tokens: int) -> None:
+async def read_window(name: str) -> int:
     async with ollama.AsyncClient(get_settings().model_base_url, timeout=SHOW_SECONDS) as client:
         shown = await client.show(name)
     longest = [
         value for key, value in (shown.modelinfo or {}).items() if key.endswith(".context_length")
     ]
-    window = min([WINDOW_TOKENS, *longest])
+    return min([_choose_window(), *longest])
+
+
+async def check_size(name: str, purpose: Purpose, tokens: int) -> None:
+    window = await read_window(name)
     if tokens + LIMITS[purpose].output_tokens > window:
         raise Blocked(f"The model in MODEL can only read {window} tokens. Choose one with more")
 

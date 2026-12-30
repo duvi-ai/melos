@@ -47,21 +47,31 @@ A post may be saved while it is too long, up to 10,000 characters, so nobody los
 | The same update sent again              | Ignored for 24 hours                                        |
 | Stopping a worker                       | 1 minute to finish                                          |
 | One call to a model, for a draft        | 2 minutes, 5 minutes                                        |
+| Looking things up for one reply         | 2 minutes. Then it must answer                              |
+| One tool                                | 30 seconds                                                  |
+| The words so far of a reply             | 10 minutes, in Redis                                        |
 
 ## Amounts
 
-| What                                                                | How many                                |
-| ------------------------------------------------------------------- | --------------------------------------- |
-| A page of a list                                                    | 25 if not said, 100 at most             |
-| Close updates                                                       | 8, at most 3 from one person            |
-| Results of a `look_up` or search                                    | 20                                      |
-| Rounds in one run of the agent                                      | 12                                      |
-| Messages it sends without being asked                               | 1 a day                                 |
-| Tries of a failing job                                              | 5                                       |
-| Sign-in links for one address                                       | 5 an hour                               |
-| Replies under one comment                                           | 100                                     |
-| Notes of one person, because the agent reads all of them every time | 100                                     |
-| People in one launch                                                | 8                                       |
-| What a model may write in one call, for a draft                     | 8,000 tokens, 16,000, thinking included |
-| What a model in Ollama gets to read and write                       | 32,768 tokens, or less if it can't      |
-| How long Ollama gets to describe a model                            | 10 seconds                              |
+| What                                                                | How many                                                              |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| A page of a list                                                    | 25 if not said, 100 at most                                           |
+| Close updates                                                       | 8, at most 3 from one person                                          |
+| Results of a `look_up` or search                                    | 20                                                                    |
+| Rounds in one run of the agent                                      | 12. `AGENT_MAX_ROUNDS` changes it, 1 to 50                            |
+| What a model must be able to read                                   | 32,000 tokens                                                         |
+| Chat it reads word for word                                         | Half of what is left after its answer, 200,000 tokens at most         |
+| Kept word for word after a summary                                  | A quarter of that                                                     |
+| Summary of the older chat                                           | Another quarter, 12,000 tokens at most                                |
+| Answer of one tool                                                  | A tenth of what the model can read, 12,000 tokens at most             |
+| One older message found by `look_up`                                | 1,000 characters                                                      |
+| Open comments the agent sees                                        | 20                                                                    |
+| Messages it sends without being asked                               | 1 a day                                                               |
+| Tries of a failing job, in `now`                                    | 5, 2                                                                  |
+| Sign-in links for one address                                       | 5 an hour                                                             |
+| Replies under one comment                                           | 100                                                                   |
+| Notes of one person, because the agent reads all of them every time | 100                                                                   |
+| People in one launch                                                | 8                                                                     |
+| What a model may write in one call, for a draft                     | 8,000 tokens, 16,000, thinking included                               |
+| What a model in Ollama gets to read and write                       | 32,768 tokens, or less if it can't. `MODEL_CONTEXT_TOKENS` changes it |
+| How long Ollama gets to describe a model                            | 10 seconds                                                            |

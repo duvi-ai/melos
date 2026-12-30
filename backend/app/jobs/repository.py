@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ARRAY, Text, bindparam, delete, func, select, text, update
+from sqlalchemy import ARRAY, Text, bindparam, case, delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.dialects.postgresql import Insert, insert
 from sqlalchemy.exc import IntegrityError
@@ -236,13 +236,46 @@ async def stop_job(session: AsyncSession, job_id: UUID, token: str, error: str) 
     return result.scalar_one_or_none() is not None
 
 
-async def reclaim_expired_everywhere(session: AsyncSession, max_attempts: int) -> int:
-    stopped = await session.execute(
+async def restart_job(session: AsyncSession, organization_id: UUID, once_key: str) -> str | None:
+    return await session.scalar(
+        update(Job)
+        .where(
+            Job.organization_id == organization_id,
+            Job.once_key == once_key,
+            Job.state == "stopped",
+        )
+        .values(
+            state="waiting",
+            attempts=0,
+            run_at=func.now(),
+            error=None,
+            finished_at=None,
+            updated_at=func.now(),
+        )
+        .returning(Job.lane)
+    )
+
+
+async def list_stopped_keys(
+    session: AsyncSession, organization_id: UUID, once_keys: list[str]
+) -> set[str]:
+    result = await session.scalars(
+        select(Job.once_key).where(
+            Job.organization_id == organization_id,
+            Job.once_key.in_(once_keys),
+            Job.state == "stopped",
+        )
+    )
+    return {key for key in result if key is not None}
+
+
+async def stop_expired_everywhere(session: AsyncSession, tries: dict[str, int]) -> list[Job]:
+    result = await session.scalars(
         update(Job)
         .where(
             Job.state == "running",
             Job.held_until <= func.now(),
-            Job.attempts >= max_attempts,
+            Job.attempts >= case(tries, value=Job.lane),
         )
         .values(
             state="stopped",
@@ -252,15 +285,15 @@ async def reclaim_expired_everywhere(session: AsyncSession, max_attempts: int) -
             finished_at=func.now(),
             updated_at=func.now(),
         )
-        .returning(Job.id)
+        .returning(Job)
     )
-    requeued = await session.execute(
+    return list(result)
+
+
+async def requeue_expired_everywhere(session: AsyncSession) -> int:
+    result = await session.scalars(
         update(Job)
-        .where(
-            Job.state == "running",
-            Job.held_until <= func.now(),
-            Job.attempts < max_attempts,
-        )
+        .where(Job.state == "running", Job.held_until <= func.now())
         .values(
             state="waiting",
             held_by=None,
@@ -269,7 +302,7 @@ async def reclaim_expired_everywhere(session: AsyncSession, max_attempts: int) -
         )
         .returning(Job.id)
     )
-    return len(stopped.scalars().all()) + len(requeued.scalars().all())
+    return len(result.all())
 
 
 async def delete_done_before_everywhere(session: AsyncSession, days: int) -> int:

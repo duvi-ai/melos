@@ -46,6 +46,27 @@ async def publish(channel: str, message: str) -> None:
         raise Outside(f"Redis error: {type(error).__name__}") from error
 
 
+async def keep(key: str, value: str, *, seconds: int) -> None:
+    try:
+        await _sender.set(key, value, ex=seconds)
+    except RedisError as error:
+        raise Outside(f"Redis error: {type(error).__name__}") from error
+
+
+async def read(key: str) -> str | bytes | None:
+    try:
+        return await _sender.get(key)
+    except RedisError as error:
+        raise Outside(f"Redis error: {type(error).__name__}") from error
+
+
+async def forget(key: str) -> None:
+    try:
+        await _sender.delete(key)
+    except RedisError as error:
+        raise Outside(f"Redis error: {type(error).__name__}") from error
+
+
 @asynccontextmanager
 async def subscribe(*channels: str) -> AsyncGenerator[Messages]:
     async with _listener.pubsub(ignore_subscribe_messages=True) as pubsub:

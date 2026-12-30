@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from app.chat.service import EMBED_KIND as EMBED_MESSAGE_KIND
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles
 from app.posts.service_versions import EMBED_KIND as EMBED_POST_KIND
@@ -17,3 +18,9 @@ async def embed_update(job: Job) -> None:
 async def embed_post(job: Job) -> None:
     if job.organization_id is not None:
         await search.embed_post(job.organization_id, UUID(str(job.payload["post_id"])))
+
+
+@handles(EMBED_MESSAGE_KIND, lane=Lane.WRITE)
+async def embed_message(job: Job) -> None:
+    if job.organization_id is not None:
+        await search.embed_message(job.organization_id, UUID(str(job.payload["message_id"])))

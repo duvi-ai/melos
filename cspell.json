@@ -118,6 +118,7 @@
     "tsquery",
     "tsvector",
     "tzdata",
+    "undefer",
     "unembedded",
     "urllib",
     "urlopen",

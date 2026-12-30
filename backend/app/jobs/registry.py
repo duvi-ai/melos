@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from app.database import AsyncSession
     from app.jobs.models import Job
 
 
@@ -23,7 +24,15 @@ LANE_LIMITS: dict[Lane, int] = {
     Lane.PLAN: 4,
 }
 
+LANE_TRIES: dict[Lane, int] = {
+    Lane.NOW: 2,
+    Lane.MAIL: 5,
+    Lane.WRITE: 5,
+    Lane.PLAN: 5,
+}
+
 type Handler = Callable[["Job"], Coroutine[Any, Any, None]]
+type StopHandler = Callable[["AsyncSession", "Job"], Coroutine[Any, Any, None]]
 
 
 @dataclass(frozen=True)
@@ -33,6 +42,7 @@ class RegisteredHandler:
     repeats: bool
     daily: bool
     function: Handler
+    on_stop: StopHandler | None
 
 
 APP = Path(__file__).parent.parent
@@ -51,6 +61,7 @@ def handles(
     lane: Lane,
     repeats: bool = False,
     daily: bool = False,
+    on_stop: StopHandler | None = None,
 ) -> Callable[[Handler], Handler]:
     def decorator(function: Handler) -> Handler:
         existing = _HANDLERS.get(kind)
@@ -62,6 +73,7 @@ def handles(
             repeats=repeats,
             daily=daily,
             function=function,
+            on_stop=on_stop,
         )
         return function
 

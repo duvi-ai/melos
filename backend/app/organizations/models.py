@@ -135,6 +135,14 @@ class Membership(Timestamped, Base):
         server_default=text("true"),
         default=True,
     )
+    chat_summary: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("''"), deferred=True
+    )
+    chat_summary_until: Mapped[UUID | None]
+    chat_opened_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
     bell_opened_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,

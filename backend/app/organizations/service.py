@@ -1,3 +1,4 @@
+from datetime import date, datetime, time, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -88,6 +89,18 @@ async def get_organization(session: AsyncSession, organization_id: UUID) -> Orga
 
 async def get_time_zone(session: AsyncSession, organization_id: UUID) -> ZoneInfo:
     return ZoneInfo((await get_organization(session, organization_id)).time_zone)
+
+
+async def read_days(
+    session: AsyncSession, organization_id: UUID, from_day: date | None, to_day: date | None
+) -> tuple[datetime | None, datetime | None]:
+    if from_day and to_day and from_day > to_day:
+        raise AppError("VALIDATION_FAILED", "The first day is after the last", 422)
+    zone = await get_time_zone(session, organization_id)
+    return (
+        datetime.combine(from_day, time.min, zone) if from_day else None,
+        datetime.combine(to_day + timedelta(days=1), time.min, zone) if to_day else None,
+    )
 
 
 async def update_organization(
@@ -226,6 +239,33 @@ async def update_profile(
 
 async def open_bell(session: AsyncSession, organization_id: UUID, user_id: UUID) -> None:
     await orgs_repo.mark_bell_opened(session, organization_id, user_id)
+
+
+async def open_chat(session: AsyncSession, organization_id: UUID, user_id: UUID) -> None:
+    await orgs_repo.mark_chat_opened(session, organization_id, user_id)
+
+
+async def get_chat_summary(
+    session: AsyncSession, organization_id: UUID, user_id: UUID
+) -> tuple[str, UUID | None]:
+    found = await orgs_repo.get_chat_summary(session, organization_id, user_id)
+    if found is None:
+        raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
+    return found
+
+
+async def save_chat_summary(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+    *,
+    summary: str,
+    until: UUID,
+    replaces: UUID | None,
+) -> bool:
+    return await orgs_repo.save_chat_summary(
+        session, organization_id, user_id, summary=summary, until=until, replaces=replaces
+    )
 
 
 async def remove_member(

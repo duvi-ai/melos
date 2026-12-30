@@ -9,9 +9,9 @@ from uuid import UUID
 from app.database import listen, transaction
 from app.jobs import registry
 from app.jobs import service as jobs
-from app.jobs.errors import Blocked, TryLater
+from app.jobs.errors import Blocked, Final, TryLater
 from app.jobs.models import Job
-from app.jobs.registry import LANE_LIMITS, Lane
+from app.jobs.registry import LANE_LIMITS, LANE_TRIES, Lane
 
 logger = logging.getLogger(__name__)
 
@@ -20,12 +20,15 @@ RENEW_SECONDS = 30.0
 CLOCK_SECONDS = 60.0
 LISTEN_RETRY_SECONDS = 5.0
 BACKOFF_SECONDS = (30.0, 120.0, 600.0, 1800.0)
+NOW_BACKOFF_SECONDS = 2.0
 DEFAULT_TRY_LATER_SECONDS = 60.0
 BLOCKED_WAIT_SECONDS = 300.0
 ALIVE_FILE = Path(tempfile.gettempdir()) / "worker-alive"
 
 
-def _retry_delay(attempts: int) -> float:
+def _retry_delay(lane: Lane, attempts: int) -> float:
+    if lane is Lane.NOW:
+        return NOW_BACKOFF_SECONDS
     index = max(0, min(attempts - 1, len(BACKOFF_SECONDS) - 1))
     factor = 0.8 + (secrets.randbelow(401) / 1000.0)
     return BACKOFF_SECONDS[index] * factor
@@ -71,14 +74,33 @@ async def _release_safely(
         )
 
 
+async def _stop(job: Job, token: str, error: str) -> None:
+    async with transaction() as session:
+        await jobs.stop(session, job, token, error)
+
+
+async def _retry_or_stop(job: Job, token: str, lane: Lane, error: Exception) -> None:
+    message = f"{type(error).__name__}: {error}"
+    if isinstance(error, Final) or job.attempts >= LANE_TRIES[lane]:
+        await _stop(job, token, message)
+        logger.error("job stopped job_id=%s kind=%s", job.id, job.kind, exc_info=error)
+        return
+    delay = _retry_delay(lane, job.attempts)
+    await _release_safely(
+        job.id, token, refund_attempt=False, delay_seconds=delay, error=message[:500]
+    )
+    logger.warning(
+        "job retry job_id=%s kind=%s attempt=%d delay=%.1f", job.id, job.kind, job.attempts, delay
+    )
+
+
 async def _execute_job(job: Job) -> None:
     token = job.held_by
     if token is None:
         return
     handler = registry.lookup(job.kind)
     if handler is None:
-        async with transaction() as session:
-            await jobs.stop(session, job.id, token, f"No handler for {job.kind}")
+        await _stop(job, token, f"No handler for {job.kind}")
         logger.error("job stopped no handler job_id=%s kind=%s", job.id, job.kind)
         return
 
@@ -102,13 +124,15 @@ async def _execute_job(job: Job) -> None:
             await asyncio.shield(_release_safely(job.id, token, refund_attempt=True))
         raise
     except TryLater as exc:
+        if handler.lane is Lane.NOW:
+            await _retry_or_stop(job, token, handler.lane, exc)
+            return
         delay = exc.after.total_seconds() if exc.after is not None else DEFAULT_TRY_LATER_SECONDS
         await _release_safely(job.id, token, refund_attempt=True, delay_seconds=max(0.0, delay))
         logger.warning("job deferred job_id=%s kind=%s delay=%.1f", job.id, job.kind, delay)
     except Blocked as exc:
         if handler.lane is Lane.NOW:
-            async with transaction() as session:
-                await jobs.stop(session, job.id, token, exc.reason)
+            await _stop(job, token, exc.reason)
             logger.error("job blocked job_id=%s kind=%s", job.id, job.kind)
         else:
             await _release_safely(
@@ -120,32 +144,10 @@ async def _execute_job(job: Job) -> None:
             )
             logger.warning("job blocked deferred job_id=%s kind=%s", job.id, job.kind)
     except Exception as exc:
-        message = f"{type(exc).__name__}: {exc}"
-        if job.attempts >= jobs.MAX_ATTEMPTS:
-            async with transaction() as session:
-                await jobs.stop(session, job.id, token, message)
-            logger.exception("job stopped job_id=%s kind=%s", job.id, job.kind)
-        else:
-            delay = _retry_delay(job.attempts)
-            await _release_safely(
-                job.id,
-                token,
-                refund_attempt=False,
-                delay_seconds=delay,
-                error=message[:500],
-            )
-            logger.warning(
-                "job retry job_id=%s kind=%s attempt=%d delay=%.1f",
-                job.id,
-                job.kind,
-                job.attempts,
-                delay,
-            )
+        await _retry_or_stop(job, token, handler.lane, exc)
     else:
         async with transaction() as session:
-            saved = await jobs.finish(session, job.id, token)
-        if not saved:
-            logger.warning("job finish skipped hold lost job_id=%s", job.id)
+            await jobs.finish(session, job.id, token)
     finally:
         renewer.cancel()
         with contextlib.suppress(asyncio.CancelledError):

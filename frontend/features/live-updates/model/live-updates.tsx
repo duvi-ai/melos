@@ -15,12 +15,21 @@ import { isApiError } from '@/shared/api/api-error';
 import { apiFetch } from '@/shared/api/browser';
 import { openEvents } from '@/shared/api/events';
 
-const KINDS = ['member', 'update', 'post', 'comment', 'note'] as const;
+const KINDS = [
+  'member',
+  'update',
+  'post',
+  'comment',
+  'note',
+  'message',
+  'reply',
+] as const;
 const FIRST_WAIT_MS = 1000;
 const LONGEST_WAIT_MS = 30_000;
 
 type Kind = (typeof KINDS)[number];
-type Listener = { kind: Kind; handle: (id: string) => void };
+type Handle = (id: string, content: unknown) => void;
+type Listener = { kind: Kind; handle: Handle };
 type Listen = (listener: Listener) => () => void;
 
 const LiveUpdatesContext = createContext<Listen | null>(null);
@@ -78,7 +87,7 @@ export function LiveUpdates({
           if (!isSignal(data)) return;
           changed.current = true;
           for (const listener of listeners.current)
-            if (listener.kind === kind) listener.handle(data.id);
+            if (listener.kind === kind) listener.handle(data.id, data);
         },
       ]),
     );
@@ -123,12 +132,12 @@ export function LiveUpdates({
   return <LiveUpdatesContext value={listen}>{children}</LiveUpdatesContext>;
 }
 
-export function useSignal(kind: Kind, handle: (id: string) => void) {
+export function useSignal(kind: Kind, handle: Handle) {
   const listen = use(LiveUpdatesContext);
   const onSignal = useEffectEvent(handle);
 
   useEffect(
-    () => listen?.({ kind, handle: (id) => onSignal(id) }),
+    () => listen?.({ kind, handle: (id, content) => onSignal(id, content) }),
     [listen, kind],
   );
 }

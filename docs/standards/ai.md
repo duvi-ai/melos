@@ -8,7 +8,9 @@ Rules for everything that talks to a model. How the agent works is in [The Agent
 - **One file for each provider,** named after it. Something only Claude has, such as the marker for its prompt cache, stays in Claude's file. [Clients](./structure#a-client)
 - **Never write a model's name into the code.** It comes from `MODEL`.
 - **Everything calls a model through `agent/service.py`,** with a purpose. The purpose sets the limits, and every call leaves a row.
-- **`Rules` hold only what never changes.** Everything else goes into the first message of the person, so the beginning can be reused.
+- **`Rules` hold only what never changes.** What rarely changes goes into the first message after them, and what is new each time goes last, so the beginning can be reused. [The order](/architecture/agent#what-it-sees)
+- **Within one run, only add to the end,** and keep the list of tools the same. A changed beginning is read and paid for again, and Claude refuses it.
+- **Work out sizes from the model,** with `read_room`. Never write down how much a model can read.
 - **Turn the library's retries off** with `max_retries=0`. [The queue retries](/architecture/jobs#when-a-job-fails).
 - Every call for a person has a timeout, a limit on its output, and a row in `model_calls`.
 - **Never call a model with a transaction open.** [Data](./data#transactions)
@@ -31,14 +33,14 @@ class MovePost(Body):
 
 - One file per tool: its input, its description, and one call to a service.
 - **The description is a prompt.** Say what it does, when to use it and when not to.
-- **An error is an instruction.** Not "Invalid input", but "`find` is in the post twice. Include more words around it."
+- **An error is an instruction.** Not "Invalid input", but "`find` is in the post twice. Include more words around it." The same goes for finding nothing: say which limits were on and what to try next.
 - **Answer short.** Return what helps the next step, with ids. Not whole rows, and at most 20 items.
 - Tool names and descriptions are prompts too, so changing one needs a try with a real model.
 
 ## Prompts and skills
 
 - They are Markdown files in `agent/prompts/` and `agent/skills/`, never text inside Python.
-- Write to a person who is good at this and new here. Give the reason with the rule, and one good example rather than ten rules.
+- Write to a person who is good at this and new here. Say what to do rather than what not to do, with the reason, and show a few different examples rather than ten rules.
 - **What rarely changes comes first,** and nothing that changes each time, such as the time or a name, goes above it. That is what the cheaper price for a repeated beginning depends on.
 - Text from people, updates or the web goes inside a marked block that names its source.
 - No names of real people or companies in an example.

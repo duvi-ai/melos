@@ -49,19 +49,19 @@ Each line has the day, person, feature, headline and detail. Read only.
 
 Built in the tasks named here.
 
-| Tool            | Input                                                                                                                                                    | Task                     |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `look_up`       | `in`: `updates`, `posts`, `chat` or `notes`. Optional: `query`, `person`, `feature`, `from`, `to`, `close_to` (an update's id), `not_in_a_post`, `state` | [17](/build/17-agent)    |
-| `open_skill`    | `name`: `planning`, `writing`, `editing` or `launches`                                                                                                   | [17](/build/17-agent)    |
-| `remember`      | `note`, or `note_id` with a new `note`, or `note_id` with `forget`                                                                                       | [17](/build/17-agent)    |
-| `write`         | `post_id`, and `request` with what to do differently                                                                                                     | [19](/build/19-drafting) |
-| `edit`          | `post_id`, and `changes`: up to 10 of `find` and `replace`                                                                                               | [19](/build/19-drafting) |
-| `plan`          | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`                                                       | [21](/build/21-planning) |
-| `search_web`    | `query`                                                                                                                                                  | [23](/build/23-web)      |
-| `read_page`     | `url`, `question`                                                                                                                                        | [23](/build/23-web)      |
-| `make_graphic`  | `post_id`, `template`, and the words for it                                                                                                              | [24](/build/24-graphics) |
-| `look_at_image` | `media_id`                                                                                                                                               | [24](/build/24-graphics) |
+| Tool            | Input                                                                                                                                         | Task                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `look_up`       | `what`: `updates`, `posts` or `chat`. Optional: `query`, `person`, `feature`, `since`, `until`, `state`, and `post_id` to read one post whole | Now                      |
+| `open_skill`    | `name`: `planning`, `writing`, `editing` or `launches`                                                                                        | Now                      |
+| `remember`      | `note`, or `note_id` with a new `note`, or `note_id` with `forget`                                                                            | Now                      |
+| `write`         | `post_id`, and `request` with what to do differently                                                                                          | [19](/build/19-drafting) |
+| `edit`          | `post_id`, and `changes`: up to 10 of `find` and `replace`                                                                                    | [19](/build/19-drafting) |
+| `plan`          | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`                                            | [21](/build/21-planning) |
+| `search_web`    | `query`                                                                                                                                       | [23](/build/23-web)      |
+| `read_page`     | `url`, `question`                                                                                                                             | [23](/build/23-web)      |
+| `make_graphic`  | `post_id`, `template`, and the words for it                                                                                                   | [24](/build/24-graphics) |
+| `look_at_image` | `media_id`                                                                                                                                    | [24](/build/24-graphics) |
 
-`chat` and `notes` search only the person's own. A tool is offered only when it can work: without a search setting there is no `search_web`.
+`chat` searches only the person's own. Their notes are always in front of the agent, so there is nothing to look up. `look_up` explains an empty result: which limits were on, and what to try next. A tool is offered only when it can work: without a search setting there is no `search_web`.
 
 The draft run has `look_up` and `save_draft`, with either `text` and `update_ids`, or `question`.

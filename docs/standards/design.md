@@ -136,7 +136,7 @@ Hover and press change the colour, never the size or place.
 - The field for a new comment stays at the bottom edge, on phones too, and the newest comment is right above it, as in the chat. Older ones load upwards, and finished ones are folded away at the top.
 - Pressing a card marks its words in the post and opens the field for a reply inside it. There is no Reply button.
 
-**The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen.
+**The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen. While it works, one quiet line says what it is doing, and what it changed is a small card under the reply. The box says which post it is about. A dot on the button means it wrote and you haven't looked. If you scrolled up to read, nothing pulls you down.
 
 **The Updates page** is a feed, newest first, grouped by day, in plain rows with thin lines. One row: the person, the feature, the time, the headline. Pressing it opens it in place, with the detail and what you can do with it. "Close updates" leads to the map, a page of its own: this one in the middle, the closest ones around it, and the next press walks on. In a small or low window the same list stands under each other.
 

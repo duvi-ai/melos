@@ -20,14 +20,14 @@ Each list is at most 50 long, and a search answers with the best 20, best first.
 
 ## Who may find what
 
-`search/service.py` is the only way in. Each domain ranks its own rows, and `search/` puts the lists together. From [task 17](/build/17-agent), which adds chat and notes, it also takes the person.
+`search/service.py` is the only way in. Each domain ranks its own rows, and `search/` puts the lists together. For chat it also takes the person.
 
 Search from anywhere (⌘K) has no route of its own. The browser asks the lists of posts, updates and people at the same time, so each keeps its own rules about who sees what. If one fails, the others still show.
 
 | Source         | Searched for                                         |
 | -------------- | ---------------------------------------------------- |
 | Updates, posts | The whole organization                               |
-| Chat, notes    | That person only. The query filters on `user_id` too |
+| Chat           | That person only. The query filters on `user_id` too |
 
 ## Embeddings
 
@@ -39,7 +39,7 @@ Search from anywhere (⌘K) has no route of its own. The browser asks the lists 
 
 ## Close updates
 
-Opening an update shows up to eight others that are close to it, so a person can walk through months of work. The agent uses the same list with `look_up(close_to=...)`.
+Opening an update shows up to eight others that are close to it, so a person can walk through months of work. The agent will use the same list when it [plans](/build/21-planning).
 
 Comparing the raw vectors does not work. We tried it on 414 updates, 378 of them about one feature: they were all "close", because they all said "handover". What works is to take away what the feature's updates have in common, and compare what is left.
 

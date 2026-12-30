@@ -57,10 +57,15 @@ async def _fill_form() -> str:
     return _describe((await model.answer(Purpose.READ, [RULES, asked], Color)).usage)
 
 
+async def _read_size() -> str:
+    return f"It reads {await model.read_window()} tokens at once"
+
+
 TRIALS: list[tuple[str, Callable[[], Awaitable[str]]]] = [
     ("Writing", _write),
     ("Using a tool", _use_tool),
     ("Filling in a form", _fill_form),
+    ("Reading a long chat", _read_size),
 ]
 
 
@@ -78,6 +83,6 @@ async def _try(attempt: Callable[[], Awaitable[str]]) -> tuple[bool, str]:
 async def run() -> AsyncGenerator[tuple[bool, str]]:
     for name, attempt in TRIALS:
         works, said = await _try(attempt)
-        yield works, f"{name:<18} {said}."
+        yield works, f"{name:<20} {said}."
         if not works and attempt is _write:
             return

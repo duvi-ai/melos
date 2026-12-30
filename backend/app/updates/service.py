@@ -1,4 +1,4 @@
-from datetime import date, datetime, time, timedelta
+from datetime import date, timedelta
 from uuid import UUID
 
 from app.database import AsyncSession
@@ -70,16 +70,14 @@ async def read_filters(
     from_day: date | None = None,
     to_day: date | None = None,
 ) -> UpdateFilters:
-    if from_day and to_day and from_day > to_day:
-        raise AppError("VALIDATION_FAILED", "The first day is after the last", 422)
-    zone = await orgs.get_time_zone(session, organization_id)
+    start, end = await orgs.read_days(session, organization_id, from_day, to_day)
     return UpdateFilters(
         feature_ids=feature_ids,
         feature_key=features.get_name_key(feature),
         user_ids=user_ids,
         person=person,
-        start=datetime.combine(from_day, time.min, zone) if from_day else None,
-        end=datetime.combine(to_day + timedelta(days=1), time.min, zone) if to_day else None,
+        start=start,
+        end=end,
     )
 
 

@@ -32,6 +32,38 @@ We use [LangChain](https://docs.langchain.com/oss/python/langchain/models) for o
 
 Turned down: asking for the whole post back. The most annoying thing an AI writer does is change what you didn't ask about. If it never sends the other paragraphs, it can't.
 
+### What the writing guide is based on
+
+`agent/skills/writing.md` decides how good a post is, so we looked at what does well before writing it, in December 2026.
+
+| Source                                                                                                                                                                                         | What it says                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [LinkedIn itself](https://news.linkedin.com/2026/ImprovingTheFeed)                                                                                                                             | It shows less bait for comments and less recycled text, and more real knowledge. It names no best length, day or hashtag                                                                                      |
+| [180,000 posts by founders](https://megaphonestudio.com/blog/founder-story-linkedin)                                                                                                           | Stories did 1.57 times as well as usual, stories that came with news 3.74, and concrete details 1.65. A moral at the end did 0.86, and the voice of a company 0.92                                            |
+| [3.26 million posts](https://b2bgrowth.eu/2026/11/03/linkedin-trends-2026/)                                                                                                                    | Under 80 words did 0.76, and a question as the first line 0.90                                                                                                                                                |
+| Two public collections, each post against its author's own middle one. Our count                                                                                                               | 45 well-known people, 19,309 posts: under 40 words 0.75, 80 to 200 words 1.21, "I" 1.28, a question first 0.79. Admitting a mistake did 1.71 there, and 1.97 in 988 posts by one developer, on few posts each |
+| [Berger and Milkman](https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf)                                                                                                | People pass on what moves them                                                                                                                                                                                |
+| [Imitating everyday writers](https://arxiv.org/html/2509.14543v1)                                                                                                                              | A few samples of someone's writing help a model a lot, and more add little                                                                                                                                    |
+| [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) and [Google](https://ai.google.dev/gemini-api/docs/prompting-strategies) | Say what to do and why, and show a few different examples                                                                                                                                                     |
+
+The two studies of posts come from companies that sell help with LinkedIn, and all of these numbers show what goes together, not what causes what. So the guide takes only what several of them agree on, and promises nobody a result.
+
+**We compared it with our first version** on 36 pairs of posts from made-up updates, written by two models. Both models judged each pair in both orders without knowing which was which, 144 times in all.
+
+| Asked                                 | New | First |
+| ------------------------------------- | --- | ----- |
+| Which would you read to the end?      | 124 | 20    |
+| Which sounds like a person?           | 119 | 25    |
+| Claims that no update supports, found | 21  | 176   |
+
+The judges were models, and a model isn't a reader. Whether people agree is checked with real people in [task 19](/build/19-drafting).
+
+### How much of the chat a model reads
+
+A fixed 12,000 tokens was the first plan. It threw away most of what today's models can read, and was still too much for a small local one. A share of what the model can read fits both. It isn't all of it, because reading gets worse and slower with length, and 200,000 is where we stop.
+
+Turned down: a setting for the share, because nobody could say what to put there. Turned down too: summarizing before each reply, because the person would wait for it.
+
 ### Search in PostgreSQL
 
 Turned down: a vector database. One organization has thousands of items, and [pgvector's exact search](https://github.com/pgvector/pgvector) misses nothing at that size.

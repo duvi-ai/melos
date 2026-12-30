@@ -2,7 +2,7 @@
 
 Every task for version 1, in order. Each stands on the ones before it, and ends with something you can run and look at.
 
-**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People and Updates change by themselves when someone else changes them. Coding agents connect from Connections, through the browser or with a personal key, and what they finish shows up in Updates, where search also finds it by its meaning. People write, discuss and copy posts by hand on Write. Profile holds what the agent will need to know about each person, and nothing uses it yet.
+**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People and Updates change by themselves when someone else changes them. Coding agents connect from Connections, through the browser or with a personal key, and what they finish shows up in Updates, where search also finds it by its meaning. People write, discuss and copy posts by hand on Write. In the chat at the side, each person asks Melos what was done, tells it what to remember and gets words for a post. It doesn't write or plan posts by itself yet.
 
 ## How to take one
 
@@ -51,8 +51,8 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 
 ### The agent
 
-- [ ] [17 The Agent's Loop](./17-agent)
-- [ ] [18 The Chat](./18-chat)
+- [x] [17 The Agent's Loop](./17-agent)
+- [x] [18 The Chat](./18-chat)
 - [ ] [19 Drafting and Editing](./19-drafting)
 - [ ] [20 Asking Melos in a Comment](./20-ask-in-comments)
 - [ ] [21 Planning](./21-planning)

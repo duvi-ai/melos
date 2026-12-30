@@ -10,12 +10,8 @@ import {
 } from '@/entities/bell';
 import { useSignal } from '@/features/live-updates';
 import { apiFetch } from '@/shared/api/browser';
-import { parseTimestamp } from '@/shared/lib/calendar';
+import { timeOf } from '@/shared/lib/calendar';
 import { useCursorPage } from '@/shared/lib/use-cursor-page';
-
-function timeOf(moment: string | null): number {
-  return moment ? parseTimestamp(moment).getTime() : 0;
-}
 
 function useBellState(organizationId: string, first: BellPage) {
   const { items, cursor, pending, error, loadMore, revalidate } = useCursorPage<

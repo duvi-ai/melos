@@ -1,0 +1,25 @@
+.scroll {
+  flex: 1;
+  padding-inline: var(--space-4);
+}
+
+.turns {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-bottom: var(--space-5);
+}
+
+.turns > :only-child {
+  margin-block: auto;
+}
+
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

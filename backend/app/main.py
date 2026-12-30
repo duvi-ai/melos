@@ -7,6 +7,7 @@ from starlette.routing import Route
 
 from app.auth.router import router as auth_router
 from app.bell.router import router as bell_router
+from app.chat.router import router as chat_router
 from app.clients import redis
 from app.comments.router import router as comments_router
 from app.database import engine
@@ -55,6 +56,7 @@ app.include_router(comments_router)
 app.include_router(bell_router)
 app.include_router(profiles_router)
 app.include_router(notes_router)
+app.include_router(chat_router)
 app.include_router(oauth_router)
 
 app.router.routes.extend(oauth_routes)

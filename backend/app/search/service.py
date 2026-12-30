@@ -7,6 +7,10 @@ from datetime import timedelta
 from typing import Protocol
 from uuid import UUID
 
+from app.chat import service as chat
+from app.chat import service_search as ranked_messages
+from app.chat.models import Message
+from app.chat.service import MessageFilters
 from app.clients import embeddings
 from app.clients.embeddings import Vector
 from app.config import DEFAULT_EMBEDDING_MODEL, get_settings
@@ -107,9 +111,10 @@ async def needs_reembedding(session: AsyncSession) -> bool:
 
 
 async def is_behind(session: AsyncSession, organization_id: UUID) -> bool:
-    return await ranked_updates.has_unembedded(
-        session, organization_id, older_than=BEHIND_AFTER
-    ) or await ranked_posts.has_unembedded(session, organization_id, older_than=BEHIND_AFTER)
+    for ranked in (ranked_updates, ranked_posts, ranked_messages):
+        if await ranked.has_unembedded(session, organization_id, older_than=BEHIND_AFTER):
+            return True
+    return False
 
 
 def _fuse(rankings: list[list[UUID]]) -> list[UUID]:
@@ -191,6 +196,18 @@ async def list_posts(
         raise AppError("VALIDATION_FAILED", "A search has one page", 422)
     found = await _rank(ranked_posts, session, organization_id, question, filters)
     return await posts.list_by_ids(session, organization_id, found), False, None
+
+
+async def list_messages(
+    session: AsyncSession,
+    organization_id: UUID,
+    question: Question | None,
+    filters: MessageFilters,
+) -> list[Message]:
+    if question is None:
+        return await chat.list_between(session, organization_id, filters, limit=MOST_FOUND)
+    found = await _rank(ranked_messages, session, organization_id, question, filters)
+    return await chat.list_by_ids(session, organization_id, filters.user_id, found)
 
 
 def _weigh_words(texts: list[set[str]]) -> dict[str, float]:
@@ -277,6 +294,10 @@ async def embed_post(organization_id: UUID, post_id: UUID) -> None:
     await _embed_one(ranked_posts, organization_id, post_id)
 
 
+async def embed_message(organization_id: UUID, message_id: UUID) -> None:
+    await _embed_one(ranked_messages, organization_id, message_id)
+
+
 async def _embed_all[Item: Unembedded](
     source: Embeddable[Item],
 ) -> AsyncGenerator[int]:
@@ -295,7 +316,10 @@ async def reembed() -> AsyncGenerator[int]:
         if await search_repo.change_model_everywhere(session, get_settings().embedding_model):
             await ranked_updates.forget_embeddings(session)
             await ranked_posts.forget_embeddings(session)
+            await ranked_messages.forget_embeddings(session)
     async for saved in _embed_all(ranked_updates):
         yield saved
     async for saved in _embed_all(ranked_posts):
+        yield saved
+    async for saved in _embed_all(ranked_messages):
         yield saved

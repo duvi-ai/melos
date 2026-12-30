@@ -1,11 +1,35 @@
 import logging
+from uuid import UUID
 
+from app.agent import reply, summary
 from app.agent import service as agent
-from app.database import transaction
+from app.agent.tools import Work
+from app.chat import service as chat
+from app.database import AsyncSession, transaction
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles
 
 logger = logging.getLogger(__name__)
+
+
+async def _tell_failed(session: AsyncSession, job: Job) -> None:
+    if job.organization_id is not None and job.user_id is not None:
+        message_id = UUID(str(job.payload["message_id"]))
+        await chat.tell_failed(session, job.organization_id, job.user_id, message_id)
+
+
+@handles(chat.REPLY_KIND, lane=Lane.NOW, on_stop=_tell_failed)
+async def reply_in_chat(job: Job) -> None:
+    if job.organization_id is None or job.user_id is None or job.held_by is None:
+        return
+    work = Work(job.organization_id, job.user_id, job.id)
+    await reply.answer(work, UUID(str(job.payload["message_id"])), job.held_by)
+
+
+@handles(summary.SUMMARIZE_KIND, lane=Lane.PLAN, repeats=True)
+async def summarize_chat(job: Job) -> None:
+    if job.organization_id is not None and job.user_id is not None:
+        await summary.fold_older(job.organization_id, job.user_id)
 
 
 @handles("agent.clean", lane=Lane.PLAN, daily=True)
