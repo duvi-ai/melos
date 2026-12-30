@@ -209,7 +209,6 @@ def _share_words(weights: dict[str, float], one: set[str], other: set[str]) -> f
 async def close_to(
     session: AsyncSession, organization_id: UUID, update_id: UUID
 ) -> list[tuple[UpdateRow, float]]:
-    await updates.get(session, organization_id, update_id)
     if not await _can_compare(session):
         return []
     near = await ranked_updates.list_near(

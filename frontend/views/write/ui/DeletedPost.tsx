@@ -1,6 +1,6 @@
 'use client';
 
-import { postPath, type Post } from '@/entities/post';
+import { postPath, topicOf, type Post } from '@/entities/post';
 import { apiFetch } from '@/shared/api/browser';
 import { useWrite } from '@/shared/lib/use-write';
 import { Button } from '@/shared/ui/action/Button';
@@ -29,7 +29,7 @@ export function DeletedPost({
   return (
     <div className={styles.main}>
       <div className={styles.post}>
-        <h2 className={styles.topic}>{post.topic || 'No topic yet'}</h2>
+        <h2 className={styles.topic}>{topicOf(post)}</h2>
         <PostCard post={post}>
           <p className={styles.text}>
             {post.version?.text || (

@@ -3,8 +3,8 @@ import 'server-only';
 import { isApiError } from '@/shared/api/api-error';
 import { fetchAsPerson } from '@/shared/session';
 import type { UpdateFilters } from '../model/filters';
-import type { Update, UpdatePage } from '../model/types';
-import { updatePath, updatesPath } from './path';
+import type { UpdateMap, UpdatePage } from '../model/types';
+import { updateMapPath, updatesPath } from './path';
 
 export function readUpdates(
   organizationId: string,
@@ -13,12 +13,14 @@ export function readUpdates(
   return fetchAsPerson(updatesPath(organizationId, filters));
 }
 
-export async function readUpdate(
+export async function readUpdateMap(
   organizationId: string,
   updateId: string,
-): Promise<Update | null> {
+): Promise<UpdateMap | null> {
   try {
-    return await fetchAsPerson<Update>(updatePath(organizationId, updateId));
+    return await fetchAsPerson<UpdateMap>(
+      updateMapPath(organizationId, updateId),
+    );
   } catch (error) {
     if (isApiError(error) && error.status === 404) return null;
     throw error;

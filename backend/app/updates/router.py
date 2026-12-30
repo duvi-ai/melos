@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Annotated
 from uuid import UUID
 
@@ -6,6 +7,7 @@ from fastapi import APIRouter, Query, Response
 from app.database import Session
 from app.features.schemas import FeatureNameOut
 from app.organizations.dependencies import CurrentMember
+from app.posts import service as posts
 from app.schemas import Data, Day
 from app.search import service as search
 from app.search.dependencies import CurrentQuestion
@@ -15,22 +17,29 @@ from app.updates.schemas import (
     CloseOut,
     UpdateListOut,
     UpdateOut,
+    UsedInOut,
 )
 from app.users.schemas import PersonOut
 
 router = APIRouter(tags=["updates"])
 
 
-def _update(row: updates.UpdateRow) -> UpdateOut:
-    update, feature, person = row
-    return UpdateOut(
-        id=update.id,
-        person=PersonOut.model_validate(person),
-        feature=FeatureNameOut.model_validate(feature),
-        headline=update.headline,
-        detail=update.detail,
-        created_at=update.created_at,
-    )
+async def _to_out(
+    session: Session, organization_id: UUID, rows: Sequence[updates.UpdateRow]
+) -> list[UpdateOut]:
+    using = await posts.list_using(session, organization_id, [row[0].id for row in rows])
+    return [
+        UpdateOut(
+            id=update.id,
+            person=PersonOut.model_validate(person),
+            feature=FeatureNameOut.model_validate(feature),
+            headline=update.headline,
+            detail=update.detail,
+            created_at=update.created_at,
+            posts=[UsedInOut.model_validate(post) for post in using[update.id]],
+        )
+        for update, feature, person in rows
+    ]
 
 
 @router.get("/organizations/{organization_id}/updates")
@@ -58,7 +67,7 @@ async def list_updates(
     )
     return Data(
         data=UpdateListOut(
-            updates=[_update(row) for row in rows],
+            updates=await _to_out(session, member.organization_id, rows),
             has_more=has_more,
             next_offset_id=next_offset_id,
         )
@@ -67,17 +76,27 @@ async def list_updates(
 
 @router.get("/organizations/{organization_id}/updates/{update_id}")
 async def get_update(session: Session, member: CurrentMember, update_id: UUID) -> Data[UpdateOut]:
-    return Data(data=_update(await updates.get(session, member.organization_id, update_id)))
+    row = await updates.get(session, member.organization_id, update_id)
+    [update] = await _to_out(session, member.organization_id, [row])
+    return Data(data=update)
 
 
 @router.get("/organizations/{organization_id}/updates/{update_id}/close")
 async def list_close_updates(
     session: Session, member: CurrentMember, update_id: UUID
 ) -> Data[CloseListOut]:
+    opened = await updates.get(session, member.organization_id, update_id)
     close = await search.close_to(session, member.organization_id, update_id)
+    update, *others = await _to_out(
+        session, member.organization_id, [opened, *(row for row, _ in close)]
+    )
     return Data(
         data=CloseListOut(
-            close=[CloseOut(update=_update(row), score=round(score * 100)) for row, score in close]
+            update=update,
+            close=[
+                CloseOut(update=other, score=round(score * 100))
+                for other, (_, score) in zip(others, close, strict=True)
+            ],
         )
     )
 

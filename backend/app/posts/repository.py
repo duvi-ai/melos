@@ -135,6 +135,22 @@ async def list_updates(session: AsyncSession, organization_id: UUID, post_id: UU
     return list(result.scalars().all())
 
 
+async def list_using(
+    session: AsyncSession, organization_id: UUID, update_ids: Sequence[UUID]
+) -> list[tuple[UUID, Post]]:
+    result = await session.execute(
+        select(PostUpdate.update_id, Post)
+        .join(Post, Post.id == PostUpdate.post_id)
+        .where(
+            PostUpdate.organization_id == organization_id,
+            PostUpdate.update_id.in_(update_ids),
+            Post.deleted_at.is_(None),
+        )
+        .order_by(Post.created_at.desc(), Post.id.desc())
+    )
+    return [(row[0], row[1]) for row in result.all()]
+
+
 async def lock_post(session: AsyncSession, organization_id: UUID, post_id: UUID) -> Post | None:
     return await session.scalar(
         select(Post)

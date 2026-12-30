@@ -32,7 +32,7 @@ sequenceDiagram
 Rules:
 
 - **Signals are sent after the commit,** or a tab could read the old row. `after_commit` in `database.py` keeps them with the session, and `transaction()` sends them once it is done. A rollback throws them away.
-- **A lost signal is fine.** Redis pub/sub keeps nothing. A tab that reconnects loads its page again. If Redis is down, saving still works, and the connection answers `NOT_READY` until it is back.
+- **A lost signal is fine.** Redis pub/sub keeps nothing. A tab that reconnects loads its page again. So does a page that the browser's Back brings back, if a signal came in while it was not on screen. If Redis is down, saving still works, and the connection answers `NOT_READY` until it is back.
 - **The words so far** of a running reply are kept in Redis for 10 minutes, so a second tab can catch up. The finished reply is in PostgreSQL.
 - **The connection must not hold a database session.** It checks who you are, closes the session, and then streams.
 - It sends a comment line every 15 seconds so proxies don't close it, and ends when the session does.

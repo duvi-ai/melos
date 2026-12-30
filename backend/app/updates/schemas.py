@@ -12,6 +12,11 @@ Headline = Annotated[Line, Field(min_length=1, max_length=160)]
 Detail = Annotated[Text, Field(max_length=600)]
 
 
+class UsedInOut(Out):
+    id: UUID
+    topic: str
+
+
 class UpdateOut(Out):
     id: UUID
     person: PersonOut
@@ -19,6 +24,7 @@ class UpdateOut(Out):
     headline: str
     detail: str
     created_at: datetime
+    posts: list[UsedInOut]
 
 
 class UpdateListOut(Out):
@@ -33,4 +39,5 @@ class CloseOut(Out):
 
 
 class CloseListOut(Out):
+    update: UpdateOut
     close: list[CloseOut]

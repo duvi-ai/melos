@@ -92,6 +92,16 @@ async def list_by_ids(
     return [rows[post_id] for post_id in post_ids if post_id in rows]
 
 
+async def list_using(
+    session: AsyncSession, organization_id: UUID, update_ids: Sequence[UUID]
+) -> dict[UUID, list[Post]]:
+    using: dict[UUID, list[Post]] = {update_id: [] for update_id in update_ids}
+    if using:
+        for update_id, post in await posts_repo.list_using(session, organization_id, update_ids):
+            using[update_id].append(post)
+    return using
+
+
 async def get_version(
     session: AsyncSession, organization_id: UUID, post: Post
 ) -> PostVersion | None:

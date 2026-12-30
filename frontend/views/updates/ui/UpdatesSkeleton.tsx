@@ -1,8 +1,4 @@
 import { RowList, RowSkeleton } from '@/shared/ui/data/Row';
-import {
-  SettingsCard,
-  SettingsLayout,
-} from '@/shared/ui/layout/SettingsSection';
 import { SkeletonText } from '@/shared/ui/status/SkeletonText';
 import { PageBody, SiteHeader } from '@/widgets/app-shell';
 import styles from './updates.module.css';
@@ -13,19 +9,21 @@ export function UpdatesSkeleton() {
   return (
     <>
       <SiteHeader title="Updates" />
-      <PageBody flush layout="settings">
-        <SettingsLayout busy>
-          <div className={styles.day}>
-            <SkeletonText width="4rem" size="meta" />
-            <SettingsCard>
+      <PageBody flush layout="workspace">
+        <div className={styles.views} data-fill aria-busy>
+          <div className={styles.feed}>
+            <div className={styles.column}>
+              <div className={styles.day}>
+                <SkeletonText width="4rem" size="small" />
+              </div>
               <RowList>
                 {Array.from({ length: ROWS }, (_, index) => (
                   <RowSkeleton key={index} />
                 ))}
               </RowList>
-            </SettingsCard>
+            </div>
           </div>
-        </SettingsLayout>
+        </div>
       </PageBody>
     </>
   );

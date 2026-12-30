@@ -1,8 +1,8 @@
-export { updatePath, updatesPath } from './api/path';
+export { updateMapPath, updatePath, updatesPath } from './api/path';
 export {
   UPDATE_DAYS,
   isFiltered,
   readUpdateFilters,
   type UpdateFilters,
 } from './model/filters';
-export type { Update, UpdatePage } from './model/types';
+export type { CloseUpdate, Update, UpdateMap, UpdatePage } from './model/types';

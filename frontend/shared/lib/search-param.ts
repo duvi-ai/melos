@@ -9,9 +9,12 @@ export function withSearchParams(href: string, change: SearchChange): string {
   return `${url.pathname}${url.search}`;
 }
 
-export function pushSearchParams(change: SearchChange) {
+export function pushSearchParams(
+  change: SearchChange,
+  state: object | null = null,
+) {
   window.history.pushState(
-    null,
+    state,
     '',
     withSearchParams(window.location.href, change),
   );

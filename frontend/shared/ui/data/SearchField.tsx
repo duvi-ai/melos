@@ -1,5 +1,6 @@
 'use client';
 
+import { Search } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 
@@ -13,7 +14,13 @@ import styles from './SearchField.module.css';
 
 const SETTLE_MS = 300;
 
-export function SearchField({ label }: { label: string }) {
+export function SearchField({
+  label,
+  place,
+}: {
+  label: string;
+  place?: 'header';
+}) {
   const router = useRouter();
   const params = useSearchParams();
   const applied = readSearchText(params.get(SEARCH_PARAM)) ?? '';
@@ -43,7 +50,7 @@ export function SearchField({ label }: { label: string }) {
     return () => clearTimeout(timer);
   }, [draft, applied, params, router]);
 
-  return (
+  const field = (
     <Input
       type="search"
       className={styles.field}
@@ -54,5 +61,14 @@ export function SearchField({ label }: { label: string }) {
       aria-label={label}
       aria-busy={pending || undefined}
     />
+  );
+
+  if (!place) return field;
+
+  return (
+    <div className={styles.header}>
+      <Search aria-hidden="true" />
+      {field}
+    </div>
   );
 }

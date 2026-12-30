@@ -2,8 +2,7 @@
 
 import { Plus } from 'lucide-react';
 
-import type { Post } from '@/entities/post';
-import { apiFetch } from '@/shared/api/browser';
+import { startPost, type Post } from '@/entities/post';
 import { useRequest } from '@/shared/lib/use-request';
 import { PanelButton } from '@/shared/ui/action/PanelButton';
 import styles from './write.module.css';
@@ -21,11 +20,7 @@ export function NewPostButton({
 
   async function start() {
     const result = await run(
-      () =>
-        apiFetch<Post>(`/organizations/${organizationId}/posts`, {
-          method: 'POST',
-          body: JSON.stringify({ day: today }),
-        }),
+      () => startPost(organizationId, { day: today }),
       'Unable to start a post. Try again.',
     );
     if (result.ok) onStarted(result.value);

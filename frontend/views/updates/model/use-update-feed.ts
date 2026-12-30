@@ -50,6 +50,7 @@ export function useUpdateFeed(
     }),
   );
   useSignal('update', loadNewest);
+  useSignal('post', loadNewest);
 
   useEffect(() => {
     const node = top.current;
@@ -74,6 +75,7 @@ export function useUpdateFeed(
       updates.filter(({ id }) => id !== updateId);
     list.update(others);
     setNewest((page) => ({ ...page, updates: others(page.updates) }));
+    top.current?.focus({ preventScroll: true });
   }
 
   return { ...list, top, waiting, showNewest, remove };

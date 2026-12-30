@@ -40,14 +40,14 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 
 ## Work
 
-| Route                                                 | Does                                                                                    | Since |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------- | ----- |
-| `GET O/features`                                      |                                                                                         | Now   |
-| `GET O/updates?query=&feature_id=&user_id=&from=&to=` | Newest first, in pages. With `query`, the best 20 by words, meaning, feature and sender | Now   |
-| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                                                              | Now   |
-| `GET O/updates/{update_id}/close`                     | Up to eight others, each with a `score` from 0 to 100                                   | Now   |
-| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once                                 | Now   |
-| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                                                         | Now   |
+| Route                                                 | Does                                                                                                                    | Since |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----- |
+| `GET O/features`                                      |                                                                                                                         | Now   |
+| `GET O/updates?query=&feature_id=&user_id=&from=&to=` | Newest first, in pages, each with the `posts` it is in. With `query`, the best 20 by words, meaning, feature and sender | Now   |
+| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                                                                                              | Now   |
+| `GET O/updates/{update_id}/close`                     | The update, and up to eight others that are close, each with a `score` from 0 to 100                                    | Now   |
+| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once                                                                 | Now   |
+| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                                                                                         | Now   |
 
 ## Posts
 
@@ -57,7 +57,7 @@ Only the author changes a post. Everyone in the organization reads it and commen
 | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | `GET O/posts?from=&to=&user_id=&team_id=`                             | Everything planned in those days, at most 6 weeks, all at once. For Write and Calendar                                                                    | Now                      |
 | `GET O/posts?query=&user_id=&state=`                                  | The list of all posts, newest first by `created_at`, in pages. With `query`, the best 20. `state=deleted` for your own deleted ones                       | Now                      |
-| `POST O/posts`                                                        | An empty one, or one with a topic and a day                                                                                                               | Now                      |
+| `POST O/posts`                                                        | An empty one, or one with a topic, a day and up to 25 `update_ids` it is written from                                                                     | Now                      |
 | `GET O/posts/{post_id}`, `PATCH`, `DELETE`                            | `PATCH` changes the topic or the day                                                                                                                      | Now                      |
 | `PUT O/posts/{post_id}/text`                                          | Saves the text. `based_on` is the `version_id` and `updated_at` the page last saw, or `null` before the first text. Media come with [15](/build/15-media) | Now                      |
 | `POST O/posts/{post_id}/copied`, `/posted`, `/not-posted`, `/recover` |                                                                                                                                                           | Now                      |

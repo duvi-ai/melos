@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import type { ThreadPage } from '@/entities/comment';
-import { postPath, type Post } from '@/entities/post';
+import { postPath, topicOf, type Post } from '@/entities/post';
 import { useSignal } from '@/features/live-updates';
 import { apiFetch } from '@/shared/api/browser';
 import { coalesce } from '@/shared/lib/coalesce';
@@ -58,7 +58,7 @@ export function PostReader({
     <>
       <div className={styles.main}>
         <div className={styles.post}>
-          <h2 className={styles.topic}>{post.topic || 'No topic yet'}</h2>
+          <h2 className={styles.topic}>{topicOf(post)}</h2>
           <PostCard post={post}>
             <PostWords
               text={text}

@@ -3,6 +3,10 @@ import type { PostFilters } from '../model/filters';
 
 const PAGE_SIZE = 25;
 
+export function postsBase(organizationId: string): string {
+  return `/organizations/${organizationId}/posts`;
+}
+
 export function postsPath(
   organizationId: string,
   { query, personId, show, days }: PostFilters,
@@ -19,7 +23,7 @@ export function postsPath(
       to: days?.to,
     },
   });
-  return `/organizations/${organizationId}/posts${search}`;
+  return `${postsBase(organizationId)}${search}`;
 }
 
 export function historyPath(
@@ -31,5 +35,5 @@ export function historyPath(
 }
 
 export function postPath(organizationId: string, postId: string): string {
-  return `/organizations/${organizationId}/posts/${postId}`;
+  return `${postsBase(organizationId)}/${postId}`;
 }

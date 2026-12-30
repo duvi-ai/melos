@@ -133,7 +133,9 @@ Hover and press change the colour, never the size or place.
 
 **The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen.
 
-**The Updates page** is a feed, newest first, grouped by day. One row: the person, the headline, the feature. Opening one shows the detail and the closest others as a small map, where a line means close and the next press walks on. The same list is there as text for the keyboard and screen readers.
+**The Updates page** is a feed, newest first, grouped by day, in plain rows with thin lines. One row: the person, the feature, the time, the headline. Pressing it opens it in place, with the detail and what you can do with it. "Close updates" leads to the map, a page of its own: this one in the middle, the closest ones around it, and the next press walks on. In a small or low window the same list stands under each other.
+
+**Search and filters** of a page sit in its top bar: one search field and one filter button (`FilterMenu`). Filters in use show as tags above the list, and pressing a tag removes it.
 
 ## One person to hundreds
 
