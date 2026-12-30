@@ -76,7 +76,7 @@ Everything goes to `/api/backend/...` on the same site. The route there adds the
 
 ## Live updates
 
-One `openEvents` in the app shell listens for the whole app. On a signal, the list it belongs to calls `revalidate()`. Nothing polls. `onOpen` runs at the first connection and at every one after it. Load again there, because signals were missed.
+`LiveUpdates` in the app shell holds the one connection. A page listens with `useSignal(kind, handle)`, and the list it belongs to calls `revalidate()`. Nothing polls. When the connection comes back, `LiveUpdates` loads the page again, because signals were missed. A new kind goes into `KINDS` and into the table in [Live Updates](/architecture/live-updates).
 
 ## Styles
 

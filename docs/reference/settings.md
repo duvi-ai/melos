@@ -30,7 +30,7 @@ Set in the compose files. Nobody needs to change these.
 | `DATABASE_URL`         | Backend, worker | `postgresql+asyncpg://...`                                            |
 | `BACKEND_URL`          | Frontend        | `http://backend:8000`                                                 |
 | `FRONTEND_URL`         | Backend, worker | `http://frontend:3000`. Since [23](/build/23-graphics)                |
-| `REDIS_URL`            | Backend, worker | Since [05](/build/05-live-updates)                                    |
+| `REDIS_URL`            | Backend, worker |                                                                       |
 | `FASTEMBED_CACHE_PATH` | Backend, worker | Where the local embedding model is kept. Since [11](/build/11-search) |
 
 ## In the app instead

@@ -25,16 +25,16 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 
 ## Organization and people
 
-| Route                                                      | Who                                   | Since                        |
-| ---------------------------------------------------------- | ------------------------------------- | ---------------------------- |
-| `GET O`, `PATCH O`                                         | All, admins                           | Now                          |
-| `DELETE O`                                                 | Owners                                | Now                          |
-| `GET O/members?query=&team_id=`                            | All                                   | Now                          |
-| `PATCH O/members/{user_id}`                                | Admins. Owners, for admins and owners | Now                          |
-| `DELETE O/members/{user_id}`                               | The same, or yourself to leave        | Now                          |
-| `GET`, `POST O/invites`, `DELETE O/invites/{invite_id}`    | Admins                                | Now                          |
-| `GET`, `POST O/teams`, `PATCH`, `DELETE O/teams/{team_id}` | All read, admins change               | Now                          |
-| `GET O/events`                                             | All. The live connection              | [05](/build/05-live-updates) |
+| Route                                                      | Who                                   | Since |
+| ---------------------------------------------------------- | ------------------------------------- | ----- |
+| `GET O`, `PATCH O`                                         | All, admins                           | Now   |
+| `DELETE O`                                                 | Owners                                | Now   |
+| `GET O/members?query=&team_id=`                            | All                                   | Now   |
+| `PATCH O/members/{user_id}`                                | Admins. Owners, for admins and owners | Now   |
+| `DELETE O/members/{user_id}`                               | The same, or yourself to leave        | Now   |
+| `GET`, `POST O/invites`, `DELETE O/invites/{invite_id}`    | Admins                                | Now   |
+| `GET`, `POST O/teams`, `PATCH`, `DELETE O/teams/{team_id}` | All read, admins change               | Now   |
+| `GET O/events`                                             | All. The live connection              | Now   |
 
 `GET O` also has `problems` for admins: what they should fix, such as `MODEL_BLOCKED` and `REEMBED_NEEDED`. Task [10](/build/10-model) adds it.
 

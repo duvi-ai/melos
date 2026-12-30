@@ -1,12 +1,14 @@
 'use client';
 
 import { Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import type { Invite } from '@/entities/invite';
 import type { MemberPage } from '@/entities/member';
 import { isAdminRole, type MyOrganization } from '@/entities/session';
 import type { Team } from '@/entities/team';
+import { useSignal } from '@/features/live-updates';
 import { PanelButton } from '@/shared/ui/action/PanelButton';
 import { SettingsLayout } from '@/shared/ui/layout/SettingsSection';
 import { Tabs } from '@/shared/ui/layout/Tabs';
@@ -37,7 +39,12 @@ export function PeopleView({
   query: string | null;
 }) {
   const [inviting, setInviting] = useState(false);
+  const router = useRouter();
   const manages = isAdminRole(organization.role);
+  useSignal('member', (id) => {
+    if (tab !== 'everyone' || id === personId) router.refresh();
+  });
+
   const tabs = [
     { key: 'everyone', label: 'Everyone', href: '/people' },
     ...(manages || teams.length > 0

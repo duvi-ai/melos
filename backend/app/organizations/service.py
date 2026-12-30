@@ -3,6 +3,7 @@ from uuid import UUID
 from app.auth import service as auth
 from app.database import AsyncSession
 from app.errors import AppError
+from app.events import service as events
 from app.jobs import service as jobs
 from app.organizations import repository as orgs_repo
 from app.organizations.models import ROLE_ORDER, Membership, Organization, Role, Team
@@ -188,6 +189,7 @@ async def update_member(
     )
     if updated is None:
         raise AppError("MEMBER_NOT_FOUND", "Member not found", 404)
+    events.tell_organization(session, organization_id, "member", target_user_id)
     return updated
 
 
@@ -219,6 +221,7 @@ async def remove_member(
 
     await orgs_repo.delete_membership(session, organization_id, target_user_id)
     await jobs.delete_waiting_for_member(session, organization_id, target_user_id)
+    events.tell_organization(session, organization_id, "member", target_user_id)
     if await orgs_repo.count_memberships_for_user(session, target_user_id) == 0:
         await auth.end_user_sessions(session, target_user_id)
 

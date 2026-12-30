@@ -8,7 +8,7 @@ Every `code` the API can return. Add a new one here with the change that adds it
 | ------------------------ | -------- | ------------------------------------------------------------------------- |
 | `VALIDATION_FAILED`      | 422      | The input doesn't fit. The message names the field, or says how to fix it |
 | `HTTP_ERROR`             | 404, 405 | No such address or method                                                 |
-| `NOT_READY`              | 503      | The database isn't answering                                              |
+| `NOT_READY`              | 503      | The database, or Redis for live updates, isn't answering                  |
 | `INTERNAL`               | 500      | A bug. The cause is in the log, under the `rid`                           |
 | `UNAUTHORIZED`           | 401      | No session, or it ended                                                   |
 | `LINK_EXPIRED`           | 410      | The sign-in link or invite was used or is too old                         |

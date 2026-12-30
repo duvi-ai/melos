@@ -3,6 +3,7 @@
 import { membersPath, type Member, type MemberPage } from '@/entities/member';
 import type { MyOrganization } from '@/entities/session';
 import type { Team } from '@/entities/team';
+import { useSignal } from '@/features/live-updates';
 import { useCursorPage } from '@/shared/lib/use-cursor-page';
 import { counted } from '@/shared/lib/format';
 import { ListMore } from '@/shared/ui/data/ListMore';
@@ -35,6 +36,8 @@ export function MemberList({
     path: (cursor) => membersPath(organization.id, { query, cursor }),
     fallbackError: 'Unable to load more people. Try again.',
   });
+  useSignal('member', page.revalidate);
+
   const many = first.has_more || page.items.length > FEW_PEOPLE;
 
   return (

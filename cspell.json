@@ -11,6 +11,7 @@
   ],
   "words": [
     "aiosmtplib",
+    "appendonly",
     "Asmera",
     "astext",
     "asyncio",
@@ -74,6 +75,7 @@
     "pythonunbuffered",
     "qualname",
     "redoc",
+    "rediss",
     "reembed",
     "repr",
     "Riya",

@@ -31,6 +31,7 @@ services:
         condition: service_completed_successfully
     environment: &backend-environment
       DATABASE_URL: postgresql+asyncpg://melos:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/melos
+      REDIS_URL: redis://redis:6379/0
       PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env}
       SMTP_URL: ${SMTP_URL:?Set SMTP_URL in .env}
       MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM in .env}
@@ -73,6 +74,16 @@ services:
       - postgres-data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U melos -d melos']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8.6.10-alpine3.23
+    restart: unless-stopped
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       timeout: 5s
       retries: 20

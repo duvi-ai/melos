@@ -13,6 +13,7 @@ TEST_DATABASE = f"melos_test_{uuid4().hex[:8]}"
 os.environ["DATABASE_URL"] = SERVER.set(database=TEST_DATABASE).render_as_string(
     hide_password=False
 )
+os.environ.setdefault("REDIS_URL", "redis://127.0.0.1:6379/0")
 os.environ.setdefault("PUBLIC_URL", "http://localhost:3000")
 os.environ.setdefault("SMTP_URL", "smtp://localhost:1025")
 os.environ.setdefault("MAIL_FROM", "Melos <melos@example.com>")

@@ -6,6 +6,7 @@ from app.auth import service as auth
 from app.config import get_settings
 from app.database import AsyncSession
 from app.errors import AppError
+from app.events import service as events
 from app.jobs import service as jobs
 from app.organizations import repository as orgs_repo
 from app.organizations import repository_invites as invites_repo
@@ -141,6 +142,7 @@ async def accept_invite(
             role=Role(invite.role),
             team_id=team_id,
         )
+        events.tell_organization(session, org.id, "member", user.id)
 
     session_token, expires_at = await auth.create_session_for_user(session, user.id)
     return session_token, expires_at, user, org, membership

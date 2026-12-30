@@ -1,4 +1,5 @@
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -10,8 +11,22 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.config import get_settings
 
+AFTER_COMMIT = "after_commit"
+
 engine = create_async_engine(get_settings().database_url, pool_pre_ping=True)
-transaction = async_sessionmaker(engine, expire_on_commit=False).begin
+_begin = async_sessionmaker(engine, expire_on_commit=False).begin
+
+
+def after_commit(session: AsyncSession, call: Callable[[], Awaitable[None]]) -> None:
+    session.info.setdefault(AFTER_COMMIT, []).append(call)
+
+
+@asynccontextmanager
+async def transaction() -> AsyncGenerator[AsyncSession]:
+    async with _begin() as session:
+        yield session
+    for call in session.info.pop(AFTER_COMMIT, []):
+        await call()
 
 
 class Base(DeclarativeBase):
