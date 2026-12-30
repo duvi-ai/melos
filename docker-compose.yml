@@ -41,6 +41,16 @@ services:
       timeout: 5s
       retries: 20
 
+  worker:
+    image: *backend-image
+    restart: unless-stopped
+    command: ['python', '-m', 'app.worker']
+    stop_grace_period: 70s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment: *backend-environment
+
   migrate:
     image: *backend-image
     command: ['alembic', 'upgrade', 'head']

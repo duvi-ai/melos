@@ -1,6 +1,6 @@
 import asyncio
 import os
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from uuid import uuid4
 
 import pytest
@@ -21,10 +21,10 @@ from alembic import command  # noqa: E402
 from app.main import app  # noqa: E402
 
 
-async def _run_on_server(statement: str) -> None:
+async def _run_on_server(statement: str, **values: str) -> None:
     engine = create_async_engine(SERVER, isolation_level="AUTOCOMMIT")
     async with engine.connect() as connection:
-        await connection.execute(text(statement))
+        await connection.execute(text(statement), values)
     await engine.dispose()
 
 
@@ -42,3 +42,16 @@ async def client() -> AsyncGenerator[AsyncClient]:
         transport=ASGITransport(app=app), base_url="http://localhost"
     ) as connected:
         yield connected
+
+
+@pytest.fixture
+def allow_connections() -> Callable[[bool], Awaitable[None]]:
+    async def change(allowed: bool) -> None:
+        await _run_on_server(f'ALTER DATABASE "{TEST_DATABASE}" ALLOW_CONNECTIONS {allowed}')
+        if not allowed:
+            await _run_on_server(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = :name",
+                name=TEST_DATABASE,
+            )
+
+    return change
