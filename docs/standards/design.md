@@ -67,7 +67,7 @@ Each colour means one thing. Use the token named after the meaning.
 - The main action, focus and links share the accent. Orange needs attention. Green is done. Red deletes, or failed.
 - **Never colour alone.** A status always has a word.
 - A person's colour marks whose something is. It never fills a page or a button.
-- Text has a contrast of at least 4.5 to 1, and the focus ring 3 to 1. Everything you can press or type in shows the ring.
+- Text has a contrast of at least 4.5 to 1, and the focus ring 3 to 1. Everything you can press shows the ring when you use the keyboard. A field you type in turns its own border blue instead.
 - Light and dark follow the computer.
 
 ## Sizes
