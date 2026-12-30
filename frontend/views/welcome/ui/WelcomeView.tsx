@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 
 import { createOrganization } from '@/features/auth';
 import { useWrite } from '@/shared/lib/use-write';
+import { Melos } from '@/shared/ui/brand/Melos';
 import { Form } from '@/shared/ui/form/Form';
 import { FormError } from '@/shared/ui/form/FormError';
 import { FormField } from '@/shared/ui/form/FormField';
@@ -25,6 +26,7 @@ export function WelcomeView() {
 
   return (
     <AuthShell
+      badge={<Melos act="sign" text={name.trim()} />}
       title="Create your organization"
       lede="It's where your team's posts and updates live."
       alt={<SignOutButton />}

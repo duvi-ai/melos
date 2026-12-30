@@ -1,0 +1,240 @@
+.actor {
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.actor[data-act='sign'],
+.actor[data-act='cheer'] {
+  padding-top: 3.625rem;
+}
+
+.actor[data-held] {
+  cursor: grabbing;
+}
+
+.actor[data-act='leave'] {
+  pointer-events: none;
+  animation: leave var(--motion-duration-act) ease-in forwards;
+}
+
+.actor[data-act='sent'] {
+  animation: arrive var(--motion-duration-act) ease-out;
+}
+
+.logo {
+  display: block;
+  width: 6.5rem;
+  height: 6.5rem;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+.actor[data-act='cheer'] .logo {
+  animation: hop var(--motion-duration-act) ease-in-out;
+}
+
+.body {
+  fill: var(--color-accent);
+}
+
+.face {
+  fill: var(--color-paper-0);
+  transition: transform var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.face path {
+  fill: none;
+  stroke: var(--color-paper-0);
+  stroke-width: 5.1;
+  stroke-linecap: round;
+}
+
+.calm ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink var(--motion-duration-blink) infinite;
+}
+
+.face .laugh {
+  fill: var(--color-paper-0);
+  stroke: none;
+}
+
+.glad,
+.gasp,
+.actor[data-act='sent'] .calm,
+.actor[data-act='cheer'] .calm,
+.actor[data-held] .calm path {
+  opacity: 0;
+}
+
+.actor[data-act='sent'] .glad,
+.actor[data-act='cheer'] .glad,
+.actor[data-held] .gasp {
+  opacity: 1;
+}
+
+.actor[data-held] .laugh {
+  opacity: 0;
+}
+
+.mail,
+.key,
+.sign,
+.pole,
+.badge,
+.note {
+  position: absolute;
+  pointer-events: none;
+}
+
+.mail {
+  bottom: 0;
+  left: calc(50% + 1.625rem);
+  width: 3.625rem;
+  transform: rotate(9deg);
+}
+
+.mail path {
+  fill: var(--color-bg-raised);
+  stroke: var(--color-text-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.key {
+  bottom: var(--space-2);
+  left: calc(50% + 2.125rem);
+  width: 3.125rem;
+  transform: rotate(-24deg);
+}
+
+.key path {
+  fill: none;
+  stroke: var(--color-warning);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sign,
+.badge {
+  left: 50%;
+  overflow: hidden;
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.sign {
+  top: 0;
+  max-width: 18rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-emphasis-width) solid var(--color-text-primary);
+  border-radius: var(--radius-ui);
+  background: var(--color-bg-raised);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-small);
+}
+
+.pole {
+  top: var(--space-8);
+  left: calc(50% - 0.125rem);
+  width: 0.25rem;
+  height: var(--space-8);
+  background: var(--color-text-primary);
+}
+
+.badge {
+  bottom: 0.75rem;
+  max-width: 5.75rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-ui);
+  background: var(--color-paper-0);
+  color: var(--color-carbon-950);
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-small);
+}
+
+.note {
+  top: 50%;
+  left: 50%;
+  color: var(--color);
+  font-size: var(--font-size-heading-medium);
+  opacity: 0;
+  animation: burst calc(var(--motion-duration-act) * 2.5) ease-out;
+}
+
+@keyframes blink {
+  0%,
+  96%,
+  100% {
+    transform: none;
+  }
+  98% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes leave {
+  22% {
+    transform: translateX(-1.625rem) skewX(8deg);
+  }
+  60% {
+    transform: translate(28vw, -1rem) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(60vw) skewX(-12deg);
+  }
+}
+
+@keyframes arrive {
+  0% {
+    transform: translateX(-60vw) skewX(-12deg);
+  }
+  75% {
+    transform: translateX(1.125rem) skewX(7deg);
+  }
+}
+
+@keyframes hop {
+  18% {
+    transform: scale(1.1, 0.86);
+  }
+  45% {
+    transform: translateY(-1.375rem) scale(0.95, 1.06);
+  }
+  72% {
+    transform: scale(1.07, 0.92);
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.3), calc(var(--y) + 12rem))
+      rotate(calc(var(--turn) * 1.5));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actor {
+    cursor: default;
+    touch-action: auto;
+  }
+}

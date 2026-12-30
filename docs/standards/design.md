@@ -21,10 +21,18 @@ The logo is an m with a face. It is the agent people work with, so it is friendl
 
 - The blue is `#1069cf`, and the face is white. On that blue, swap them.
 - Use the 3D one only at 100 pixels and up.
-- Keep a quarter of its width free around it. Never stretch, tilt or outline it, or give it another face.
+- Keep a quarter of its width free around it. Never stretch, tilt or outline it, or give it another face. The one that comes to life, below, is the exception.
 - Inside the app, the menu shows the organization's name, not our logo.
 
 [TRADEMARK.md](https://github.com/duvi-ai/melos/blob/main/TRADEMARK.md) says who may use it.
+
+## The m comes to life
+
+While people sign in and set up, `Melos` from `shared/ui/brand` acts out the step: it carries the email away, holds the key, holds up a sign with the organization's name, wears a name badge, and cheers once at the end. It looks where you type or point, and you can grab it.
+
+- Only there. In the app people work, and a face that moves gets in the way.
+- It never holds up a step for longer than its run with the email, and no information is only in the picture. Screen readers skip it.
+- With Reduce Motion on it stands still and can't be grabbed.
 
 ## Emails
 
@@ -158,7 +166,7 @@ After an action the focus stays where it was. After a delete it goes to the next
 
 ## Movement
 
-Movement explains a change and never decorates: colours 140 ms, the switch 150 ms, the menu on a phone 180 ms. With Reduce Motion on, all of it stops.
+Movement explains a change and never decorates, except for [the m](#the-m-comes-to-life): colours 140 ms, the switch 150 ms, the menu on a phone 180 ms. With Reduce Motion on, all of it stops.
 
 ## Words
 

@@ -21,7 +21,8 @@ This is the biggest screen. Two pull requests are fine: the list and the editor 
 5. **Comments:** on the post or on selected words, Done, and the finished ones folded away. Pressing one marks its words.
 6. **History:** every version and event, what changed, Restore.
 7. **Someone else's post:** the same page, to read and comment.
-8. **The bell** in the sidebar, and `O/bell`.
+8. **The welcome:** keep the `Melos` that `/write?welcome` shows once, right after setup.
+9. **The bell** in the sidebar, and `O/bell`.
 
 ## Traps
 

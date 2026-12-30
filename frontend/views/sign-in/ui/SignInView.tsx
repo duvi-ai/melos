@@ -12,11 +12,12 @@ import {
 import { unpack } from '@/shared/api/action';
 import { useRequest } from '@/shared/lib/use-request';
 import { Button } from '@/shared/ui/action/Button';
+import { Melos } from '@/shared/ui/brand/Melos';
 import { Form } from '@/shared/ui/form/Form';
 import { FormError } from '@/shared/ui/form/FormError';
 import { FormField } from '@/shared/ui/form/FormField';
 import { SubmitButton } from '@/shared/ui/form/SubmitButton';
-import { AuthShell, StatusBadge } from '@/widgets/auth-shell';
+import { AuthShell } from '@/widgets/auth-shell';
 
 export function SignInView({ nextPath }: { nextPath: string | null }) {
   const token = useHashToken();
@@ -44,6 +45,7 @@ function ConfirmSignIn({ token }: { token: string }) {
 
   return (
     <AuthShell
+      badge={<Melos act="key" />}
       title="Sign in to Melos"
       lede="One press and you're in."
       alt={
@@ -64,7 +66,7 @@ function ConfirmSignIn({ token }: { token: string }) {
 
 function RequestLink({ nextPath }: { nextPath: string | null }) {
   const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
+  const [step, setStep] = useState<'mail' | 'leave' | 'sent'>('mail');
   const { pending, error, run, clear } = useRequest();
 
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -73,17 +75,19 @@ function RequestLink({ nextPath }: { nextPath: string | null }) {
       async () => unpack(await requestSignInLink(email, nextPath)),
       'Unable to send a sign-in link. Try again.',
     );
-    if (result.ok) setSent(true);
+    if (result.ok) setStep('leave');
   }
 
-  if (sent)
+  const melos = <Melos act={step} onLeft={() => setStep('sent')} />;
+
+  if (step === 'sent')
     return (
       <AuthShell
-        badge={<StatusBadge tone="ok" />}
+        badge={melos}
         title="Check your email"
         lede={`If ${email} has an account, a sign-in link is on its way. It works once, for 15 minutes.`}
         alt={
-          <Button variant="quiet" size="small" onClick={() => setSent(false)}>
+          <Button variant="quiet" size="small" onClick={() => setStep('mail')}>
             Use another email
           </Button>
         }
@@ -92,6 +96,7 @@ function RequestLink({ nextPath }: { nextPath: string | null }) {
 
   return (
     <AuthShell
+      badge={melos}
       title="Sign in to Melos"
       lede="We'll email you a link. No password needed."
     >
@@ -109,7 +114,9 @@ function RequestLink({ nextPath }: { nextPath: string | null }) {
           }}
         />
         {error && <FormError message={error} />}
-        <SubmitButton pending={pending}>Send sign-in link</SubmitButton>
+        <SubmitButton pending={pending || step === 'leave'}>
+          Send sign-in link
+        </SubmitButton>
       </Form>
     </AuthShell>
   );
