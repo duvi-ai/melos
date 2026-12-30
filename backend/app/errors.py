@@ -34,7 +34,10 @@ def install_error_handlers(app: FastAPI) -> None:
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         first = exc.errors()[0]
         field = ".".join(str(part) for part in first["loc"][1:])
-        message = f"{field}: {first['msg']}" if field else str(first["msg"])
+        if first["type"] == "value_error":
+            message = str(first["ctx"]["error"])
+        else:
+            message = f"{field}: {first['msg']}" if field else str(first["msg"])
         return _error(request, 422, "VALIDATION_FAILED", message)
 
     @app.exception_handler(HTTPException)

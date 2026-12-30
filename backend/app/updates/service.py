@@ -1,5 +1,6 @@
-from datetime import date
+from datetime import date, datetime, time, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from app.database import AsyncSession
 from app.errors import AppError
@@ -10,65 +11,44 @@ from app.oauth.models import Connection
 from app.organizations import service as orgs
 from app.updates import repository as updates_repo
 from app.updates.models import Update
-from app.users.models import User
+from app.updates.repository import UpdateRow
 
-MAX_HEADLINE_LENGTH = 160
-MAX_DETAIL_LENGTH = 600
-DUPLICATE_HOURS = 24
-DEFAULT_PAGE_LIMIT = 25
-MAX_PAGE_LIMIT = 100
+SAME_UPDATE_WITHIN = timedelta(hours=24)
 
 
 async def send(
     session: AsyncSession,
     connection: Connection,
+    *,
     feature: str,
     headline: str,
     detail: str = "",
-) -> Update:
-    if connection.removed_at is not None:
-        raise AppError("UNAUTHORIZED", "Connection is no longer active", 401)
-    cleaned_headline = headline.strip()
-    if not cleaned_headline or len(cleaned_headline) > MAX_HEADLINE_LENGTH:
-        raise AppError(
-            "VALIDATION_FAILED",
-            f"headline must be between 1 and {MAX_HEADLINE_LENGTH} characters",
-            422,
-        )
-    cleaned_detail = detail.strip()
-    if len(cleaned_detail) > MAX_DETAIL_LENGTH:
-        raise AppError(
-            "VALIDATION_FAILED",
-            f"detail must be at most {MAX_DETAIL_LENGTH} characters",
-            422,
-        )
-    organization_id = connection.organization_id
-    user_id = connection.user_id
-
+) -> tuple[Update, Feature]:
+    organization_id, user_id = connection.organization_id, connection.user_id
     await updates_repo.lock_sender(session, organization_id, user_id)
-    duplicate = await updates_repo.find_recent_duplicate(
+    same = await updates_repo.get_same_since(
         session,
         organization_id,
-        user_id=user_id,
-        headline=cleaned_headline,
-        detail=cleaned_detail,
-        hours=DUPLICATE_HOURS,
+        user_id,
+        headline=headline,
+        detail=detail,
+        since=SAME_UPDATE_WITHIN,
     )
-    if duplicate is not None:
-        return duplicate
+    if same is not None:
+        return same[0], same[1]
 
-    feature_row = await features.find_or_create(session, organization_id, feature)
-    created = await updates_repo.insert_update(
+    sent_to = await features.find_or_create(session, organization_id, feature)
+    sent = await updates_repo.insert_update(
         session,
         organization_id,
-        user_id=user_id,
+        user_id,
         connection_id=connection.id,
-        feature_id=feature_row.id,
-        headline=cleaned_headline,
-        detail=cleaned_detail,
+        feature_id=sent_to.id,
+        headline=headline,
+        detail=detail,
     )
-    events.tell_organization(session, organization_id, "update", created.id)
-    return created
+    events.tell_organization(session, organization_id, "update", sent.id)
+    return sent, sent_to
 
 
 async def list_page(
@@ -81,39 +61,33 @@ async def list_page(
     from_day: date | None = None,
     to_day: date | None = None,
     offset_id: UUID | None = None,
-    limit: int = DEFAULT_PAGE_LIMIT,
-) -> tuple[list[tuple[Update, Feature, User]], bool, UUID | None]:
-    if from_day is not None and to_day is not None and from_day > to_day:
-        raise AppError("VALIDATION_FAILED", "from must be on or before to", 422)
-    bounded_limit = max(1, min(limit, MAX_PAGE_LIMIT))
-    org = await orgs.get_organization(session, organization_id)
-    cleaned_query = query.strip() if query else None
+    limit: int,
+) -> tuple[list[UpdateRow], bool, UUID | None]:
+    if from_day and to_day and from_day > to_day:
+        raise AppError("VALIDATION_FAILED", "The first day is after the last", 422)
+    organization = await orgs.get_organization(session, organization_id)
+    zone = ZoneInfo(organization.time_zone)
     rows, has_more, next_offset_id, cursor_missing = await updates_repo.list_updates(
         session,
         organization_id,
-        time_zone=org.time_zone,
-        query=cleaned_query or None,
-        feature_ids=feature_ids or None,
-        user_ids=user_ids or None,
-        from_day=from_day,
-        to_day=to_day,
+        query=query,
+        feature_ids=feature_ids,
+        user_ids=user_ids,
+        start=datetime.combine(from_day, time.min, zone) if from_day else None,
+        end=datetime.combine(to_day + timedelta(days=1), time.min, zone) if to_day else None,
         offset_id=offset_id,
-        limit=bounded_limit,
+        limit=limit,
     )
     if cursor_missing:
         raise AppError("CURSOR_NOT_FOUND", "Page cursor was not found", 404)
     return rows, has_more, next_offset_id
 
 
-async def get(
-    session: AsyncSession,
-    organization_id: UUID,
-    update_id: UUID,
-) -> tuple[Update, Feature, User]:
-    found = await updates_repo.get_with_details(session, organization_id, update_id)
-    if found is None:
+async def get(session: AsyncSession, organization_id: UUID, update_id: UUID) -> UpdateRow:
+    row = await updates_repo.get_update(session, organization_id, update_id)
+    if row is None:
         raise AppError("UPDATE_NOT_FOUND", "Update not found", 404)
-    return found
+    return row
 
 
 async def delete(
@@ -122,11 +96,8 @@ async def delete(
     user_id: UUID,
     update_id: UUID,
 ) -> None:
-    existing = await updates_repo.get_by_id(session, organization_id, update_id)
-    if existing is None:
-        raise AppError("UPDATE_NOT_FOUND", "Update not found", 404)
-    if existing.user_id != user_id:
-        raise AppError("FORBIDDEN", "Only the sender can delete this update", 403)
-    deleted = await updates_repo.delete_update(session, organization_id, update_id)
-    if deleted:
-        events.tell_organization(session, organization_id, "update", update_id)
+    update, _, _ = await get(session, organization_id, update_id)
+    if update.user_id != user_id:
+        raise AppError("FORBIDDEN", "Only the person who sent an update can delete it", 403)
+    await updates_repo.delete_update(session, organization_id, update_id)
+    events.tell_organization(session, organization_id, "update", update_id)

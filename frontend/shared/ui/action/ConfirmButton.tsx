@@ -4,11 +4,13 @@ import { useState, type ReactNode } from 'react';
 
 import { useWrite } from '@/shared/lib/use-write';
 import { ConfirmDialog } from '../overlay/ConfirmDialog';
+import type { ButtonVariant } from './Button';
 import { PanelButton } from './PanelButton';
 import type { ErrorMessages } from '@/shared/lib/use-request';
 
 export function ConfirmButton({
   children,
+  variant = 'quiet',
   title,
   description,
   confirmLabel,
@@ -18,6 +20,7 @@ export function ConfirmButton({
   onDone,
 }: {
   children: ReactNode;
+  variant?: ButtonVariant;
   title: string;
   description: string;
   confirmLabel: string;
@@ -39,7 +42,7 @@ export function ConfirmButton({
   return (
     <>
       <PanelButton
-        variant="quiet"
+        variant={variant}
         size="small"
         onClick={() => {
           touch();

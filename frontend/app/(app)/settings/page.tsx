@@ -1,28 +1,18 @@
-import {
-  pickCurrentOrg,
-  readCurrentOrgId,
-  readMe,
-  readOrganization,
-} from '@/entities/session/server';
-import { SessionExpired } from '@/features/auth';
-import { SettingsView, timeZoneOptions } from '@/views/settings';
-
-export const dynamic = 'force-dynamic';
+import { readCurrent, readOrganization } from '@/entities/session/server';
+import { timeZoneOptions } from '@/shared/lib/time-zone';
+import { SettingsView } from '@/views/settings';
 
 export default async function SettingsPage() {
-  const me = await readMe();
-  if (!me) return <SessionExpired />;
+  const current = await readCurrent();
+  if (!current?.organization) return null;
 
-  const currentOrg = pickCurrentOrg(me.organizations, await readCurrentOrgId());
-  if (!currentOrg) return null;
-
-  const organization = await readOrganization(currentOrg.id);
-  if (!organization) return null;
+  const organization = await readOrganization(current.organization.id);
 
   return (
     <SettingsView
       key={organization.id}
       organization={organization}
+      personId={current.me.id}
       timeZones={timeZoneOptions(organization.time_zone)}
     />
   );

@@ -9,8 +9,8 @@ from fastapi import FastAPI
 from app.auth.router import router as auth_router
 from app.database import engine
 from app.errors import install_error_handlers
+from app.events import service as events
 from app.events.router import router as events_router
-from app.events.service import close_redis
 from app.features.router import router as features_router
 from app.health.router import router as health_router
 from app.organizations.router import router as organizations_router
@@ -28,7 +28,7 @@ for path in sorted(APP.glob("*/tasks.py")):
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     yield
-    await close_redis()
+    await events.close()
     await engine.dispose()
 
 

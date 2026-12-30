@@ -1,38 +1,32 @@
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import Depends
-from sqlalchemy import DateTime, event, func
+from sqlalchemy import DateTime, func
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy.orm import Session as SyncSession
 
 from app.config import get_settings
-from app.events.service import clear_pending_signals, flush_signals, mark_signals_ready
+
+AFTER_COMMIT = "after_commit"
 
 engine = create_async_engine(get_settings().database_url, pool_pre_ping=True)
-_session_maker = async_sessionmaker(engine, expire_on_commit=False)
+_begin = async_sessionmaker(engine, expire_on_commit=False).begin
 
 
-@event.listens_for(SyncSession, "after_commit")
-def _after_commit(sync_session: Any) -> None:
-    mark_signals_ready(sync_session)
-
-
-@event.listens_for(SyncSession, "after_rollback")
-def _after_rollback(sync_session: Any) -> None:
-    clear_pending_signals(sync_session)
+def after_commit(session: AsyncSession, call: Callable[[], Awaitable[None]]) -> None:
+    session.info.setdefault(AFTER_COMMIT, []).append(call)
 
 
 @asynccontextmanager
 async def transaction() -> AsyncGenerator[AsyncSession]:
-    async with _session_maker() as session:
-        async with session.begin():
-            yield session
-        await flush_signals(session)
+    async with _begin() as session:
+        yield session
+    for call in session.info.pop(AFTER_COMMIT, []):
+        await call()
 
 
 class Base(DeclarativeBase):

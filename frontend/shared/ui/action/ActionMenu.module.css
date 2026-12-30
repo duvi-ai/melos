@@ -31,6 +31,10 @@
   cursor: pointer;
 }
 
+.item[data-danger] {
+  color: var(--color-danger-text);
+}
+
 .item:hover,
 .item:focus-visible {
   background: var(--color-state-hover);
