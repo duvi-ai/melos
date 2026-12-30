@@ -9,6 +9,8 @@ What changed in each release, for people who run Melos. A new major version mean
 - `MODEL`, `MODEL_API_KEY` and `MODEL_BASE_URL` are new and can stay empty. They choose the model Melos's agent will use, from Anthropic, OpenAI, Google, OpenRouter or Ollama. Nothing uses it yet, but `python -m app.cli check-model` already says whether it works.
 - Write has your posts by week and an editor that saves as you type. If a post changes in two places at once, both texts stay and you pick one or join them. "Copy post" copies it for LinkedIn. Beside the post are Details with its day, Comments on the post or on chosen words, with replies and reactions, and History, where an older text can be restored.
 - Setting up your profile saves your time zone. Before, it stayed on UTC.
+- Deleting a post, a person or an organization stays fast when the database is large.
+- Loading more of a list works when something in it changed meanwhile, and waiting invites load in pages.
 - `docker compose ps` shows when the worker hangs or can't reach the database.
 - Someone who is already signed in goes straight into Melos instead of seeing the sign-in page.
 - The m comes to life while you sign in and set up. With Reduce Motion on it stands still.

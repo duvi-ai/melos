@@ -1,7 +1,7 @@
 from datetime import timedelta
-from uuid import UUID, uuid4
+from uuid import UUID
 
-from sqlalchemy import delete, func, select, text, update
+from sqlalchemy import delete, func, select, text, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,7 +19,6 @@ async def upsert_pending_invite(
     invited_by: UUID,
 ) -> Invite:
     statement = insert(Invite).values(
-        id=uuid4(),
         organization_id=organization_id,
         email=email,
         role=role.value,
@@ -44,13 +43,29 @@ async def upsert_pending_invite(
     return result.scalar_one()
 
 
-async def list_pending(session: AsyncSession, organization_id: UUID) -> list[Invite]:
-    result = await session.execute(
-        select(Invite)
-        .where(Invite.organization_id == organization_id, Invite.accepted_at.is_(None))
-        .order_by(Invite.created_at.desc(), Invite.id.desc())
+async def get_invite(
+    session: AsyncSession, organization_id: UUID, invite_id: UUID
+) -> Invite | None:
+    return await session.scalar(
+        select(Invite).where(Invite.organization_id == organization_id, Invite.id == invite_id)
     )
-    return list(result.scalars().all())
+
+
+async def list_pending(
+    session: AsyncSession, organization_id: UUID, *, cursor: Invite | None, limit: int
+) -> list[Invite]:
+    conditions = [Invite.organization_id == organization_id, Invite.accepted_at.is_(None)]
+    if cursor is not None:
+        conditions.append(
+            tuple_(Invite.created_at, Invite.id) < tuple_(cursor.created_at, cursor.id)
+        )
+    result = await session.scalars(
+        select(Invite)
+        .where(*conditions)
+        .order_by(Invite.created_at.desc(), Invite.id.desc())
+        .limit(limit + 1)
+    )
+    return list(result.all())
 
 
 async def delete_invite(session: AsyncSession, organization_id: UUID, invite_id: UUID) -> bool:

@@ -22,11 +22,11 @@ class Comment(Timestamped, Base):
     __tablename__ = "comments"
     __table_args__ = (
         Index(
-            "ix_comments_org_post_created_id",
-            "organization_id",
+            "ix_comments_post_org_created_id",
             "post_id",
-            text("created_at DESC"),
-            text("id DESC"),
+            "organization_id",
+            "created_at",
+            "id",
         ),
         Index(
             "ix_comments_parent_created_id",

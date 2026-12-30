@@ -1,1 +1,7 @@
-export type { Invite, InviteAccept, InviteLook } from './model/types';
+export { invitesPath } from './api/path';
+export type {
+  Invite,
+  InviteAccept,
+  InviteLook,
+  InvitePage,
+} from './model/types';

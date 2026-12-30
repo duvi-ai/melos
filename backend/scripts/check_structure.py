@@ -24,7 +24,7 @@ DOMAIN_FILES = {
 }  # fmt: skip
 ROOT_FILES = {
     "__init__.py", "main.py", "worker.py", "cli.py", "config.py", "database.py",
-    "errors.py", "schemas.py", "request_id.py",
+    "errors.py", "schemas.py", "paging.py", "request_id.py",
 }  # fmt: skip
 SQL_ROLES = {"repository", "models", "database"}
 SPLIT_ROLES = {"service", "repository"}

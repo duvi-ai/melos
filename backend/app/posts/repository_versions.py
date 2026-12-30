@@ -1,6 +1,6 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import func, select, tuple_, union_all, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -43,7 +43,6 @@ async def add_version(
     based_on: int | None,
 ) -> PostVersion:
     version = PostVersion(
-        id=uuid4(),
         organization_id=organization_id,
         post_id=post_id,
         number=number,
@@ -116,14 +115,30 @@ async def has_event_on(
     return found is not None
 
 
+async def get_entry(
+    session: AsyncSession, organization_id: UUID, post_id: UUID, entry_id: UUID
+) -> PostVersion | PostEvent | None:
+    for table in (PostVersion, PostEvent):
+        entry = await session.scalar(
+            select(table).where(
+                table.organization_id == organization_id,
+                table.post_id == post_id,
+                table.id == entry_id,
+            )
+        )
+        if entry is not None:
+            return entry
+    return None
+
+
 async def list_history(
     session: AsyncSession,
     organization_id: UUID,
     post_id: UUID,
     *,
-    offset_id: UUID | None,
+    cursor: PostVersion | PostEvent | None,
     limit: int,
-) -> tuple[list[PostVersion | PostEvent], bool, UUID | None, bool]:
+) -> list[PostVersion | PostEvent]:
     entries = union_all(
         *(
             select(table.created_at, table.id).where(
@@ -133,25 +148,18 @@ async def list_history(
         )
     ).subquery()
     statement = select(entries.c.id)
-    if offset_id is not None:
-        cursor: tuple[datetime, UUID] | None = (
-            await session.execute(
-                select(entries.c.created_at, entries.c.id).where(entries.c.id == offset_id)
-            )
-        ).one_or_none()
-        if cursor is None:
-            return [], False, None, True
-        statement = statement.where(tuple_(entries.c.created_at, entries.c.id) < tuple_(*cursor))
-    found = await session.execute(
+    if cursor is not None:
+        statement = statement.where(
+            tuple_(entries.c.created_at, entries.c.id) < tuple_(cursor.created_at, cursor.id)
+        )
+    found = await session.scalars(
         statement.order_by(entries.c.created_at.desc(), entries.c.id.desc()).limit(limit + 1)
     )
-    ids = list(found.scalars().all())
-    page = ids[:limit]
+    ids = found.all()
     by_id: dict[UUID, PostVersion | PostEvent] = {}
     for table in (PostVersion, PostEvent):
         rows = await session.scalars(
-            select(table).where(table.organization_id == organization_id, table.id.in_(page))
+            select(table).where(table.organization_id == organization_id, table.id.in_(ids))
         )
         by_id |= {row.id: row for row in rows}
-    has_more = len(ids) > limit
-    return [by_id[id] for id in page], has_more, page[-1] if has_more else None, False
+    return [by_id[id] for id in ids]

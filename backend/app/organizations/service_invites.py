@@ -12,6 +12,7 @@ from app.organizations import repository as orgs_repo
 from app.organizations import repository_invites as invites_repo
 from app.organizations import service as orgs
 from app.organizations.models import Invite, Membership, Organization, Role
+from app.paging import check_cursor, cut_page
 from app.users import service as users
 from app.users.models import User
 
@@ -23,8 +24,14 @@ def build_invite_url(token: str) -> str:
     return f"{get_settings().public_url}/join#token={token}"
 
 
-async def list_pending_invites(session: AsyncSession, organization_id: UUID) -> list[Invite]:
-    return await invites_repo.list_pending(session, organization_id)
+async def list_pending_invites(
+    session: AsyncSession, organization_id: UUID, *, offset_id: UUID | None, limit: int
+) -> tuple[list[Invite], bool, UUID | None]:
+    cursor = None
+    if offset_id is not None:
+        cursor = check_cursor(await invites_repo.get_invite(session, organization_id, offset_id))
+    rows = await invites_repo.list_pending(session, organization_id, cursor=cursor, limit=limit)
+    return cut_page(rows, limit, lambda invite: invite.id)
 
 
 async def create_invite(

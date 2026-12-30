@@ -1,4 +1,4 @@
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import exists, func, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -30,7 +30,7 @@ async def insert_if_missing(
 ) -> User:
     statement = (
         insert(User)
-        .values(id=uuid4(), email=email, name=name, time_zone=time_zone)
+        .values(email=email, name=name, time_zone=time_zone)
         .on_conflict_do_nothing(index_elements=["email"])
         .returning(User)
     )

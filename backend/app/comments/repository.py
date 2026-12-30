@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import ColumnElement, Select, delete, func, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
@@ -21,9 +21,7 @@ def _select_rows(*conditions: ColumnElement[bool]) -> Select[Comment, User]:
 async def add_comment(
     session: AsyncSession, organization_id: UUID, post_id: UUID, user_id: UUID, **values: Any
 ) -> UUID:
-    comment = Comment(
-        id=uuid4(), organization_id=organization_id, post_id=post_id, user_id=user_id, **values
-    )
+    comment = Comment(organization_id=organization_id, post_id=post_id, user_id=user_id, **values)
     session.add(comment)
     await session.flush()
     return comment.id
@@ -51,37 +49,42 @@ async def keep_comment(session: AsyncSession, organization_id: UUID, comment_id:
     ) is not None
 
 
+async def get_thread(
+    session: AsyncSession, organization_id: UUID, post_id: UUID, thread_id: UUID
+) -> Comment | None:
+    return await session.scalar(
+        select(Comment).where(
+            Comment.organization_id == organization_id,
+            Comment.post_id == post_id,
+            Comment.parent_id.is_(None),
+            Comment.id == thread_id,
+        )
+    )
+
+
 async def list_threads(
     session: AsyncSession,
     organization_id: UUID,
     post_id: UUID,
     *,
-    offset_id: UUID | None = None,
+    cursor: Comment | None,
     limit: int,
-) -> tuple[list[CommentRow], bool, UUID | None, bool]:
+) -> list[CommentRow]:
     conditions = [
         Comment.organization_id == organization_id,
         Comment.post_id == post_id,
         Comment.parent_id.is_(None),
     ]
-    if offset_id is not None:
-        cursor = (
-            await session.execute(
-                select(Comment.created_at, Comment.id).where(*conditions, Comment.id == offset_id)
-            )
-        ).one_or_none()
-        if cursor is None:
-            return [], False, None, True
-        conditions.append(tuple_(Comment.created_at, Comment.id) < tuple_(*cursor))
+    if cursor is not None:
+        conditions.append(
+            tuple_(Comment.created_at, Comment.id) < tuple_(cursor.created_at, cursor.id)
+        )
     result = await session.execute(
         _select_rows(*conditions)
         .order_by(Comment.created_at.desc(), Comment.id.desc())
         .limit(limit + 1)
     )
-    rows = [(row[0], row[1]) for row in result.all()]
-    has_more = len(rows) > limit
-    page = rows[:limit]
-    return page, has_more, page[-1][0].id if has_more else None, False
+    return [(row[0], row[1]) for row in result.all()]
 
 
 async def list_replies(
@@ -130,7 +133,6 @@ async def add_reaction(
     added = await session.scalar(
         insert(CommentReaction)
         .values(
-            id=uuid4(),
             organization_id=organization_id,
             comment_id=comment_id,
             user_id=user_id,

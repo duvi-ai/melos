@@ -89,7 +89,8 @@ class Membership(Timestamped, Base):
             name="ck_memberships_role",
         ),
         UniqueConstraint("organization_id", "user_id", name="uq_memberships_org_user"),
-        Index("ix_memberships_org_created_id", "organization_id", "created_at", "id"),
+        Index("ix_memberships_org_created_user", "organization_id", "created_at", "user_id"),
+        Index("ix_memberships_team", "team_id"),
         Index("ix_memberships_user_id", "user_id"),
     )
 
@@ -127,6 +128,7 @@ class Invite(Timestamped, Base):
             name="ck_invites_role",
         ),
         UniqueConstraint("token_hash", name="uq_invites_token_hash"),
+        Index("ix_invites_team", "team_id"),
         Index(
             "uq_invites_org_email_pending",
             "organization_id",

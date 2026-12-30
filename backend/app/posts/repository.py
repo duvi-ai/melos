@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import (
     ColumnElement,
@@ -91,7 +91,6 @@ async def add_post(
     feature_id: UUID | None,
 ) -> Post:
     post = Post(
-        id=uuid4(),
         organization_id=organization_id,
         user_id=user_id,
         topic=topic,
@@ -195,27 +194,16 @@ async def list_posts(
     organization_id: UUID,
     filters: PostFilters,
     *,
-    offset_id: UUID | None = None,
+    cursor: Post | None,
     limit: int,
-) -> tuple[list[PostRow], bool, UUID | None, bool]:
+) -> list[PostRow]:
     conditions = _filter(organization_id, filters)
-    if offset_id is not None:
-        cursor = (
-            await session.execute(
-                select(Post.created_at, Post.id).where(*conditions, Post.id == offset_id)
-            )
-        ).one_or_none()
-        if cursor is None:
-            return [], False, None, True
-        conditions.append(tuple_(Post.created_at, Post.id) < tuple_(*cursor))
-
+    if cursor is not None:
+        conditions.append(tuple_(Post.created_at, Post.id) < tuple_(cursor.created_at, cursor.id))
     result = await session.execute(
         _select_rows(*conditions).order_by(Post.created_at.desc(), Post.id.desc()).limit(limit + 1)
     )
-    rows = _to_rows(result)
-    has_more = len(rows) > limit
-    page = rows[:limit]
-    return page, has_more, page[-1][0].id if has_more else None, False
+    return _to_rows(result)
 
 
 async def list_by_ids(

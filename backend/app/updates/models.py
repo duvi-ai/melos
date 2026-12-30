@@ -26,12 +26,13 @@ class Update(Timestamped, Base):
             text("id DESC"),
         ),
         Index(
-            "ix_updates_org_feature_created_id",
-            "organization_id",
+            "ix_updates_feature_org_created_id",
             "feature_id",
-            text("created_at DESC"),
-            text("id DESC"),
+            "organization_id",
+            "created_at",
+            "id",
         ),
+        Index("ix_updates_connection", "connection_id"),
         Index(
             "ix_updates_org_user_created_id",
             "organization_id",

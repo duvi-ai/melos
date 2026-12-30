@@ -1,5 +1,5 @@
 from datetime import timedelta
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import ColumnElement, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,7 +32,6 @@ async def insert_connection(
     client_id: str | None = None,
 ) -> Connection:
     connection = Connection(
-        id=uuid4(),
         organization_id=organization_id,
         user_id=user_id,
         name=name,
