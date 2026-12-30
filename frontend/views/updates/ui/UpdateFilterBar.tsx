@@ -9,7 +9,7 @@ import { UPDATE_DAYS, type UpdateFilters } from '@/entities/update';
 import { DATE_RANGE_PRESET_SHORT_LABELS } from '@/shared/lib/date-range';
 import { withSearchParams } from '@/shared/lib/search-param';
 import { SearchField } from '@/shared/ui/data/SearchField';
-import { FilterSelect } from '@/shared/ui/field/FilterSelect';
+import { Select } from '@/shared/ui/field/Select';
 import styles from './updates.module.css';
 
 export function UpdateFilterBar({
@@ -40,8 +40,7 @@ export function UpdateFilterBar({
       <SearchField label="Search updates" />
       <div className={styles.menus}>
         {(features.length > 1 || filters.featureId) && (
-          <FilterSelect
-            boxed
+          <Select
             aria-label="Feature"
             value={filters.featureId ?? ''}
             onChange={(event) => pick('feature', event.target.value)}
@@ -52,11 +51,10 @@ export function UpdateFilterBar({
                 {name}
               </option>
             ))}
-          </FilterSelect>
+          </Select>
         )}
         {others.length > 0 && !members.has_more && (
-          <FilterSelect
-            boxed
+          <Select
             aria-label="Person"
             value={filters.personId ?? ''}
             onChange={(event) => pick('person', event.target.value)}
@@ -68,10 +66,9 @@ export function UpdateFilterBar({
                 {name}
               </option>
             ))}
-          </FilterSelect>
+          </Select>
         )}
-        <FilterSelect
-          boxed
+        <Select
           aria-label="Days"
           value={filters.days ?? ''}
           onChange={(event) => pick('days', event.target.value)}
@@ -82,7 +79,7 @@ export function UpdateFilterBar({
               {DATE_RANGE_PRESET_SHORT_LABELS[days]}
             </option>
           ))}
-        </FilterSelect>
+        </Select>
       </div>
     </div>
   );
