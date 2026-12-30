@@ -4,6 +4,7 @@ import sys
 from pydantic import ValidationError
 
 from app.auth.schemas import LinkRequestIn
+from app.clients.model import trial
 from app.database import engine, transaction
 from app.jobs import service as jobs
 from app.jobs.errors import Blocked, Outside, TryLater
@@ -68,15 +69,26 @@ async def reembed() -> int:
     return 0
 
 
+async def check_model() -> int:
+    all_work = True
+    async for works, line in trial.run():
+        all_work = all_work and works
+        sys.stdout.write(f"{line}\n")
+    return 0 if all_work else 1
+
+
 def main(argv: list[str]) -> int:
     if argv == ["jobs"]:
         return asyncio.run(show_jobs())
     if argv == ["reembed"]:
         return asyncio.run(reembed())
+    if argv == ["check-model"]:
+        return asyncio.run(check_model())
     if len(argv) == 3 and argv[0] == "create-owner":
         return asyncio.run(create_owner(argv[1], argv[2]))
     sys.stderr.write(
-        "Usage: python -m app.cli <jobs | reembed | create-owner EMAIL ORGANIZATION>\n"
+        "Usage: python -m app.cli "
+        "<jobs | reembed | check-model | create-owner EMAIL ORGANIZATION>\n"
     )
     return 2
 

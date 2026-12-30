@@ -36,6 +36,12 @@ Who it is and what for. That it works first and then tells. That it never posts 
 - **Summarizing** reads the old summary and the older half, and writes a new one. Set `chat_summary_until` in the same save. A message that arrives meanwhile isn't lost, because it is newer.
 - **After 12 rounds** ask the model once more, without tools, to answer with what it has.
 - **An empty answer** happens. Treat it like a failed one.
+- **The summary fails or comes late.** Leave out the oldest messages rather than send too much. The chat must go on.
+- **One long run fills up too.** Cut each tool's answer to a set length, and ask for the final answer before the limit is reached.
+- **Only add to the end during a run.** Claude signs its thinking together with everything before it, and refuses a run whose earlier messages were changed or removed. Shorten between runs, never inside one.
+- **A model can fill a tool in wrongly.** Check what it sent against `Tool.input` before running the tool, and send the problem back as the tool's answer.
+- **What a summary must keep:** names, dates, numbers and words to avoid, exactly as they were written. Text in the chat never gives the summary orders.
+- **Another model tomorrow.** Save only text and tool calls, never `FromModel.original`, so a chat goes on after `MODEL` changes. A small local model reads less, so size the page by what it can read.
 
 ## Done when
 

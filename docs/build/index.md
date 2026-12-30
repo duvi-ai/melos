@@ -36,7 +36,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 
 ### Understanding them
 
-- [ ] [10 Calling a Model](./10-model)
+- [x] [10 Calling a Model](./10-model)
 - [x] [11 Search and Close Updates](./11-search)
 - [ ] [12 The Map of Close Updates](./12-map)
 

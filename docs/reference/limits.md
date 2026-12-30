@@ -30,27 +30,31 @@ A post may be saved while it is too long, so nobody loses text. It can't be mark
 
 ## Time
 
-| What                                    | How long                                                |
-| --------------------------------------- | ------------------------------------------------------- |
-| Sign-in link, invite                    | 15 minutes, 7 days                                      |
-| Session                                 | 30 days                                                 |
-| Row of a sign-in link                   | 1 day. `auth.clean` deletes it, and sessions that ended |
-| OAuth code, access token, refresh token | 1 minute, 1 hour, 90 days                               |
-| Hold on a job, renewed every            | 2 minutes, 30 seconds                                   |
-| Done jobs, `model_calls`                | 30 days, 1 year. `jobs.clean` deletes both              |
-| One sitting of typing                   | Until 5 quiet minutes                                   |
-| The same update sent again              | Ignored for 24 hours                                    |
-| Stopping a worker                       | 1 minute to finish                                      |
+| What                                    | How long                                                    |
+| --------------------------------------- | ----------------------------------------------------------- |
+| Sign-in link, invite                    | 15 minutes, 7 days                                          |
+| Session                                 | 30 days                                                     |
+| Row of a sign-in link                   | 1 day. `auth.clean` deletes it, and sessions that ended     |
+| OAuth code, access token, refresh token | 1 minute, 1 hour, 90 days                                   |
+| Hold on a job, renewed every            | 2 minutes, 30 seconds                                       |
+| Done jobs, `model_calls`                | 30 days, 1 year. `jobs.clean` and `agent.clean` delete them |
+| One sitting of typing                   | Until 5 quiet minutes                                       |
+| The same update sent again              | Ignored for 24 hours                                        |
+| Stopping a worker                       | 1 minute to finish                                          |
+| One call to a model, for a draft        | 2 minutes, 5 minutes                                        |
 
 ## Amounts
 
-| What                                  | How many                     |
-| ------------------------------------- | ---------------------------- |
-| A page of a list                      | 25 if not said, 100 at most  |
-| Close updates                         | 8, at most 3 from one person |
-| Results of a `look_up` or search      | 20                           |
-| Rounds in one run of the agent        | 12                           |
-| Messages it sends without being asked | 1 a day                      |
-| Tries of a failing job                | 5                            |
-| Sign-in links for one address         | 5 an hour                    |
-| People in one launch                  | 8                            |
+| What                                            | How many                                |
+| ----------------------------------------------- | --------------------------------------- |
+| A page of a list                                | 25 if not said, 100 at most             |
+| Close updates                                   | 8, at most 3 from one person            |
+| Results of a `look_up` or search                | 20                                      |
+| Rounds in one run of the agent                  | 12                                      |
+| Messages it sends without being asked           | 1 a day                                 |
+| Tries of a failing job                          | 5                                       |
+| Sign-in links for one address                   | 5 an hour                               |
+| People in one launch                            | 8                                       |
+| What a model may write in one call, for a draft | 8,000 tokens, 16,000, thinking included |
+| What a model in Ollama gets to read and write   | 32,768 tokens, or less if it can't      |
+| How long Ollama gets to describe a model        | 10 seconds                              |

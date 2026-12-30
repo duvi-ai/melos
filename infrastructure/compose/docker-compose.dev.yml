@@ -50,6 +50,9 @@ services:
       SMTP_PORT: 1025
       MAIL_FROM: Melos <melos@example.com>
       OWNER_EMAIL: you@example.com
+      MODEL: ${MODEL:-}
+      MODEL_API_KEY: ${MODEL_API_KEY:-}
+      MODEL_BASE_URL: ${MODEL_BASE_URL:-}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}

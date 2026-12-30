@@ -135,7 +135,7 @@ sequenceDiagram
 | `repository.py`                                         | The database. It may join another domain's table to read, never to write |
 | `clients/`                                              | The outside. It knows nothing about posts or people                      |
 
-A domain never imports `agent/` or `mcp/`. When a new chat message needs a reply, `chat/service.py` adds a job named `agent.reply`, and `agent/tasks.py` handles it.
+A domain never imports `agent/` or `mcp/`. Only `health/` may ask `agent/` how it is doing. When a new chat message needs a reply, `chat/service.py` adds a job named `agent.reply`, and `agent/tasks.py` handles it.
 
 Two services must never import each other, and a function import doesn't hide the circle. These are settled:
 

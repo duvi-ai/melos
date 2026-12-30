@@ -8,6 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from app.users.schemas import Email
 
 DEFAULT_EMBEDDING_MODEL = "local:BAAI/bge-small-en-v1.5"
+MODEL_PROVIDERS = ("anthropic", "openai", "google", "openrouter", "ollama")
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
 
@@ -25,6 +26,9 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     mail_from: str
     owner_email: Email
+    model: str = ""
+    model_api_key: str = ""
+    model_base_url: str = Field(default="", pattern=r"^(https?://\S+)?$")
     embedding_model: str = Field(default=DEFAULT_EMBEDDING_MODEL, pattern=r"^(local|openai):\S+$")
     embedding_api_key: str = ""
     embedding_base_url: str = Field(default="", pattern=r"^(https?://\S+)?$")
@@ -48,6 +52,15 @@ class Settings(BaseSettings):
             raise ValueError("PUBLIC_URL must be an https address, or http on localhost")
         return cleaned
 
+    @field_validator("model")
+    @classmethod
+    def check_model(cls, value: str) -> str:
+        provider, _, name = value.partition(":")
+        if value and (provider not in MODEL_PROVIDERS or not name or name != name.strip()):
+            known = ", ".join(MODEL_PROVIDERS)
+            raise ValueError(f"MODEL must be provider:model, with one of these providers: {known}")
+        return value
+
     @property
     def mcp_url(self) -> str:
         return f"{self.public_url}/mcp"
@@ -56,6 +69,16 @@ class Settings(BaseSettings):
     def check_smtp_sign_in(self) -> Self:
         if bool(self.smtp_username) != bool(self.smtp_password):
             raise ValueError("Set both SMTP_USERNAME and SMTP_PASSWORD, or neither")
+        return self
+
+    @model_validator(mode="after")
+    def check_model_access(self) -> Self:
+        provider = self.model.partition(":")[0]
+        if provider == "ollama" and not self.model_base_url:
+            raise ValueError("Set MODEL_BASE_URL to where Ollama runs")
+        has_access = self.model_api_key or (provider == "openai" and self.model_base_url)
+        if provider and provider != "ollama" and not has_access:
+            raise ValueError("Set MODEL_API_KEY to the provider's key")
         return self
 
     @model_validator(mode="after")

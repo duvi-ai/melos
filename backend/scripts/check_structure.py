@@ -29,7 +29,10 @@ ROOT_FILES = {
 SQL_ROLES = {"repository", "models", "database"}
 SPLIT_ROLES = {"service", "repository"}
 ACROSS_ORGANIZATIONS = "_everywhere"
-CLIENT_PACKAGES = {"aiosmtplib", "fastembed", "httpx", "langchain", "openai", "redis"}
+CLIENT_PACKAGES = {
+    "aiosmtplib", "anthropic", "fastembed", "google", "httpx", "httpx2", "langchain", "ollama",
+    "openai", "openrouter", "redis",
+}  # fmt: skip
 ALLOWED_COMMENTS = ("# pyright: ignore[", "# noqa: ", "# fmt: skip")
 
 
@@ -83,7 +86,7 @@ def check_imports(path: Path, tree: ast.AST) -> Iterator[tuple[int, str]]:
             yield line, "calls a repository. Only a service does"
         if target[2] == "models" and (role(path) in {"router", "schemas"} or folder == "mcp"):
             yield line, "imports a model. What faces outside works with schemas"
-        if target[1] in {"mcp", "agent"} and folder in DOMAINS:
+        if target[1] in {"mcp", "agent"} and folder in DOMAINS - {"health"}:
             yield line, f"imports app.{target[1]}. Domains never depend on who calls them"
 
 
