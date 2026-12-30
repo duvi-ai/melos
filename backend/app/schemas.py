@@ -13,6 +13,8 @@ from pydantic import (
 
 LINE_BREAKING = {"Cc", "Zl", "Zp"}
 MAX_TOKEN_LENGTH = 256
+MAX_WORDS = 100
+MAX_WORD_LENGTH = 60
 
 
 def _refuse_null(value: str) -> str:
@@ -27,8 +29,20 @@ def _one_line(value: str) -> str:
     return value
 
 
+def _once_each(values: list[str]) -> list[str]:
+    kept: dict[str, str] = {}
+    for value in values:
+        kept.setdefault(value.casefold(), value)
+    return list(kept.values())
+
+
 Text = Annotated[str, StringConstraints(strip_whitespace=True), AfterValidator(_refuse_null)]
 Line = Annotated[str, StringConstraints(strip_whitespace=True), AfterValidator(_one_line)]
+Words = Annotated[
+    list[Annotated[Line, Field(min_length=1, max_length=MAX_WORD_LENGTH)]],
+    Field(max_length=MAX_WORDS),
+    AfterValidator(_once_each),
+]
 Day = Annotated[date, Field(ge=date(2000, 1, 1), lt=date(2100, 1, 1))]
 Token = Annotated[str, Field(min_length=1, max_length=MAX_TOKEN_LENGTH)]
 

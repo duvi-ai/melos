@@ -26,7 +26,7 @@ flowchart LR
 | Morning check                                                                | 08:00 in the person's time zone. Looks at today and tomorrow: is everything ready? | Only if something is off |
 | Weekly plan                                                                  | Monday 09:00 in the person's time zone. Looks at the next two weeks                | Yes                      |
 
-**The quiet rule:** at most one message a day that the person didn't ask for. If the morning finds three problems, that is one message about three. Every such message says why, and offers Undo for anything it changed. A switch in Profile turns them off. The agent then still plans, in silence.
+**The quiet rule:** at most one message a day that the person didn't ask for. If the morning finds three problems, that is one message about three. Every such message says why, and offers Undo for anything it changed. If someone would rather hear less, they say so, and it becomes a note.
 
 ## What it sees
 
@@ -129,6 +129,15 @@ It asks four questions, in this order. They live in the `planning` skill, not in
 4. **Has this person posted lately?** Two posts in two days is too many.
 
 Every planned post carries a `day_reason` the person can check: "Most of your customers are off until 4 January", never "Tuesdays get 40% more views". There is no agreed best hour: [Buffer](https://buffer.com/resources/best-time-to-post-on-linkedin/) and [Sprout Social](https://sproutsocial.com/insights/best-times-to-post-on-linkedin/) disagree.
+
+### How often
+
+Nobody sets days or a number of posts. A person can't know in December what the week of 11 January will hold, and the agent can: it sees their updates, the calendar, what waits and what they said.
+
+- **It follows what they do with the drafts.** Each wake is told how many drafts wait unused and when the last one was posted. When they pile up, it plans fewer, and says why once instead of adding another.
+- **It follows what they say.** "Not on Fridays" or "one a week is enough" becomes a note, and every note is always in front of it.
+- **No work, no post.** Nothing worth telling means silence, never a filler.
+- **"Write posts for me" is a setting,** because that is consent and not a guess. Off, no wake reaches a model and nothing is planned or spent.
 
 ## How agents stay out of each other's way
 

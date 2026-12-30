@@ -13,6 +13,7 @@ export function ConfirmButton({
   children,
   label,
   variant = 'quiet',
+  size = 'small',
   title,
   description,
   confirmLabel,
@@ -24,6 +25,7 @@ export function ConfirmButton({
   children: ReactNode;
   label?: string;
   variant?: ButtonVariant;
+  size?: 'default' | 'small';
   title: string;
   description: string;
   confirmLabel: string;
@@ -54,7 +56,7 @@ export function ConfirmButton({
           {children}
         </IconButton>
       ) : (
-        <PanelButton variant={variant} size="small" onClick={ask}>
+        <PanelButton variant={variant} size={size} onClick={ask}>
           {children}
         </PanelButton>
       )}

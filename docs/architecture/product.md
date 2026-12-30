@@ -45,7 +45,7 @@ It did the work first, then told her. It asked one question, because only she kn
 | Calendar    | Everyone's planned and posted posts, by week                                     |
 | Launches    | An announcement and who tells which part                                         |
 | Updates     | The live feed. Opening an update shows the ones closest to it                    |
-| Profile     | About you, how you sound, your notes, your posting days                          |
+| Profile     | About you, how you sound, your notes                                             |
 | Connections | Your coding agents: connect, rename, remove                                      |
 | People      | Members, roles, teams and invites                                                |
 | Settings    | The organization's name, writing rules and private words                         |

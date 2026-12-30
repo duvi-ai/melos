@@ -10,7 +10,7 @@
 
 ## Build
 
-1. **Migration `0012_chat`:** `messages`, `agent_actions`, and `chat_summary`, `chat_summary_until` and `chat_opened_at` on `memberships`.
+1. **Migration `0013_chat`:** `messages`, `agent_actions`, and `chat_summary`, `chat_summary_until` and `chat_opened_at` on `memberships`.
 2. **`chat/`:** `GET` and `POST O/messages`, retry. Posting a message adds the job `agent.reply` in the same transaction, with `lock_key` `person:<organization>:<user>`.
 3. **`agent/context.py`:** the seven parts, in the order of the page. Each is its own function, and says how long it may get.
 4. **`agent/loop.py`:** call, run tools, repeat, at most 12 rounds.

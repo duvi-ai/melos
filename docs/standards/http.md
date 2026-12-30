@@ -103,4 +103,4 @@ if cursor:
 statement = statement.order_by(Update.created_at.desc(), Update.id.desc()).limit(limit + 1)
 ```
 
-Page numbers would skip or repeat items when new ones arrive. Search by meaning returns only its best matches, so it doesn't page. Neither does a range of days, which is limited by its length, nor teams and a person's own connections, which people add by hand.
+Page numbers would skip or repeat items when new ones arrive. Search by meaning returns only its best matches, so it doesn't page. Neither does a range of days, which is limited by its length, nor teams, a person's own connections, notes and voice samples, which people add by hand or have a small limit.

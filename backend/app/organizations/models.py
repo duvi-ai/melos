@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -115,6 +116,24 @@ class Membership(Timestamped, Base):
         nullable=False,
         server_default=text("''"),
         default="",
+    )
+    about: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        server_default=text("''"),
+        default="",
+    )
+    banned_words: Mapped[list[str]] = mapped_column(
+        ARRAY(Text),
+        nullable=False,
+        server_default=text("'{}'::text[]"),
+        default=list,
+    )
+    writes_posts: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        server_default=text("true"),
+        default=True,
     )
     bell_opened_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),

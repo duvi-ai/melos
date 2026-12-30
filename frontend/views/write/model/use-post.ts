@@ -6,8 +6,8 @@ import { postPath, type Post, type PostVersion } from '@/entities/post';
 import { useSignal } from '@/features/live-updates';
 import { isApiError } from '@/shared/api/api-error';
 import { apiFetch } from '@/shared/api/browser';
+import { useSaves } from '@/shared/lib/use-saves';
 import { joinTexts } from './join-texts';
-import { useSaves } from './use-saves';
 
 type Held = {
   post: Post;
@@ -110,6 +110,7 @@ export function usePost(
       await writeTopic();
       await writeText();
     },
+    'Unable to save.',
   );
 
   async function reload() {

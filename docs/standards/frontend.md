@@ -19,21 +19,21 @@ Look here before you build anything.
 | `action/`      | `Button`, `IconButton`, `LinkButton`, `ConfirmButton`, `CopyButton`, `PanelButton`, `ActionMenu`, `RowMenu`, `Segmented`                                                                             |
 | `brand/`       | `Melos`, the living m of sign-in and setup, and `MelosFace`, the still one that stands where a person has initials                                                                                   |
 | `data/`        | `Row`, `OpenRow`, `PressRow`, `DataTable`, `TableCaption`, `TableSkeletonRows`, `ListMore`, `SearchField`, `SearchEmpty`, `Avatar`, `Thumbnail`, `DateTime`, `DayDivider`, `Markdown`, `CodeSnippet` |
-| `field/`       | `Field`, `Input`, `Textarea`, `Select`, `Switch`                                                                                                                                                     |
-| `form/`        | `Form`, `FormField`, `FormError`, `SubmitButton`                                                                                                                                                     |
+| `field/`       | `Field`, `Input`, `Textarea`, `Select`, `Switch`, `WordsInput`                                                                                                                                       |
+| `form/`        | `Form`, `FormField`, `FormError`, `SubmitButton`, and the ones that save by themselves: `SavedInput`, `SavedTextarea`, `SavedWords`, `TimeZoneRow`                                                   |
 | `layout/`      | `SettingsSection` and its rows and cards, `Panel`, `Tabs`, `ThreadScroll`, `WorkspaceHeader`, `EmptyState`                                                                                           |
 | `overlay/`     | `Modal`, `Drawer`, `ConfirmDialog`, `FormDialog`, `OverlayPresence`                                                                                                                                  |
 | `status/`      | `Badge`, `Count`, `Callout`, `NoValue`, `Skeleton`, `SkeletonText`, `SkeletonControl`, `Spinner`                                                                                                     |
 
-| Elsewhere                | Has                                                                                                                                                                                                                                                      |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared/lib`             | `useWrite`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, `serial`, `diffWords`, `byDay`, `isPlainPress`, days and weeks, the clock and time zone, `format`, `safeNext`, `isUuid`, `pushSearchParams` |
-| `shared/api`             | `apiFetch` and `openEvents` for the browser, `fetchBackend` for the server, `toResult` and `unpack` for Server Actions, `cursorQuery`                                                                                                                    |
-| `shared/session`         | `fetchAsPerson`, `readSession`, `writeSession`, `clearSession`                                                                                                                                                                                           |
-| `widgets/app-shell`      | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                                                                                                                   |
-| `widgets/auth-shell`     | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                                                                                                                |
-| `features/agent-connect` | `ConnectDialog`, how to connect each coding agent                                                                                                                                                                                                        |
-| `features/chat`          | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the frame, with no data behind it yet                                                                                                                                                                   |
+| Elsewhere                | Has                                                                                                                                                                                                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/lib`             | `useWrite`, `useAutosave`, `useSaves`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, `serial`, `diffWords`, `byDay`, `isPlainPress`, days and weeks, the clock and time zone, `format`, `safeNext`, `isUuid`, `pushSearchParams` |
+| `shared/api`             | `apiFetch` and `openEvents` for the browser, `fetchBackend` for the server, `toResult` and `unpack` for Server Actions, `cursorQuery`                                                                                                                                               |
+| `shared/session`         | `fetchAsPerson`, `readSession`, `writeSession`, `clearSession`                                                                                                                                                                                                                      |
+| `widgets/app-shell`      | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                                                                                                                                              |
+| `widgets/auth-shell`     | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                                                                                                                                           |
+| `features/agent-connect` | `ConnectDialog`, how to connect each coding agent                                                                                                                                                                                                                                   |
+| `features/chat`          | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the frame, with no data behind it yet                                                                                                                                                                                              |
 
 If something is nearly right, change it for everyone or ask. Don't copy it.
 
@@ -70,6 +70,7 @@ await run(
 
 - `useWrite` stops double presses, shows the error, and refreshes the page's data.
 - The error stays beside the button that failed. Give a message of its own to a code people can do something about, such as `POST_CHANGED`.
+- A field that saves by itself is a `SavedInput`, `SavedTextarea` or `SavedWords`. They save in order, keep the text when it fails, and never replace what someone is typing.
 - Never show something as saved before it is.
 
 ## The browser and the token

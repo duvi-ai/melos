@@ -15,6 +15,7 @@ export function FormDialog({
   disabled = false,
   pending,
   error,
+  aside,
   onSubmit,
   onClose,
   children,
@@ -26,6 +27,7 @@ export function FormDialog({
   disabled?: boolean;
   pending: boolean;
   error: string | null;
+  aside?: ReactNode;
   onSubmit: () => Promise<void>;
   onClose: () => void;
   children: ReactNode;
@@ -53,6 +55,7 @@ export function FormDialog({
         {children}
         {error && <FormError message={error} />}
         <div className={formStyles.actions}>
+          {aside && <span className={formStyles.aside}>{aside}</span>}
           <PanelButton disabled={pending} onClick={close}>
             Cancel
           </PanelButton>

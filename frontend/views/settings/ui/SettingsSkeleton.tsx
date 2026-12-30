@@ -37,11 +37,23 @@ export function SettingsSkeleton() {
               </SettingRow>
             </SettingsCard>
           </SettingsGroup>
+          <SettingsGroup heading="Writing" description="For everyone's posts.">
+            <SettingsCard>
+              <SettingRow
+                label="Rules"
+                description={<SkeletonText width="16rem" size="small" />}
+              />
+              <SettingRow
+                label="Private words"
+                description={<SkeletonText width="16rem" size="small" />}
+              />
+            </SettingsCard>
+          </SettingsGroup>
           <SettingsGroup heading="Leave">
             <SettingsCard>
               <SettingRow
                 label={<SkeletonText width="9rem" />}
-                description="Your posts and updates stay here"
+                description="Your posts and updates stay here. Your notes and samples are deleted."
               >
                 <SkeletonControl width="3.5rem" size="small" />
               </SettingRow>

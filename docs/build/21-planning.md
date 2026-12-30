@@ -10,7 +10,7 @@
 ## Build
 
 1. **The `plan` tool:** book and move, with its checks.
-2. **Five wakes,** all in `agent/tasks.py`:
+2. **Four wakes,** all in `agent/tasks.py`:
 
    | Job              | Added by                                                       | First, in code                              |
    | ---------------- | -------------------------------------------------------------- | ------------------------------------------- |
@@ -18,10 +18,9 @@
    | `agent.nearby`   | A post booked or moved near theirs, on the same feature        | Is it within 2 days, and is theirs movable? |
    | `agent.morning`  | The clock, 08:00                                               | Is today's or tomorrow's post not ready?    |
    | `agent.weekly`   | The clock, Monday 09:00                                        | Do they write posts?                        |
-   | `mail.reminder`  | The clock, at their time                                       | Is a post ready for today?                  |
 
 3. **The quiet rule,** in code: at most one message a day that wasn't asked for. What is left over waits for the next message.
-4. **"Messages from Melos"** off: it plans and says nothing.
+4. **[How often](/architecture/agent#how-often):** the context says how many drafts wait unused and when the person last posted. `planning.md` says what to do with it. There is no setting.
 5. **`planning.md`,** with the four questions and good and bad reasons for a day.
 6. **Undo** for booking and moving.
 7. **Drafts are written** as soon as a post is planned with enough to say.
@@ -34,7 +33,7 @@
 - **Silence is a right answer.** The prompt must say so, or the model always finds something to say. Give it a way to end with nothing.
 - **Never move a post** with `edited_at` set, unless the person asked in this very message. The tool checks. The prompt alone won't do.
 - **A new organization** with 300 old updates must not get 300 plans. Look only at the last two weeks.
-- **People who don't write posts** are never woken.
+- **People with "Write posts for me" off** are never woken, so nothing is spent on them.
 - **Holidays:** the model knows the big ones, and the organization's rules can name more. Ask it to give the reason in words the person can check. Don't add a holiday service.
 - **Counted at once:** two wakes at the same moment could both think they are the first message today. They share the `lock_key`, so check inside the job.
 
@@ -48,6 +47,8 @@ With a real model and real updates. Move `run_at` by hand rather than wait:
 - [ ] Two people finish parts of one feature on the same day. Their posts end up apart, with different angles.
 - [ ] A post someone edited is never moved.
 - [ ] Three problems in one morning give one message.
-- [ ] The switch off: posts are planned, and nothing is said.
+- [ ] "Write posts for me" off: no wake, no plan, no message, and no call to a model.
+- [ ] Four drafts wait unused: it plans no fifth, and says why once.
+- [ ] A note says "not on Fridays" or "one a week is enough", and the plan follows it.
 - [ ] A person in Tokyo and one in Lisbon each get theirs at 08:00. Show the rows.
 - [ ] Two weeks of it for three people: list every message it sent, and ask each person which ones they'd rather not have had.

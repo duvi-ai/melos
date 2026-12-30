@@ -14,6 +14,7 @@ Every number in one place. In code, each is a constant with a name, next to what
 | Note                                                         | 280                                                                                         |
 | Chat message                                                 | 4,000                                                                                       |
 | Voice sample                                                 | 3,000 each, 5 in total                                                                      |
+| About you                                                    | 1,000                                                                                       |
 | Writing rules, facts of a launch                             | 2,000, 4,000                                                                                |
 | Names of people, organizations, teams, connections, launches | 80                                                                                          |
 | Banned words, private words                                  | 100 each, 60 characters a word                                                              |
@@ -49,17 +50,18 @@ A post may be saved while it is too long, up to 10,000 characters, so nobody los
 
 ## Amounts
 
-| What                                            | How many                                |
-| ----------------------------------------------- | --------------------------------------- |
-| A page of a list                                | 25 if not said, 100 at most             |
-| Close updates                                   | 8, at most 3 from one person            |
-| Results of a `look_up` or search                | 20                                      |
-| Rounds in one run of the agent                  | 12                                      |
-| Messages it sends without being asked           | 1 a day                                 |
-| Tries of a failing job                          | 5                                       |
-| Sign-in links for one address                   | 5 an hour                               |
-| Replies under one comment                       | 100                                     |
-| People in one launch                            | 8                                       |
-| What a model may write in one call, for a draft | 8,000 tokens, 16,000, thinking included |
-| What a model in Ollama gets to read and write   | 32,768 tokens, or less if it can't      |
-| How long Ollama gets to describe a model        | 10 seconds                              |
+| What                                                                | How many                                |
+| ------------------------------------------------------------------- | --------------------------------------- |
+| A page of a list                                                    | 25 if not said, 100 at most             |
+| Close updates                                                       | 8, at most 3 from one person            |
+| Results of a `look_up` or search                                    | 20                                      |
+| Rounds in one run of the agent                                      | 12                                      |
+| Messages it sends without being asked                               | 1 a day                                 |
+| Tries of a failing job                                              | 5                                       |
+| Sign-in links for one address                                       | 5 an hour                               |
+| Replies under one comment                                           | 100                                     |
+| Notes of one person, because the agent reads all of them every time | 100                                     |
+| People in one launch                                                | 8                                       |
+| What a model may write in one call, for a draft                     | 8,000 tokens, 16,000, thinking included |
+| What a model in Ollama gets to read and write                       | 32,768 tokens, or less if it can't      |
+| How long Ollama gets to describe a model                            | 10 seconds                              |

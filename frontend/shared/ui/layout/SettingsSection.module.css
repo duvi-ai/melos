@@ -104,6 +104,7 @@
 }
 
 .card > * + .row,
+.card > * + .item,
 .card > * + .add,
 .card .row + .row {
   border-top: var(--border-hairline-width) solid var(--color-border-soft);
@@ -113,6 +114,49 @@
   display: grid;
   gap: var(--space-4);
   padding-block: var(--space-4);
+}
+
+.item {
+  display: block;
+  width: calc(100% + 2 * var(--space-4));
+  margin-inline: calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  text-align: left;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.itemText {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.item:first-child {
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+.item:last-child {
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+}
+
+.item:hover {
+  background: var(--color-state-subtle);
+}
+
+.item:focus-visible {
+  outline: var(--border-emphasis-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--border-emphasis-width) * -1);
 }
 
 .add {
@@ -183,6 +227,7 @@
 
 .rowMeta {
   overflow-wrap: anywhere;
+  white-space: pre-line;
   font-size: var(--font-size-small);
   line-height: var(--line-height-small);
   color: var(--color-text-muted);

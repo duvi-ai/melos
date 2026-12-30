@@ -2,7 +2,7 @@
 
 Every task for version 1, in order. Each stands on the ones before it, and ends with something you can run and look at.
 
-**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People and Updates change by themselves when someone else changes them. Coding agents connect from Connections, through the browser or with a personal key, and what they finish shows up in Updates, where search also finds it by its meaning. Nothing about posts exists.
+**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People and Updates change by themselves when someone else changes them. Coding agents connect from Connections, through the browser or with a personal key, and what they finish shows up in Updates, where search also finds it by its meaning. People write, discuss and copy posts by hand on Write. Profile holds what the agent will need to know about each person, and nothing uses it yet.
 
 ## How to take one
 
@@ -45,7 +45,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 - [x] [13 Posts, Versions and Comments](./13-posts)
 - [x] [14 The Write Page](./14-write-page)
 - [ ] [15 Images and Video](./15-media)
-- [ ] [16 Profile, Voice and Notes](./16-profile)
+- [x] [16 Profile, Voice and Notes](./16-profile)
 
 **After this:** people can write, discuss and copy posts by hand.
 
