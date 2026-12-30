@@ -100,6 +100,8 @@ A metadata document is read again after a day. If the agent's website is down th
 - Browser sign-in needs HTTPS, or `localhost`.
 - The `proxy` container sends `/mcp`, `/oauth` and `/.well-known/oauth-*` to the backend, and everything else to the frontend. So there is one address, also on your laptop: `http://localhost:3000`. That matters, because an agent refuses to sign in when the address it was given and the one in the metadata differ.
 
-## Agents without metadata documents
+## Which agents we tried
+
+Browser sign-in works with Claude Code 2.1.358 and Codex 0.180.0. Both use metadata documents.
 
 We found no sign that Cursor supports metadata documents, and haven't tried it. Until someone does, Cursor connects with a personal key.
