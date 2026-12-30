@@ -4,6 +4,12 @@ What changed in each release, for people who run Melos. A new major version mean
 
 ## Unreleased
 
+### 0.5 Live updates
+
+- Added Redis (`redis:8.6.10-alpine3.23`, no disk persistence) and `REDIS_URL` to both compose files.
+- Added post-commit signals (`app/events/service.py`) and SSE stream `GET /organizations/{organization_id}/events` with 60-second access re-checks and no held DB connection.
+- Added one `EventSource` per tab (`LiveEventsProvider`) with exponential backoff reconnect and `useSignal(kind, handle)`. People refreshes automatically on `member` signals.
+
 ### 0.4 App
 
 - Added the website screens: `/sign-in`, `/join`, `/people` (with Everyone, Invites, and Teams tabs plus team assignment), `/settings` (with canonical IANA time zone dropdown), organization switcher, first-minutes setup, `AppShell` with all eight menu pages, and moved the health check page to `/status`.

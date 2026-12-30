@@ -13,6 +13,7 @@ import {
   type Role,
   type Team,
 } from '@/entities/session';
+import { useSignal } from '@/features/live-updates';
 import { apiFetch } from '@/shared/api/browser';
 import { cursorQuery } from '@/shared/api/cursor';
 import { nameInitials } from '@/shared/lib/initials';
@@ -76,6 +77,10 @@ export function PeopleView({
   const canManage = isAdminRole(currentRole);
   const isOwner = currentRole === 'owner';
   const showTeamsTab = canManage || teams.length > 0;
+
+  useSignal('member', () => {
+    router.refresh();
+  });
 
   const page = useCursorPage<Member, MemberPage>({
     first: firstMembers,

@@ -9,9 +9,18 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore")
 
     database_url: str
+    redis_url: str
     public_url: str
     smtp_url: str
     mail_from: str
+
+    @field_validator("redis_url")
+    @classmethod
+    def check_redis_url(cls, value: str) -> str:
+        parsed = urlparse(value)
+        if parsed.scheme not in {"redis", "rediss"} or not parsed.hostname:
+            raise ValueError("REDIS_URL must be a redis or rediss address")
+        return value
 
     @field_validator("public_url")
     @classmethod

@@ -11,6 +11,7 @@
   ],
   "words": [
     "aiosmtplib",
+    "appendonly",
     "Asmera",
     "astext",
     "asyncio",
@@ -26,6 +27,7 @@
     "Catamarca",
     "Chuuk",
     "conftest",
+    "datname",
     "docstrings",
     "Documenso",
     "Dramatiq",
@@ -73,6 +75,7 @@
     "pythonunbuffered",
     "qualname",
     "redoc",
+    "rediss",
     "reembed",
     "repr",
     "Riya",

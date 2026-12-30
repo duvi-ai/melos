@@ -14,6 +14,7 @@ import {
   switchOrganization,
 } from '@/features/auth';
 import { ChatPanel } from '@/features/chat';
+import { LiveEventsProvider } from '@/features/live-updates';
 import { OrganizationSwitcher } from '@/features/organization-switcher';
 import { nameInitials } from '@/shared/lib/initials';
 import { safeNext } from '@/shared/lib/safe-next';
@@ -56,35 +57,37 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const chatOpen = jar.get(CHAT_COOKIE)?.value !== 'false';
 
   return (
-    <AppShell
-      name={me.name}
-      email={me.email}
-      initials={nameInitials(me.name)}
-      brand={
-        <OrganizationSwitcher
-          current={currentOrg}
-          organizations={me.organizations}
-          onSwitch={switchOrganization}
-          onCreate={createOrganization}
-          onSignOut={signOut}
-        />
-      }
-      collapsed={collapsed}
-      chatOpen={chatOpen}
-      chat={
-        <ChatPanel
-          thread={
-            <EmptyState
-              compact
-              title="Chat is not ready yet"
-              description="Your agent arrives once drafting and chat are built."
-            />
-          }
-          composer={null}
-        />
-      }
-    >
-      {children}
-    </AppShell>
+    <LiveEventsProvider key={currentOrg.id} organizationId={currentOrg.id}>
+      <AppShell
+        name={me.name}
+        email={me.email}
+        initials={nameInitials(me.name)}
+        brand={
+          <OrganizationSwitcher
+            current={currentOrg}
+            organizations={me.organizations}
+            onSwitch={switchOrganization}
+            onCreate={createOrganization}
+            onSignOut={signOut}
+          />
+        }
+        collapsed={collapsed}
+        chatOpen={chatOpen}
+        chat={
+          <ChatPanel
+            thread={
+              <EmptyState
+                compact
+                title="Chat is not ready yet"
+                description="Your agent arrives once drafting and chat are built."
+              />
+            }
+            composer={null}
+          />
+        }
+      >
+        {children}
+      </AppShell>
+    </LiveEventsProvider>
   );
 }
