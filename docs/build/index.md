@@ -2,7 +2,7 @@
 
 Every task for version 1, in order. Each stands on the ones before it, and ends with something you can run and look at.
 
-**Today:** the website, the API and the database start and reach each other. The checks, the design kit and the frame of the app are in place. No feature exists yet.
+**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People changes by itself when someone else changes it. Coding agents connect with a personal key, send updates and search them. The website doesn't show them yet. Nothing about posts exists.
 
 ## How to take one
 

@@ -1,7 +1,14 @@
-from datetime import datetime
+from datetime import date, datetime
+from typing import Annotated
 from uuid import UUID
 
-from app.schemas import Out
+from pydantic import Field
+
+from app.schemas import Line, Out, Text
+
+Headline = Annotated[Line, Field(min_length=1, max_length=160)]
+Detail = Annotated[Text, Field(max_length=600)]
+Day = Annotated[date, Field(ge=date(2000, 1, 1), lt=date(2100, 1, 1))]
 
 
 class UpdatePersonOut(Out):

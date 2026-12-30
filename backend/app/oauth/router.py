@@ -6,10 +6,9 @@ from app.database import Session
 from app.oauth import service as oauth
 from app.oauth.schemas import (
     ConnectionCreatedOut,
-    ConnectionCreateIn,
+    ConnectionIn,
     ConnectionListOut,
     ConnectionOut,
-    ConnectionPatchIn,
 )
 from app.organizations.dependencies import CurrentMember
 from app.schemas import Data
@@ -18,11 +17,8 @@ router = APIRouter(tags=["connections"])
 
 
 @router.get("/organizations/{organization_id}/connections")
-async def list_connections(
-    session: Session,
-    member: CurrentMember,
-) -> Data[ConnectionListOut]:
-    rows = await oauth.list_for_member(session, member.organization_id, member.user_id)
+async def list_connections(session: Session, member: CurrentMember) -> Data[ConnectionListOut]:
+    rows = await oauth.list_connections(session, member.organization_id, member.user_id)
     return Data(
         data=ConnectionListOut(connections=[ConnectionOut.model_validate(row) for row in rows])
     )
@@ -32,23 +28,13 @@ async def list_connections(
 async def create_connection(
     session: Session,
     member: CurrentMember,
-    body: ConnectionCreateIn,
+    body: ConnectionIn,
 ) -> Data[ConnectionCreatedOut]:
-    connection, raw_key = await oauth.create_personal_key(
-        session,
-        member.organization_id,
-        member.user_id,
-        name=body.name,
+    connection, key = await oauth.create_key(
+        session, member.organization_id, member.user_id, body.name
     )
-    return Data(
-        data=ConnectionCreatedOut(
-            id=connection.id,
-            name=connection.name,
-            last_used_at=connection.last_used_at,
-            created_at=connection.created_at,
-            key=raw_key,
-        )
-    )
+    shown = ConnectionOut.model_validate(connection)
+    return Data(data=ConnectionCreatedOut(**shown.model_dump(), key=key))
 
 
 @router.patch("/organizations/{organization_id}/connections/{connection_id}")
@@ -56,16 +42,12 @@ async def patch_connection(
     session: Session,
     member: CurrentMember,
     connection_id: UUID,
-    body: ConnectionPatchIn,
+    body: ConnectionIn,
 ) -> Data[ConnectionOut]:
-    updated = await oauth.rename_connection(
-        session,
-        member.organization_id,
-        member.user_id,
-        connection_id,
-        name=body.name,
+    connection = await oauth.rename_connection(
+        session, member.organization_id, member.user_id, connection_id, body.name
     )
-    return Data(data=ConnectionOut.model_validate(updated))
+    return Data(data=ConnectionOut.model_validate(connection))
 
 
 @router.delete("/organizations/{organization_id}/connections/{connection_id}", status_code=204)

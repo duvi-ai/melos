@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { backendUrl } from '@/shared/config/env';
+import { readEnvelope } from './envelope';
 
 export async function callBackend(
   path: string,
@@ -13,4 +14,11 @@ export async function callBackend(
     headers,
     cache: 'no-store',
   });
+}
+
+export async function fetchBackend<T>(
+  path: string,
+  init?: RequestInit & { token?: string },
+): Promise<T> {
+  return readEnvelope<T>(await callBackend(path, init));
 }

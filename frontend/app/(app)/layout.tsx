@@ -2,84 +2,67 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import {
-  pickCurrentOrg,
-  readCurrentOrgId,
-  readMe,
-} from '@/entities/session/server';
-import {
-  createOrganization,
-  SessionExpired,
-  signOut,
-  switchOrganization,
-} from '@/features/auth';
+import { readCurrent } from '@/entities/session/server';
+import { SessionExpired } from '@/features/auth';
 import { ChatPanel } from '@/features/chat';
-import { LiveEventsProvider } from '@/features/live-updates';
-import { OrganizationSwitcher } from '@/features/organization-switcher';
-import { nameInitials } from '@/shared/lib/initials';
+import { LiveUpdates } from '@/features/live-updates';
 import { safeNext } from '@/shared/lib/safe-next';
 import { readSession } from '@/shared/session';
 import { EmptyState } from '@/shared/ui/layout/EmptyState';
-import { AppShell, CHAT_COOKIE, SIDEBAR_COOKIE } from '@/widgets/app-shell';
 import { ProfileSetupView, WelcomeView } from '@/views/welcome';
+import {
+  AppShell,
+  CHAT_COOKIE,
+  OrganizationSwitcher,
+  SIDEBAR_COOKIE,
+} from '@/widgets/app-shell';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const session = await readSession();
-  if (!session) {
-    const requestHeaders = await headers();
-    const nextPath = safeNext(requestHeaders.get('x-melos-path'));
-    redirect(
-      nextPath ? `/sign-in?next=${encodeURIComponent(nextPath)}` : '/sign-in',
-    );
+  if (!(await readSession())) {
+    const next = safeNext((await headers()).get('x-melos-path'));
+    redirect(next ? `/sign-in?next=${encodeURIComponent(next)}` : '/sign-in');
   }
 
-  const me = await readMe();
-  if (!me) return <SessionExpired />;
+  const current = await readCurrent();
+  if (!current) return <SessionExpired />;
 
-  const preferredOrgId = await readCurrentOrgId();
-  const currentOrg = pickCurrentOrg(me.organizations, preferredOrgId);
-  if (!currentOrg) return <WelcomeView />;
+  const { me, organization } = current;
+  if (!organization) return <WelcomeView />;
 
-  if (!currentOrg.job_title.trim()) {
+  if (me.organizations.every(({ job_title }) => !job_title))
     return (
       <ProfileSetupView
-        organizationId={currentOrg.id}
-        userId={me.id}
+        organizationId={organization.id}
+        personId={me.id}
         initialName={me.name}
       />
     );
-  }
 
   const jar = await cookies();
-  const collapsed = jar.get(SIDEBAR_COOKIE)?.value === 'true';
-  const chatOpen = jar.get(CHAT_COOKIE)?.value !== 'false';
 
   return (
-    <LiveEventsProvider key={currentOrg.id} organizationId={currentOrg.id}>
+    <LiveUpdates key={organization.id} organizationId={organization.id}>
       <AppShell
+        personId={me.id}
         name={me.name}
-        email={me.email}
-        initials={nameInitials(me.name)}
+        detail={organization.job_title || me.email}
         brand={
           <OrganizationSwitcher
-            current={currentOrg}
+            current={organization}
             organizations={me.organizations}
-            onSwitch={switchOrganization}
-            onCreate={createOrganization}
-            onSignOut={signOut}
           />
         }
-        collapsed={collapsed}
-        chatOpen={chatOpen}
+        collapsed={jar.get(SIDEBAR_COOKIE)?.value === 'true'}
+        chatOpen={jar.get(CHAT_COOKIE)?.value === 'true'}
         chat={
           <ChatPanel
             thread={
               <EmptyState
                 compact
-                title="Chat is not ready yet"
-                description="Your agent arrives once drafting and chat are built."
+                title="Your agent isn't here yet"
+                description="This is where you'll talk to it about your posts."
               />
             }
             composer={null}
@@ -88,6 +71,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       >
         {children}
       </AppShell>
-    </LiveEventsProvider>
+    </LiveUpdates>
   );
 }

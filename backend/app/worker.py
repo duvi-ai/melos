@@ -5,6 +5,7 @@ from importlib import import_module
 from pathlib import Path
 
 from app.database import engine
+from app.events import service as events
 from app.jobs import runner
 
 logger = logging.getLogger(__name__)
@@ -37,6 +38,7 @@ async def main() -> None:
     try:
         await runner.run(stop)
     finally:
+        await events.close()
         await engine.dispose()
         logger.info("worker stopped")
 

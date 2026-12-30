@@ -25,6 +25,7 @@ class CommentOut(Out):
 ```
 
 - **In:** extend `Body`. It refuses unknown fields and trims spaces. Set a length on every string and a limit on every list, from [Limits](/reference/limits).
+- **Names, titles and addresses** are a `Line`, which refuses line breaks. One in the subject of an email would stop it from being sent. Text in a query is a `Text`.
 - **Out:** extend `Out`. List the fields one by one. Never return a model, or a column added later leaks.
 - **Post text is the exception to trimming:** its line breaks and spaces are the person's.
 - Fields are `snake_case`, in the API and in the frontend's types.

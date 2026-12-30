@@ -21,15 +21,15 @@ Look here before you build anything.
 | `field/`       | `Field`, `Input`, `Textarea`, `Select`, `FilterSelect`, `Switch`                                                                                                                                     |
 | `form/`        | `Form`, `FormField`, `FormError`, `SubmitButton`                                                                                                                                                     |
 | `layout/`      | `SettingsSection` and its rows and cards, `Panel`, `Tabs`, `ThreadScroll`, `WorkspaceHeader`, `EmptyState`                                                                                           |
-| `overlay/`     | `Modal`, `Drawer`, `ConfirmDialog`                                                                                                                                                                   |
+| `overlay/`     | `Modal`, `Drawer`, `ConfirmDialog`, `FormDialog`, `OverlayPresence`                                                                                                                                  |
 | `status/`      | `Badge`, `Count`, `Callout`, `NoValue`, `Skeleton`, `SkeletonText`, `SkeletonControl`, `Spinner`                                                                                                     |
 
 | Elsewhere            | Has                                                                                                                                                        |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `shared/lib`         | `useWrite`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, the clock and time zone, `format`, `safeNext` |
-| `shared/api`         | `apiFetch` and `openEvents` for the browser, `callBackend` for the server, `cursorQuery`                                                                   |
-| `shared/session`     | `readSession`, `writeSession`, `clearSession`                                                                                                              |
-| `widgets/app-shell`  | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationBrand`, the sidebar and its keys                                                                        |
+| `shared/api`         | `apiFetch` and `openEvents` for the browser, `fetchBackend` for the server, `toResult` and `unpack` for Server Actions, `cursorQuery`                      |
+| `shared/session`     | `fetchAsPerson`, `readSession`, `writeSession`, `clearSession`                                                                                             |
+| `widgets/app-shell`  | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                     |
 | `widgets/auth-shell` | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                  |
 | `features/chat`      | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the frame, with no data behind it yet                                                                     |
 
@@ -46,7 +46,9 @@ export async function UpdatesPage() {
 }
 ```
 
-`readUpdates` lives in `entities/update/api/`, starts with `import 'server-only'`, and uses `callBackend` with the session's token. Two reads that don't need each other run together with `Promise.all`.
+`readUpdates` lives in `entities/update/api/`, starts with `import 'server-only'`, and uses `fetchAsPerson`, which adds the session's token. Two reads that don't need each other run together with `Promise.all`.
+
+The page and the layout both call `readCurrent()` for the person and their organization. It asks the backend once per request.
 
 The list then keeps going in the browser with `useCursorPage`, and `ListMore` loads the next page when it scrolls into view.
 
@@ -74,7 +76,7 @@ Everything goes to `/api/backend/...` on the same site. The route there adds the
 
 ## Live updates
 
-One `openEvents` in the app shell listens for the whole app. On a signal, the list it belongs to calls `revalidate()`. Nothing polls. `onOpen` runs at the first connection and at every one after it. Load again there, because signals were missed.
+`LiveUpdates` in the app shell holds the one connection. A page listens with `useSignal(kind, handle)`, and the list it belongs to calls `revalidate()`. Nothing polls. When the connection comes back, `LiveUpdates` loads the page again, because signals were missed. A new kind goes into `KINDS` and into the table in [Live Updates](/architecture/live-updates).
 
 ## Styles
 

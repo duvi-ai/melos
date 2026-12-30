@@ -4,17 +4,13 @@ from uuid import UUID
 
 from pydantic import Field
 
-from app.schemas import Body, Out
+from app.schemas import Body, Line, Out
 
 MAX_CONNECTION_NAME_LENGTH = 80
 
 
-class ConnectionCreateIn(Body):
-    name: Annotated[str, Field(min_length=1, max_length=MAX_CONNECTION_NAME_LENGTH)]
-
-
-class ConnectionPatchIn(Body):
-    name: Annotated[str, Field(min_length=1, max_length=MAX_CONNECTION_NAME_LENGTH)]
+class ConnectionIn(Body):
+    name: Annotated[Line, Field(min_length=1, max_length=MAX_CONNECTION_NAME_LENGTH)]
 
 
 class ConnectionOut(Out):

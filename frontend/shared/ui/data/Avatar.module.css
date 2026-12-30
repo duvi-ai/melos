@@ -1,36 +1,57 @@
 .avatar {
-  position: relative;
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: var(--radius-round);
-  background: var(--color-bg-high);
-  color: var(--color-text-muted);
-}
-
-.initials {
+  background: var(--color-person-1);
+  color: var(--color-person-text);
   font-size: var(--font-size-small);
   line-height: 1;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }
 
-.fallback {
-  display: grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
+.avatar[data-color='2'] {
+  background: var(--color-person-2);
 }
 
-.badge {
-  position: absolute;
-  inset-block-end: -0.125rem;
-  inset-inline-end: -0.125rem;
-  display: grid;
-  place-items: center;
-  width: 1.125rem;
-  height: 1.125rem;
-  border-radius: var(--radius-round);
-  background: var(--color-bg-plane);
+.avatar[data-color='3'] {
+  background: var(--color-person-3);
+}
+
+.avatar[data-color='4'] {
+  background: var(--color-person-4);
+}
+
+.avatar[data-color='5'] {
+  background: var(--color-person-5);
+}
+
+.avatar[data-color='6'] {
+  background: var(--color-person-6);
+}
+
+.avatar[data-color='7'] {
+  background: var(--color-person-7);
+}
+
+.avatar[data-color='8'] {
+  background: var(--color-person-8);
+}
+
+.avatar[data-color='9'] {
+  background: var(--color-person-9);
+}
+
+.avatar[data-color='10'] {
+  background: var(--color-person-10);
+}
+
+.avatar[data-color='11'] {
+  background: var(--color-person-11);
+}
+
+.avatar[data-color='12'] {
+  background: var(--color-person-12);
 }
