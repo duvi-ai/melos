@@ -119,6 +119,7 @@ Hover and press change the colour, never the size or place.
 - Name and time on one line, the words under them. Nothing else, until you point at it.
 - React, Done and "More" are small icons in the corner. They appear when you point at a comment or reach it with the keyboard, and are always there on touch. Change and Delete are under "More".
 - All reactions on a comment share one soft pill with one count. It names the people when you point at it, and pressing it opens the five to choose from. No row of outlined pills, and no pill without a reaction.
+- The field for a new comment stays at the bottom edge, on phones too, and the newest comment is right above it, as in the chat. Older ones load upwards, and finished ones are folded away at the top.
 - Pressing a card marks its words in the post and opens the field for a reply inside it. There is no Reply button.
 
 **The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen.
