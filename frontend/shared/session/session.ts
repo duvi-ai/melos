@@ -6,6 +6,15 @@ import { publicUrl } from '@/shared/config/env';
 import { seal, unseal } from './seal';
 import { SESSION_COOKIE, type Session } from './session-types';
 
+export function cookieOptions() {
+  return {
+    httpOnly: true,
+    secure: publicUrl().startsWith('https://'),
+    sameSite: 'lax',
+    path: '/',
+  } as const;
+}
+
 export async function readSession(): Promise<Session | null> {
   const sealed = (await cookies()).get(SESSION_COOKIE)?.value;
   return sealed ? unseal(sealed) : null;
@@ -13,10 +22,7 @@ export async function readSession(): Promise<Session | null> {
 
 export async function writeSession(session: Session): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, await seal(session), {
-    httpOnly: true,
-    secure: publicUrl().startsWith('https://'),
-    sameSite: 'lax',
-    path: '/',
+    ...cookieOptions(),
     expires: new Date(session.expiresAt),
   });
 }

@@ -30,16 +30,17 @@ A post may be saved while it is too long, so nobody loses text. It can't be mark
 
 ## Time
 
-| What                                    | How long                                   |
-| --------------------------------------- | ------------------------------------------ |
-| Sign-in link, invite                    | 15 minutes, 7 days                         |
-| Session                                 | 30 days                                    |
-| OAuth code, access token, refresh token | 1 minute, 1 hour, 90 days                  |
-| Hold on a job, renewed every            | 2 minutes, 30 seconds                      |
-| Done jobs, `model_calls`                | 30 days, 1 year. `jobs.clean` deletes both |
-| One sitting of typing                   | Until 5 quiet minutes                      |
-| The same update sent again              | Ignored for 24 hours                       |
-| Stopping a worker                       | 1 minute to finish                         |
+| What                                    | How long                                                |
+| --------------------------------------- | ------------------------------------------------------- |
+| Sign-in link, invite                    | 15 minutes, 7 days                                      |
+| Session                                 | 30 days                                                 |
+| Row of a sign-in link                   | 1 day. `auth.clean` deletes it, and sessions that ended |
+| OAuth code, access token, refresh token | 1 minute, 1 hour, 90 days                               |
+| Hold on a job, renewed every            | 2 minutes, 30 seconds                                   |
+| Done jobs, `model_calls`                | 30 days, 1 year. `jobs.clean` deletes both              |
+| One sitting of typing                   | Until 5 quiet minutes                                   |
+| The same update sent again              | Ignored for 24 hours                                    |
+| Stopping a worker                       | 1 minute to finish                                      |
 
 ## Amounts
 

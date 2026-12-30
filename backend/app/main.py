@@ -1,8 +1,6 @@
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from importlib import import_module
-from pathlib import Path
 
 from fastapi import FastAPI
 from starlette.routing import Route
@@ -14,6 +12,7 @@ from app.events import service as events
 from app.events.router import router as events_router
 from app.features.router import router as features_router
 from app.health.router import router as health_router
+from app.jobs import registry
 from app.mcp.server import mcp_app
 from app.mcp.server import server as mcp_server
 from app.oauth.router import router as oauth_router
@@ -24,10 +23,7 @@ from app.updates.router import router as updates_router
 from app.users.router import router as users_router
 
 logging.basicConfig(level=logging.INFO)
-
-APP = Path(__file__).parent
-for path in sorted(APP.glob("*/tasks.py")):
-    import_module(f"app.{path.parent.name}.tasks")
+registry.load_handlers()
 
 
 @asynccontextmanager
