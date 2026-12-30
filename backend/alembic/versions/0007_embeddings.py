@@ -16,6 +16,12 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("only_row"),
     )
     op.add_column("updates", sa.Column("embedding", VECTOR(), nullable=True))
+    op.create_index(
+        "ix_updates_org_unembedded",
+        "updates",
+        ["organization_id", "created_at"],
+        postgresql_where=sa.text("embedding IS NULL"),
+    )
     for table in ("organizations", "features"):
         op.add_column(table, sa.Column("embedding_average", VECTOR(), nullable=True))
         op.add_column(

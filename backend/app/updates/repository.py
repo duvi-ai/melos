@@ -9,6 +9,7 @@ from sqlalchemy import (
     any_,
     case,
     delete,
+    exists,
     func,
     or_,
     select,
@@ -329,6 +330,17 @@ async def list_unembedded_everywhere(
     if after is not None:
         statement = statement.where(Update.id > after)
     return [(row[0], row[1]) for row in (await session.execute(statement)).all()]
+
+
+async def has_unembedded(
+    session: AsyncSession, organization_id: UUID, *, older_than: timedelta
+) -> bool:
+    found = exists().where(
+        Update.organization_id == organization_id,
+        Update.embedding.is_(None),
+        Update.created_at < func.now() - older_than,
+    )
+    return bool(await session.scalar(select(found)))
 
 
 async def save_embedding(

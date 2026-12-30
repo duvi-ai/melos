@@ -16,7 +16,7 @@ RUN uv sync --frozen --no-dev
 
 FROM packages AS model
 COPY backend/app ./app
-RUN python -m app.clients.embeddings
+RUN python -m app.clients.embeddings.local
 
 FROM packages AS dev
 RUN uv sync --frozen

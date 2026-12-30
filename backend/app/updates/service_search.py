@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import timedelta
 from uuid import UUID
 
 from app.clients.embeddings import Vector
@@ -82,6 +83,12 @@ async def list_unembedded(
 ) -> list[Unembedded]:
     found = await updates_repo.list_unembedded_everywhere(session, after=after, limit=limit)
     return [_unembedded(update, feature) for update, feature in found]
+
+
+async def has_unembedded(
+    session: AsyncSession, organization_id: UUID, *, older_than: timedelta
+) -> bool:
+    return await updates_repo.has_unembedded(session, organization_id, older_than=older_than)
 
 
 async def save_embedding(

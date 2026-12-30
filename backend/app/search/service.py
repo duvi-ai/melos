@@ -4,6 +4,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass
+from datetime import timedelta
 from uuid import UUID
 
 from app.clients import embeddings
@@ -31,6 +32,7 @@ MEANING_SHARE = 0.7
 ENOUGH_FOR_AN_AVERAGE = 30
 
 REEMBED_BATCH = 64
+BEHIND_AFTER = timedelta(minutes=10)
 
 
 @dataclass(frozen=True)
@@ -43,7 +45,7 @@ async def read_question(text: str) -> Question:
     try:
         return Question(text, await embeddings.embed_query(text))
     except (Blocked, Outside, TryLater) as error:
-        logger.warning("Searching by words only", exc_info=error)
+        logger.warning("Searching by words only reason=%s", error)
         return Question(text, None)
 
 
@@ -54,6 +56,10 @@ async def _can_compare(session: AsyncSession) -> bool:
 async def needs_reembedding(session: AsyncSession) -> bool:
     made_with = await search_repo.get_model_everywhere(session)
     return made_with is not None and made_with != get_settings().embedding_model
+
+
+async def is_behind(session: AsyncSession, organization_id: UUID) -> bool:
+    return await ranked.has_unembedded(session, organization_id, older_than=BEHIND_AFTER)
 
 
 def _fuse(rankings: list[list[UUID]]) -> list[UUID]:

@@ -36,6 +36,6 @@ export type Organization = {
   writing_rules: string;
   private_words: string[];
   role: Role;
-  problems: 'REEMBED_NEEDED'[];
+  problems: ('REEMBED_NEEDED' | 'EMBEDDING_FAILING')[];
   created_at: string;
 };

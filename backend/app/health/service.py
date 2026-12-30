@@ -1,4 +1,5 @@
 import logging
+from uuid import UUID
 
 from app.database import AsyncSession
 from app.errors import AppError
@@ -18,7 +19,9 @@ async def check(session: AsyncSession) -> None:
         raise AppError("NOT_READY", "The database is not answering", 503) from exc
 
 
-async def list_problems(session: AsyncSession, role: str) -> list[Problem]:
+async def list_problems(session: AsyncSession, organization_id: UUID, role: str) -> list[Problem]:
     if ROLE_ORDER[Role(role)] < ROLE_ORDER[Role.ADMIN]:
         return []
-    return ["REEMBED_NEEDED"] if await search.needs_reembedding(session) else []
+    if await search.needs_reembedding(session):
+        return ["REEMBED_NEEDED"]
+    return ["EMBEDDING_FAILING"] if await search.is_behind(session, organization_id) else []

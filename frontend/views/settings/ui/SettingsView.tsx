@@ -40,6 +40,13 @@ export function SettingsView({
               detail="EMBEDDING_MODEL was changed. On the server, run python -m app.cli reembed."
             />
           )}
+          {organization.problems.includes('EMBEDDING_FAILING') && (
+            <Callout
+              tone="warning"
+              title="Search only finds new updates by exact words"
+              detail="The search model isn't answering. On the server, run python -m app.cli jobs to see why."
+            />
+          )}
           <SettingsGroup heading="General">
             <SettingsCard>
               <SettingRow label="Name" description={organization.name}>

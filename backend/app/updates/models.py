@@ -39,6 +39,12 @@ class Update(Timestamped, Base):
             text("created_at DESC"),
             text("id DESC"),
         ),
+        Index(
+            "ix_updates_org_unembedded",
+            "organization_id",
+            "created_at",
+            postgresql_where=text("embedding IS NULL"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(

@@ -36,7 +36,7 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 | `GET`, `POST O/teams`, `PATCH`, `DELETE O/teams/{team_id}` | All read, admins change               | Now   |
 | `GET O/events`                                             | All. The live connection              | Now   |
 
-`GET O` also has `problems` for admins: what they should fix, now only `REEMBED_NEEDED`. Task [10](/build/10-model) adds `MODEL_BLOCKED`.
+`GET O` also has `problems` for admins: what they should fix, `REEMBED_NEEDED` after `EMBEDDING_MODEL` was changed, and `EMBEDDING_FAILING` when an update has waited over 10 minutes for its embedding. Task [10](/build/10-model) adds `MODEL_BLOCKED`.
 
 ## Work
 

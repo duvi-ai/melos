@@ -45,7 +45,7 @@ async def _organization(session: Session, member: CurrentMember) -> Data[Organiz
             writing_rules=org.writing_rules,
             private_words=org.private_words,
             role=member.role,
-            problems=await health.list_problems(session, member.role),
+            problems=await health.list_problems(session, member.organization_id, member.role),
             created_at=org.created_at,
         )
     )

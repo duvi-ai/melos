@@ -29,7 +29,7 @@ Each list is at most 50 long, and a search answers with the best 20, best first.
 
 ## Embeddings
 
-- `clients/embeddings.py` turns text into a vector. `EMBEDDING_MODEL` picks the model. The default runs on the server's own CPU with [FastEmbed](https://github.com/qdrant/fastembed), because not every AI provider sells embeddings and a new install should need only one key.
+- `clients/embeddings/` turns text into a vector, with one file for each provider. `EMBEDDING_MODEL` picks the model, and `EMBEDDING_BASE_URL` another server that speaks like OpenAI. The default runs on the server's own CPU with [FastEmbed](https://github.com/qdrant/fastembed), because not every AI provider sells embeddings and a new install should need only one key.
 - Columns are `VECTOR` with no size, so another model can be chosen later. After changing it, `python -m app.cli reembed` makes every vector again. Until then, search by meaning is off, because vectors from two models can't be compared.
 - **No vector index.** pgvector compares exactly by default, ["which provides perfect recall"](https://github.com/pgvector/pgvector). One organization has thousands of items, not millions. Add an index only when a real one is measured to be slow.
 - A new row is saved without its vector. A job adds it a moment later. Full-text search finds the row meanwhile.
