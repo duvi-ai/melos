@@ -149,13 +149,13 @@ A screen shows people, teams and filters only when there are enough of them to n
 
 ## Every state
 
-| State   | Looks like                                                                   |
-| ------- | ---------------------------------------------------------------------------- |
-| Empty   | What is missing and the next step. No picture                                |
-| Loading | Grey shapes in the final layout, so nothing jumps                            |
-| Error   | Beside what failed: "Unable to copy. Try again." Typed text is never lost    |
-| Long    | Three times the usual text, wrapped or cut with the full text one press away |
-| Many    | A thousand rows still open at once                                           |
+| State   | Looks like                                                                                                                                                                                                 |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty   | What is missing and the next step. No picture                                                                                                                                                              |
+| Loading | Grey shapes in the page's own layout and CSS classes, so nothing jumps. They follow the address: opening a post shows a post's shapes. Shapes stand for what everyone sees, not for buttons only some have |
+| Error   | Beside what failed: "Unable to copy. Try again." Typed text is never lost                                                                                                                                  |
+| Long    | Three times the usual text, wrapped or cut with the full text one press away                                                                                                                               |
+| Many    | A thousand rows still open at once                                                                                                                                                                         |
 
 Ask before deleting, removing or disconnecting. Name the thing, and repeat the verb on the button. Everything else has Undo instead of a question. A message at the edge of the screen appears only if the result can't be seen on the page.
 

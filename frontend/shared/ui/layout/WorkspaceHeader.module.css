@@ -30,7 +30,7 @@
   margin-left: auto;
   min-width: 0;
 }
-.actions:has(input[type='search']) {
+.actions:has([data-header-search]) {
   flex-wrap: nowrap;
 }
 @container workspace (max-width: 40rem) {
@@ -41,7 +41,7 @@
   .title {
     flex: 1;
   }
-  .actions:has(input[type='search']) {
+  .actions:has([data-header-search]) {
     flex: 1 0 100%;
     padding-bottom: var(--space-1);
   }

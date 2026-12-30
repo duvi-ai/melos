@@ -1,13 +1,11 @@
-import { Row, RowList } from '@/shared/ui/data/Row';
+import { RowList, RowSkeleton } from '@/shared/ui/data/Row';
 import {
+  SettingAdd,
   SettingsCard,
   SettingsGroup,
   SettingsLayout,
 } from '@/shared/ui/layout/SettingsSection';
-import { SkeletonText } from '@/shared/ui/status/SkeletonText';
 import { PageBody, SiteHeader } from '@/widgets/app-shell';
-
-const ROWS = 2;
 
 export function ConnectionsSkeleton() {
   return (
@@ -21,14 +19,9 @@ export function ConnectionsSkeleton() {
           >
             <SettingsCard>
               <RowList>
-                {Array.from({ length: ROWS }, (_, index) => (
-                  <Row
-                    key={index}
-                    name={<SkeletonText width="9rem" />}
-                    detail={<SkeletonText width="6rem" size="meta" />}
-                  />
-                ))}
+                <RowSkeleton mark={false} />
               </RowList>
+              <SettingAdd disabled>Connect a coding agent</SettingAdd>
             </SettingsCard>
           </SettingsGroup>
         </SettingsLayout>

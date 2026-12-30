@@ -1,4 +1,5 @@
 import { firstLetter } from '@/shared/lib/first-letter';
+import { Skeleton } from '../status/Skeleton';
 import styles from './Avatar.module.css';
 
 const COLORS = 12;
@@ -28,4 +29,8 @@ export function Avatar({
       {firstLetter(name)}
     </span>
   );
+}
+
+export function AvatarSkeleton() {
+  return <Skeleton width="2rem" height="2rem" radius="var(--radius-round)" />;
 }

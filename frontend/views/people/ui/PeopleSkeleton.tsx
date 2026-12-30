@@ -3,6 +3,7 @@ import {
   SettingsCard,
   SettingsLayout,
 } from '@/shared/ui/layout/SettingsSection';
+import { SkeletonControl } from '@/shared/ui/status/SkeletonControl';
 import { TabsSkeleton } from '@/shared/ui/layout/Tabs';
 import { PageBody, SiteHeader } from '@/widgets/app-shell';
 
@@ -18,7 +19,9 @@ export function PeopleSkeleton() {
           <SettingsCard>
             <RowList>
               {Array.from({ length: ROWS }, (_, index) => (
-                <RowSkeleton key={index} />
+                <RowSkeleton key={index}>
+                  <SkeletonControl width="7.5rem" />
+                </RowSkeleton>
               ))}
             </RowList>
           </SettingsCard>

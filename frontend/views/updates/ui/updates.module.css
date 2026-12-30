@@ -6,6 +6,10 @@
   min-height: 0;
 }
 
+.views[aria-busy] {
+  pointer-events: none;
+}
+
 .views > * {
   grid-area: 1 / 1;
 }

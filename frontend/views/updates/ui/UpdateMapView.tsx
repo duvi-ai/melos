@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import {
+  Fragment,
   useEffect,
   useRef,
   useState,
@@ -62,33 +63,30 @@ export function UpdateMapView({
   return (
     <div ref={area} className={styles.area} onKeyDown={step}>
       <div ref={stage} className={styles.page}>
-        {placed.length > 0 && (
-          <svg
-            key={update.id}
-            className={styles.lines}
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {placed.map(({ update: { id }, spot, width, opacity }) => (
-              <line
-                key={id}
-                x1="50"
-                y1="50"
-                x2={spot.x}
-                y2={spot.y}
-                strokeWidth={width}
-                opacity={opacity}
-                data-pointed={pointed ? pointed === id : undefined}
-              />
-            ))}
-          </svg>
-        )}
-        <MapCard
-          key={update.id}
-          update={update}
-          own={update.person.id === personId}
-        />
+        <Fragment key={update.id}>
+          {placed.length > 0 && (
+            <svg
+              className={styles.lines}
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              {placed.map(({ update: { id }, spot, width, opacity }) => (
+                <line
+                  key={id}
+                  x1="50"
+                  y1="50"
+                  x2={spot.x}
+                  y2={spot.y}
+                  strokeWidth={width}
+                  opacity={opacity}
+                  data-pointed={pointed ? pointed === id : undefined}
+                />
+              ))}
+            </svg>
+          )}
+          <MapCard update={update} own={update.person.id === personId} />
+        </Fragment>
         {placed.length > 0 ? (
           <>
             <h3 className={styles.heading}>Close to this</h3>
