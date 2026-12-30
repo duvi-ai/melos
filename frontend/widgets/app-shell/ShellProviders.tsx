@@ -12,10 +12,12 @@ import {
 import { ChatContext } from '@/features/chat';
 import { useDrawerOpen } from '@/shared/ui/overlay/drawer-registry';
 import { CHAT_COOKIE, persistShellState, SIDEBAR_COOKIE } from './cookies';
+import { SearchContext } from './search-context';
 import { NARROW, SidebarContext } from './sidebar-context';
 
 const SIDEBAR_SHORTCUT = 'b';
 const CHAT_SHORTCUT = 'j';
+const SEARCH_SHORTCUT = 'k';
 
 export function ShellProviders({
   defaultCollapsed,
@@ -29,6 +31,7 @@ export function ShellProviders({
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [openMobile, setOpenMobile] = useState(false);
   const [chatOpen, setChatOpen] = useState(defaultChatOpen);
+  const [searchOpen, setSearchOpen] = useState(false);
   const collapsedRef = useRef(collapsed);
   const openMobileRef = useRef(openMobile);
   const chatOpenRef = useRef(chatOpen);
@@ -66,6 +69,13 @@ export function ShellProviders({
     persistShellState(SIDEBAR_COOKIE, next);
   }, [showMobileSidebar]);
 
+  const openSearch = useCallback(() => {
+    setSearchOpen(true);
+    showMobileSidebar(false);
+  }, [showMobileSidebar]);
+
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (!event.metaKey && !event.ctrlKey) return;
@@ -73,6 +83,11 @@ export function ShellProviders({
       if (event.key === CHAT_SHORTCUT) {
         event.preventDefault();
         toggleChat();
+        return;
+      }
+      if (event.key === SEARCH_SHORTCUT) {
+        event.preventDefault();
+        openSearch();
         return;
       }
       const target = event.target;
@@ -87,7 +102,7 @@ export function ShellProviders({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [toggleSidebar, toggleChat, drawerOpen]);
+  }, [toggleSidebar, toggleChat, openSearch, drawerOpen]);
 
   const sidebar = useMemo(
     () => ({
@@ -104,9 +119,16 @@ export function ShellProviders({
     [chatOpen, showChat, toggleChat],
   );
 
+  const search = useMemo(
+    () => ({ open: searchOpen, openSearch, closeSearch }),
+    [searchOpen, openSearch, closeSearch],
+  );
+
   return (
     <SidebarContext value={sidebar}>
-      <ChatContext value={chat}>{children}</ChatContext>
+      <ChatContext value={chat}>
+        <SearchContext value={search}>{children}</SearchContext>
+      </ChatContext>
     </SidebarContext>
   );
 }

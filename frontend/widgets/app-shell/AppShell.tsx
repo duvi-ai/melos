@@ -5,6 +5,7 @@ import { ChatDock } from '@/features/chat';
 import { AppFooter } from './AppFooter';
 import styles from './AppShell.module.css';
 import { BellProvider } from './bell-context';
+import { SearchLayer } from './SearchLayer';
 import { ShellProviders } from './ShellProviders';
 import { Sidebar } from './Sidebar';
 
@@ -56,6 +57,7 @@ export function AppShell({
           </div>
           <AppFooter />
         </div>
+        <SearchLayer organizationId={organizationId} personId={personId} />
       </BellProvider>
     </ShellProviders>
   );
