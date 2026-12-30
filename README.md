@@ -24,7 +24,7 @@ Melos turns finished work into LinkedIn posts. Coding agents such as Claude Code
 - It never posts for you, and it never connects to LinkedIn.
 - What you type is never overwritten.
 - Your chat and your notes are yours alone. Everything else is open to your organization.
-- It works with Anthropic, OpenAI, Google, OpenRouter, or a model on your own machine.
+- It works with Anthropic, OpenAI, Google with or without Vertex AI, OpenRouter, or a model on your own machine.
 
 > **Status: being built.** You can sign in, invite people and manage an organization. Updates and posts don't exist yet, and there is no release to install. [The build plan](docs/build/index.md) lists every task, in order.
 

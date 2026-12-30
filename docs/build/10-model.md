@@ -8,12 +8,12 @@
 - LangChain on [models](https://docs.langchain.com/oss/python/langchain/models)
 - Your provider's own page on caching the beginning of a prompt
 
-Add only the packages for Anthropic, OpenAI, Google, OpenRouter and Ollama. `langchain` itself brings a graph library we don't use.
+Add only the packages for Anthropic, OpenAI, Google, OpenRouter and Ollama. Google's also reaches Vertex AI. `langchain` itself brings a graph library we don't use.
 
 ## Build
 
 1. **Settings** `MODEL`, `MODEL_API_KEY`, `MODEL_BASE_URL`. A wrong `MODEL` stops the start, and says what is right. No `MODEL` is fine: the agent is off.
-2. **`clients/model/`,** with our own types and [one file for each provider](/standards/structure#a-client): `anthropic.py`, `openai.py`, `google.py`, `openrouter.py` and `ollama.py`. Its `__init__.py` picks one from `MODEL`:
+2. **`clients/model/`,** with our own types and [one file for each provider](/standards/structure#a-client): `anthropic.py`, `openai.py`, `google.py`, `vertex.py`, `openrouter.py` and `ollama.py`. Its `__init__.py` picks one from `MODEL`:
 
    | Function                            | For                                                      |
    | ----------------------------------- | -------------------------------------------------------- |
@@ -46,7 +46,10 @@ Add only the packages for Anthropic, OpenAI, Google, OpenRouter and Ollama. `lan
 - **`retry-after`** is on the provider's own error, not on LangChain's. It may be missing, a number, or a date.
 - **The cache marker is only for Claude.** It goes at the end of the rules, so nothing that changes may stand in them. Others cache by themselves, or not at all.
 - **Thinking counts as output.** With a tight limit a model thinks, and then has nothing left to write with.
-- **How hard to think** can be set for some models only. LangChain's profile of a model says which. If it doesn't know the model, leave the setting out.
+- **How hard to think** can be set for some models only. LangChain's profile of a model says which. If it doesn't know the model, leave the setting out. Only Gemini is different: every one since version 3 takes a level, and one LangChain doesn't know yet is newer than that. Left out, `gemini-helium` thinks at `high`.
+- **Vertex AI drops a key without a word** if it also gets a project or a location. We give it the server's identity and never a key.
+- **Finding that identity can take seconds** where there is none, so `connect` runs in a thread.
+- **The newest Gemini models are not for every project on Vertex AI.** It then refuses with a 403, and not on every call: seven of eight for `gemini-helium`, none for `gemini-3.8-flash`. One call that works proves little.
 - **Ollama drops the beginning of a text that is too long** and says nothing. Check the size before sending.
 - **A server that only speaks like OpenAI** may ignore `max_completion_tokens`. Ollama does. Send it `max_tokens`, and ask for the token counts.
 - **The model's own form of a reply** must go back unchanged within one run, because thinking is signed. `FromModel.original` carries it. Never save it: another model can't read it.
@@ -70,6 +73,7 @@ December 2026, with `langchain-openai` 1.8.11, `-google-genai` 4.6.1, `-anthropi
 | -------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | OpenAI, `gpt-6-luna`       | Everything. 10,411 of 10,425 tokens came from the cache on the second call |                                                                              |
 | Google, `gemini-3.8-flash` | Everything. It reported no cached tokens on two calls in a row             |                                                                              |
+| Vertex, `gemini-3.8-flash` | Everything, and a chat with tools                                          | No identity, a wrong one, no role, no network, a wrong name                  |
 | Ollama, `qwen3:1.7b`       | Writing and forms. This small model filled its tool in wrongly             |                                                                              |
 | Claude                     |                                                                            | A wrong key and no connection for real, the rest from the documented answers |
 | OpenRouter                 |                                                                            | The same                                                                     |
