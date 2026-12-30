@@ -31,6 +31,9 @@ services:
         condition: service_completed_successfully
     environment: &backend-environment
       DATABASE_URL: postgresql+asyncpg://melos:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/melos
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env}
+      SMTP_URL: ${SMTP_URL:?Set SMTP_URL in .env}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM in .env}
     healthcheck:
       test:
         - CMD

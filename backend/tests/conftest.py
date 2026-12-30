@@ -13,6 +13,9 @@ TEST_DATABASE = f"melos_test_{uuid4().hex[:8]}"
 os.environ["DATABASE_URL"] = SERVER.set(database=TEST_DATABASE).render_as_string(
     hide_password=False
 )
+os.environ.setdefault("PUBLIC_URL", "http://localhost:3000")
+os.environ.setdefault("SMTP_URL", "smtp://localhost:1025")
+os.environ.setdefault("MAIL_FROM", "Melos <melos@example.com>")
 
 from alembic.config import Config  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402

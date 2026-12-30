@@ -9,8 +9,8 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 | Route                  | Does                                                                               | Since                         |
 | ---------------------- | ---------------------------------------------------------------------------------- | ----------------------------- |
 | `GET /ready`           | 200 if the database answers                                                        | Now                           |
-| `POST /auth/links`     | Emails a sign-in link. 204 for a known and an unknown address, 429 after 5 an hour | [02](/build/02-sign-in)       |
-| `POST /auth/sessions`  | Turns a link's token into a session                                                | [02](/build/02-sign-in)       |
+| `POST /auth/links`     | Emails a sign-in link. 204 for a known and an unknown address, 429 after 5 an hour | Now                           |
+| `POST /auth/sessions`  | Turns a link's token into a session                                                | Now                           |
 | `POST /invites/look`   | Takes a token. The organization's name and who invited                             | [03](/build/03-organizations) |
 | `POST /invites/accept` | Takes a token. Joins, and gives a session for the invited address                  | [03](/build/03-organizations) |
 
@@ -18,8 +18,8 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 
 | Route                                                     | Does                                               | Since                         |
 | --------------------------------------------------------- | -------------------------------------------------- | ----------------------------- |
-| `DELETE /auth/sessions/current`                           | Signs out                                          | [02](/build/02-sign-in)       |
-| `GET /me`, `PATCH /me`                                    | Name, time zone, and the organizations they are in | [02](/build/02-sign-in)       |
+| `DELETE /auth/sessions/current`                           | Signs out                                          | Now                           |
+| `GET /me`, `PATCH /me`                                    | Name, time zone, and the organizations they are in | Now                           |
 | `POST /organizations`                                     | A new one, with them as owner                      | [03](/build/03-organizations) |
 | `GET /connect/{request_id}`, `POST /connect/{request_id}` | What a coding agent asks for, and Allow or Cancel  | [08](/build/08-oauth)         |
 

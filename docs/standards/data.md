@@ -6,6 +6,8 @@ PostgreSQL 18 with pgvector, async SQLAlchemy 2 and Alembic. The tables are in [
 
 **One request is one transaction.** Take `Session` in the router and pass it down. It commits after the route returns and before the answer is sent, and any error undoes everything.
 
+The check of who is signed in is the one exception. It opens its own short transaction and closes it before the route starts, so a request never holds two connections. Requests that wait for a second one while holding the first can lock the whole site up.
+
 **Everything else opens its own:**
 
 ```python

@@ -10,6 +10,9 @@ Every `code` the API can return. Add a new one here with the change that adds it
 | `HTTP_ERROR`        | 404, 405 | No such address or method                          |
 | `NOT_READY`         | 503      | The database isn't answering                       |
 | `INTERNAL`          | 500      | A bug. The cause is in the log, under the `rid`    |
+| `UNAUTHORIZED`      | 401      | No session, or it ended                            |
+| `LINK_EXPIRED`      | 410      | The sign-in link or invite was used or is too old  |
+| `TOO_MANY_LINKS`    | 429      | More than 5 an hour for one address                |
 
 The website itself adds `UNAUTHORIZED` (401) when there is no session, and `UNEXPECTED_RESPONSE` when the answer isn't ours.
 
@@ -17,9 +20,6 @@ The website itself adds `UNAUTHORIZED` (401) when there is no session, and `UNEX
 
 | Code                     | Status | When                                                                                                                   | Task                          |
 | ------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `UNAUTHORIZED`           | 401    | No session, or it ended                                                                                                | [02](/build/02-sign-in)       |
-| `LINK_EXPIRED`           | 410    | The sign-in link or invite was used or is too old                                                                      | [02](/build/02-sign-in)       |
-| `TOO_MANY_LINKS`         | 429    | More than 5 an hour for one address                                                                                    | [02](/build/02-sign-in)       |
 | `ORGANIZATION_NOT_FOUND` | 404    | Doesn't exist, or you aren't in it                                                                                     | [03](/build/03-organizations) |
 | `FORBIDDEN`              | 403    | Your role may not                                                                                                      | [03](/build/03-organizations) |
 | `LAST_OWNER`             | 409    | It would leave nobody in charge                                                                                        | [03](/build/03-organizations) |
