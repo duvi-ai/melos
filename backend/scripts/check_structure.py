@@ -29,7 +29,7 @@ ROOT_FILES = {
 SQL_ROLES = {"repository", "models", "database"}
 SPLIT_ROLES = {"service", "repository"}
 ACROSS_ORGANIZATIONS = "_everywhere"
-CLIENT_PACKAGES = {"aiosmtplib", "fastembed", "httpx", "langchain", "openai"}
+CLIENT_PACKAGES = {"aiosmtplib", "fastembed", "httpx", "langchain", "openai", "redis"}
 ALLOWED_COMMENTS = ("# pyright: ignore[", "# noqa: ", "# fmt: skip")
 
 
@@ -72,6 +72,8 @@ def check_imports(path: Path, tree: ast.AST) -> Iterator[tuple[int, str]]:
             yield line, "uses SQLAlchemy outside a repository or model"
         if target[0].partition("_")[0] in CLIENT_PACKAGES and folder != "clients":
             yield line, f"uses {target[0]} outside clients/"
+        if target[0] == "asyncpg" and path.name != "database.py":
+            yield line, "connects to the database outside database.py"
         if len(target) < 3 or target[0] != "app":
             continue
         is_repository = target[2].split("_")[0] == "repository"

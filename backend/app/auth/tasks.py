@@ -3,7 +3,7 @@ from uuid import UUID
 
 from app.auth import service as auth
 from app.clients import mail
-from app.clients.mail_card import Card
+from app.clients.mail import Card
 from app.database import transaction
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles

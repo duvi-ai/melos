@@ -40,7 +40,7 @@ backend/
 │   ├── mcp/            the server and its three tools
 │   ├── oauth/          sign-in for coding agents
 │   ├── jobs/           the queue
-│   └── clients/        everything outside: model, embeddings, mail, storage, web
+│   └── clients/        everything outside: model, embeddings, mail, storage, web, Redis
 ├── alembic/versions/   0001_extensions.py, 0002_...
 ├── scripts/
 └── tests/
@@ -68,7 +68,7 @@ No `utils.py`, `helpers.py` or `common.py`. A function belongs to the domain who
 
 A client is the only place that knows one outside service: its package, its address and its errors.
 
-- **One way to do it is one file:** `clients/web.py`.
+- **One way to do it is one file:** `clients/web.py`, `clients/redis.py`. `clients/mail/` is a folder because the look of an email is a second file.
 - **Two or more is a folder,** with one file for each provider:
 
 ```text

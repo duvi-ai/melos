@@ -4,8 +4,10 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID, uuid4
 
+import asyncpg
 from fastapi import Depends
 from sqlalchemy import DateTime, func
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -27,6 +29,17 @@ async def transaction() -> AsyncGenerator[AsyncSession]:
         yield session
     for call in session.info.pop(AFTER_COMMIT, []):
         await call()
+
+
+@asynccontextmanager
+async def listen(channel: str, hear: Callable[[str], None]) -> AsyncGenerator[asyncpg.Connection]:
+    address = make_url(get_settings().database_url).set(drivername="postgresql")
+    connection = await asyncpg.connect(address.render_as_string(hide_password=False))
+    try:
+        await connection.add_listener(channel, lambda _connection, _pid, _name, text: hear(text))
+        yield connection
+    finally:
+        await connection.close()
 
 
 class Base(DeclarativeBase):

@@ -4,10 +4,7 @@ import logging
 import secrets
 from uuid import UUID
 
-import asyncpg
-
-from app.config import get_settings
-from app.database import transaction
+from app.database import listen, transaction
 from app.jobs import registry
 from app.jobs import service as jobs
 from app.jobs.errors import Blocked, TryLater
@@ -29,13 +26,6 @@ def _retry_delay(attempts: int) -> float:
     index = max(0, min(attempts - 1, len(BACKOFF_SECONDS) - 1))
     factor = 0.8 + (secrets.randbelow(401) / 1000.0)
     return BACKOFF_SECONDS[index] * factor
-
-
-def _listener_dsn() -> str:
-    url = get_settings().database_url
-    if url.startswith("postgresql+asyncpg://"):
-        return "postgresql://" + url.removeprefix("postgresql+asyncpg://")
-    return url
 
 
 async def _renew_loop(
@@ -241,9 +231,7 @@ async def _listen_loop(
     wakes: dict[Lane, asyncio.Event],
     stop: asyncio.Event,
 ) -> None:
-    dsn = _listener_dsn()
-
-    def on_notify(_conn: object, _pid: int, _channel: str, payload: str) -> None:
+    def wake(payload: str) -> None:
         try:
             lane = Lane(payload)
         except ValueError:
@@ -253,25 +241,18 @@ async def _listen_loop(
         wakes[lane].set()
 
     while not stop.is_set():
-        connection: asyncpg.Connection | None = None
         try:
-            conn = await asyncpg.connect(dsn)
-            connection = conn
-            await conn.add_listener(jobs.CHANNEL, on_notify)
-            for event in wakes.values():
-                event.set()
-            while not stop.is_set() and not conn.is_closed():
-                with contextlib.suppress(TimeoutError):
-                    await asyncio.wait_for(stop.wait(), timeout=POLL_SECONDS)
+            async with listen(jobs.CHANNEL, wake) as connection:
+                for event in wakes.values():
+                    event.set()
+                while not stop.is_set() and not connection.is_closed():
+                    with contextlib.suppress(TimeoutError):
+                        await asyncio.wait_for(stop.wait(), timeout=POLL_SECONDS)
         except Exception:
             if not stop.is_set():
                 logger.warning("jobs listener disconnected, reconnecting")
                 with contextlib.suppress(TimeoutError):
                     await asyncio.wait_for(stop.wait(), timeout=LISTEN_RETRY_SECONDS)
-        finally:
-            if connection is not None and not connection.is_closed():
-                with contextlib.suppress(Exception):
-                    await connection.close()
 
 
 async def run(stop: asyncio.Event) -> None:

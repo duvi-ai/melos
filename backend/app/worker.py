@@ -2,8 +2,8 @@ import asyncio
 import logging
 import signal
 
+from app.clients import redis
 from app.database import engine
-from app.events import service as events
 from app.jobs import registry, runner
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ async def main() -> None:
     try:
         await runner.run(stop)
     finally:
-        await events.close()
+        await redis.close()
         await engine.dispose()
         logger.info("worker stopped")
 
