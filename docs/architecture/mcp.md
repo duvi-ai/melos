@@ -93,3 +93,7 @@ From the [authorization spec](https://modelcontextprotocol.io/specification/late
 - Claude on the web, desktop and phone connects from Anthropic's servers, so Melos must be [on the public internet, port 443](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). Claude Code runs on the person's own computer and also reaches a private network.
 - Browser sign-in needs HTTPS, or `localhost`.
 - The `proxy` container sends `/mcp`, `/oauth` and `/.well-known/oauth-*` to the backend, and everything else to the frontend. So there is one address, also on your laptop: `http://localhost:3000`. That matters, because an agent refuses to sign in when the address it was given and the one in the metadata differ.
+
+## Client support notes
+
+- **Cursor:** Public documentation and community reports indicate Cursor relies on Dynamic Client Registration (RFC 7591) or static `CLIENT_ID` and `CLIENT_SECRET` values in `mcp.json` rather than Client ID Metadata Documents. Melos does not enable Dynamic Client Registration in version 1, so Cursor users should connect with a personal key until Cursor supports metadata documents.

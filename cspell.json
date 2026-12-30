@@ -10,6 +10,7 @@
     "*.svg"
   ],
   "words": [
+    "addrinfo",
     "aiosmtplib",
     "appendonly",
     "Asmera",
@@ -26,6 +27,7 @@
     "boto",
     "Catamarca",
     "Chuuk",
+    "cimd",
     "conftest",
     "datname",
     "docstrings",
@@ -85,6 +87,7 @@
     "setweight",
     "smallint",
     "smtps",
+    "sockaddr",
     "sqlalchemy",
     "starttls",
     "tablename",

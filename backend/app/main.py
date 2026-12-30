@@ -17,6 +17,7 @@ from app.health.router import router as health_router
 from app.mcp import tools as _mcp_tools  # noqa: F401
 from app.mcp.server import build_mcp_app
 from app.mcp.server import server as mcp_server
+from app.oauth.router import build_oauth_routes
 from app.oauth.router import router as oauth_router
 from app.organizations.router import router as organizations_router
 from app.request_id import RequestId
@@ -50,6 +51,9 @@ app.include_router(events_router)
 app.include_router(features_router)
 app.include_router(updates_router)
 app.include_router(oauth_router)
+
+for route in build_oauth_routes():
+    app.router.routes.append(route)
 
 mcp_app = build_mcp_app()
 for route in mcp_app.routes:

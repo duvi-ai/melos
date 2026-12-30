@@ -19,6 +19,7 @@ The website itself adds `UNAUTHORIZED` (401) when there is no session, and `UNEX
 | ------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | `UNAUTHORIZED`           | 401    | No session, or it ended                                                                                                | [02](/build/02-sign-in)       |
 | `LINK_EXPIRED`           | 410    | The sign-in link or invite was used or is too old                                                                      | [02](/build/02-sign-in)       |
+| `REQUEST_EXPIRED`        | 410    | The OAuth connection request expired or was already answered                                                           | [08](/build/08-oauth)         |
 | `TOO_MANY_LINKS`         | 429    | More than 5 an hour for one address                                                                                    | [02](/build/02-sign-in)       |
 | `ORGANIZATION_NOT_FOUND` | 404    | Doesn't exist, or you aren't in it                                                                                     | [03](/build/03-organizations) |
 | `FORBIDDEN`              | 403    | Your role may not                                                                                                      | [03](/build/03-organizations) |

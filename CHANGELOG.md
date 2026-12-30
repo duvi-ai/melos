@@ -4,6 +4,12 @@ What changed in each release, for people who run Melos. A new major version mean
 
 ## Unreleased
 
+### 0.8 Browser sign-in for coding agents
+
+- Moved `httpx==0.29.0` to runtime dependencies and added `app/clients/web.py` (`https` only, port 443, public IPs only, IP-pinned TLS with SNI, up to 3 manual redirects, 10 s timeout, 2 MB limit).
+- Added migration `0006_oauth` (`oauth_clients`, `oauth_requests`, `oauth_codes`, `oauth_tokens`), `app/oauth/provider.py` (`OAuthAuthorizationServerProvider` with RFC 8252 loopback port matching and Client ID Metadata Documents), `/.well-known/oauth-authorization-server`, `/oauth/authorize`, `/oauth/token`, `/oauth/revoke`, `GET` and `POST /connect/{request_id}`, and the daily `oauth.clean` job.
+- Added the `/connect/[id]` Allow page (shows the client hostname, organization picker, and permission summary) and extended MCP token verification to accept OAuth access tokens.
+
 ### 0.7 MCP server
 
 - Added `mcp==2.4.1` server at `/mcp` (`stateless_http=True`, DNS rebinding protection, bearer `TokenVerifier` checking `resource`, `session_manager.run()` in FastAPI lifespan, routes appended individually so Melos `404` and `405` answers stay intact).

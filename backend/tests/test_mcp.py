@@ -1,4 +1,3 @@
-import asyncio
 import json
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
@@ -11,7 +10,6 @@ from sqlalchemy import func, select
 from app.auth import service as auth
 from app.database import transaction
 from app.main import app
-from app.mcp.server import server as mcp_server
 from app.oauth import service as oauth
 from app.oauth.models import Connection
 from app.organizations import service as orgs
@@ -24,25 +22,6 @@ MCP_HEADERS = {
     "Accept": "application/json, text/event-stream",
     "Content-Type": "application/json",
 }
-
-
-@pytest.fixture(scope="session", autouse=True)
-async def run_mcp_session_manager() -> AsyncGenerator[None]:
-    ready = asyncio.Event()
-    stop = asyncio.Event()
-
-    async def runner() -> None:
-        async with mcp_server.session_manager.run():
-            ready.set()
-            await stop.wait()
-
-    task = asyncio.create_task(runner())
-    await ready.wait()
-    try:
-        yield
-    finally:
-        stop.set()
-        await task
 
 
 @pytest.fixture

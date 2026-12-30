@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -30,3 +30,26 @@ class ConnectionCreatedOut(ConnectionOut):
 
 class ConnectionListOut(Out):
     connections: list[ConnectionOut]
+
+
+class ConnectOrganizationOut(Out):
+    id: UUID
+    name: str
+
+
+class ConnectRequestOut(Out):
+    client_id: str
+    client_name: str
+    client_host: str
+    scope: str
+    expires_at: datetime
+    organizations: list[ConnectOrganizationOut]
+
+
+class ConnectDecisionIn(Body):
+    action: Literal["allow", "cancel"]
+    organization_id: UUID | None = None
+
+
+class ConnectDecisionOut(Out):
+    redirect_to: str

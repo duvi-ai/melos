@@ -12,6 +12,7 @@ from app.jobs.models import Job
 MAX_ATTEMPTS = 5
 CLEAN_DAYS = 30
 CLEAN_KIND = "jobs.clean"
+OAUTH_CLEAN_KIND = "oauth.clean"
 CHANNEL = jobs_repo.CHANNEL
 
 
@@ -133,8 +134,16 @@ async def clean_old_done(session: AsyncSession) -> int:
 
 async def enqueue_clock_jobs(session: AsyncSession) -> int:
     today = await jobs_repo.current_utc_date_everywhere(session)
-    added = await add(session, CLEAN_KIND, once_key=f"{CLEAN_KIND}:{today.isoformat()}")
-    return 1 if added is not None else 0
+    added = 0
+    if await add(session, CLEAN_KIND, once_key=f"{CLEAN_KIND}:{today.isoformat()}") is not None:
+        added += 1
+    if (
+        registry.lookup(OAUTH_CLEAN_KIND) is not None
+        and await add(session, OAUTH_CLEAN_KIND, once_key=f"{OAUTH_CLEAN_KIND}:{today.isoformat()}")
+        is not None
+    ):
+        added += 1
+    return added
 
 
 async def list_active(session: AsyncSession) -> list[Job]:

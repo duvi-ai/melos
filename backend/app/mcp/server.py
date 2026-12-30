@@ -4,14 +4,14 @@ from mcp.server.auth.provider import AccessToken, TokenVerifier
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
-from pydantic import AnyHttpUrl
 from starlette.applications import Starlette
 
 from app.config import get_settings
 from app.database import transaction
 from app.oauth import service as oauth
+from app.oauth import service_oauth as oauth_flow
 
-REQUIRED_SCOPE = "updates"
+REQUIRED_SCOPE = oauth_flow.REQUIRED_SCOPE
 
 INSTRUCTIONS = (
     "Melos records short plain-language updates about finished work for an organization. "
@@ -24,17 +24,30 @@ INSTRUCTIONS = (
 class Tokens(TokenVerifier):
     async def verify_token(self, token: str) -> AccessToken | None:
         async with transaction() as session:
-            connection = await oauth.verify_personal_key(session, token)
-            if connection is None:
+            if token.startswith(oauth.KEY_PREFIX):
+                connection = await oauth.verify_personal_key(session, token)
+                if connection is None:
+                    return None
+                connection_id = str(connection.id)
+                return AccessToken(
+                    token=token,
+                    client_id=connection_id,
+                    scopes=[REQUIRED_SCOPE],
+                    resource=oauth_flow.expected_resource_url(),
+                    subject=connection_id,
+                )
+            found = await oauth_flow.load_access_token_row(session, token)
+            if found is None:
                 return None
-            connection_id = str(connection.id)
-        return AccessToken(
-            token=token,
-            client_id=connection_id,
-            scopes=[REQUIRED_SCOPE],
-            resource=f"{get_settings().public_url}/mcp",
-            subject=connection_id,
-        )
+            token_row, connection = found
+            return AccessToken(
+                token=token,
+                client_id=connection.client_id or str(connection.id),
+                scopes=[REQUIRED_SCOPE],
+                expires_at=int(token_row.expires_at.timestamp()),
+                resource=token_row.resource,
+                subject=str(connection.id),
+            )
 
 
 def _build_server() -> MCPServer:
@@ -43,11 +56,13 @@ def _build_server() -> MCPServer:
         "Melos",
         instructions=INSTRUCTIONS,
         token_verifier=Tokens(),
-        auth=AuthSettings(
-            issuer_url=AnyHttpUrl(public_url),
-            resource_server_url=AnyHttpUrl(f"{public_url}/mcp"),
-            required_scopes=[REQUIRED_SCOPE],
-            validate_token_resource=True,
+        auth=AuthSettings.model_validate(
+            {
+                "issuer_url": public_url,
+                "resource_server_url": f"{public_url}/mcp",
+                "required_scopes": [REQUIRED_SCOPE],
+                "validate_token_resource": True,
+            }
         ),
     )
 
