@@ -5,7 +5,7 @@ from uuid import UUID
 
 from app.auth import repository as auth_repo
 from app.config import get_settings
-from app.database import AsyncSession
+from app.database import AsyncSession, transaction
 from app.errors import AppError
 from app.jobs import service as jobs
 from app.users import service as users
@@ -94,8 +94,10 @@ async def authenticate(session: AsyncSession, token: str) -> User:
     found = await auth_repo.get_active_session_user(session, hash_token(token))
     if found is None:
         raise AppError("UNAUTHORIZED", "Sign in to continue", 401)
-    user_session, user = found
-    await auth_repo.touch_session(session, user_session.id)
+    user_session, user, should_touch = found
+    if should_touch:
+        async with transaction() as touch_db:
+            await auth_repo.touch_session(touch_db, user_session.id)
     return user
 
 
