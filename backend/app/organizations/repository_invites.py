@@ -1,5 +1,5 @@
 from datetime import timedelta
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
@@ -19,7 +19,6 @@ async def upsert_pending_invite(
     invited_by: UUID,
 ) -> Invite:
     statement = insert(Invite).values(
-        id=uuid4(),
         organization_id=organization_id,
         email=email,
         role=role.value,

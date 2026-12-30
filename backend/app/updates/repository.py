@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import (
     ColumnElement,
@@ -105,7 +105,6 @@ async def insert_update(
     detail: str,
 ) -> Update:
     row = Update(
-        id=uuid4(),
         organization_id=organization_id,
         user_id=user_id,
         connection_id=connection_id,

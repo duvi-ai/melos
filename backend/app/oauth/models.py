@@ -73,7 +73,7 @@ class OAuthCode(Timestamped, Base):
     __tablename__ = "oauth_codes"
     __table_args__ = (
         UniqueConstraint("code_hash", name="uq_oauth_codes_code_hash"),
-        Index("ix_oauth_codes_org_connection", "organization_id", "connection_id"),
+        Index("ix_oauth_codes_connection", "connection_id"),
         Index("ix_oauth_codes_expires_at", "expires_at"),
     )
 
@@ -103,7 +103,7 @@ class OAuthTokenRow(Timestamped, Base):
     __table_args__ = (
         UniqueConstraint("access_hash", name="uq_oauth_tokens_access_hash"),
         UniqueConstraint("refresh_hash", name="uq_oauth_tokens_refresh_hash"),
-        Index("ix_oauth_tokens_org_connection", "organization_id", "connection_id"),
+        Index("ix_oauth_tokens_connection", "connection_id"),
         Index("ix_oauth_tokens_refresh_expires_at", "refresh_expires_at"),
     )
 

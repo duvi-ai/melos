@@ -1,5 +1,5 @@
 from datetime import timedelta
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import delete, func, insert, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -40,7 +40,7 @@ async def insert_link(
     expires_at = None if minutes_valid is None else func.now() + timedelta(minutes=minutes_valid)
     result = await session.execute(
         insert(LoginLink)
-        .values(id=uuid4(), email=email, token_hash=token_hash, expires_at=expires_at)
+        .values(email=email, token_hash=token_hash, expires_at=expires_at)
         .returning(LoginLink)
     )
     return result.scalar_one()
@@ -95,7 +95,6 @@ async def insert_session(
     result = await session.execute(
         insert(UserSession)
         .values(
-            id=uuid4(),
             user_id=user_id,
             token_hash=token_hash,
             expires_at=func.now() + timedelta(days=days_valid),

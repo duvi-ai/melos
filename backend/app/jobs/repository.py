@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import ARRAY, Text, bindparam, delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
@@ -65,7 +65,7 @@ async def notify(session: AsyncSession, lane: str) -> None:
 def _new_job(*, run_at: datetime | None, **values: Any) -> Insert:
     if run_at is not None:
         values["run_at"] = run_at
-    return insert(Job).values(id=uuid4(), **values)
+    return insert(Job).values(**values)
 
 
 async def insert_job(

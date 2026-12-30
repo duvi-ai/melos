@@ -1,4 +1,4 @@
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -16,7 +16,7 @@ async def upsert_feature(
 ) -> Feature:
     result = await session.execute(
         insert(Feature)
-        .values(id=uuid4(), organization_id=organization_id, name=name, name_key=name_key)
+        .values(organization_id=organization_id, name=name, name_key=name_key)
         .on_conflict_do_update(
             index_elements=["organization_id", "name_key"],
             set_={"updated_at": func.now()},

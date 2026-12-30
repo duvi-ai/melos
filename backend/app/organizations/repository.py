@@ -1,4 +1,4 @@
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import delete, func, or_, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +13,7 @@ async def create_organization(
     name: str,
     time_zone: str,
 ) -> Organization:
-    org = Organization(id=uuid4(), name=name, time_zone=time_zone)
+    org = Organization(name=name, time_zone=time_zone)
     session.add(org)
     await session.flush()
     return org
@@ -93,7 +93,6 @@ async def add_membership(
     job_title: str = "",
 ) -> Membership:
     membership = Membership(
-        id=uuid4(),
         organization_id=organization_id,
         user_id=user_id,
         role=role.value,
@@ -227,7 +226,7 @@ async def get_team(session: AsyncSession, organization_id: UUID, team_id: UUID) 
 
 
 async def create_team(session: AsyncSession, organization_id: UUID, name: str) -> Team:
-    team = Team(id=uuid4(), organization_id=organization_id, name=name)
+    team = Team(organization_id=organization_id, name=name)
     session.add(team)
     await session.flush()
     return team

@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import func, select, tuple_, union_all, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -43,7 +43,6 @@ async def add_version(
     based_on: int | None,
 ) -> PostVersion:
     version = PostVersion(
-        id=uuid4(),
         organization_id=organization_id,
         post_id=post_id,
         number=number,

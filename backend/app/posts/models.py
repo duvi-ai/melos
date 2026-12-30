@@ -54,6 +54,7 @@ class Post(Timestamped, Base):
             postgresql_where=text("day IS NOT NULL AND deleted_at IS NULL"),
         ),
         Index("ix_posts_version", "version_id"),
+        Index("ix_posts_feature", "feature_id"),
         Index(
             "ix_posts_org_unembedded",
             "organization_id",
@@ -122,7 +123,13 @@ class PostEvent(Timestamped, Base):
             "'recovered', 'comment_done')",
             name="ck_post_events_kind",
         ),
-        Index("ix_post_events_org_post", "organization_id", "post_id"),
+        Index(
+            "ix_post_events_post_org_created_id",
+            "post_id",
+            "organization_id",
+            "created_at",
+            "id",
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(

@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import ColumnElement, Select, delete, func, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
@@ -21,9 +21,7 @@ def _select_rows(*conditions: ColumnElement[bool]) -> Select[Comment, User]:
 async def add_comment(
     session: AsyncSession, organization_id: UUID, post_id: UUID, user_id: UUID, **values: Any
 ) -> UUID:
-    comment = Comment(
-        id=uuid4(), organization_id=organization_id, post_id=post_id, user_id=user_id, **values
-    )
+    comment = Comment(organization_id=organization_id, post_id=post_id, user_id=user_id, **values)
     session.add(comment)
     await session.flush()
     return comment.id
@@ -130,7 +128,6 @@ async def add_reaction(
     added = await session.scalar(
         insert(CommentReaction)
         .values(
-            id=uuid4(),
             organization_id=organization_id,
             comment_id=comment_id,
             user_id=user_id,

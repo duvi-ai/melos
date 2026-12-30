@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import (
     ColumnElement,
@@ -91,7 +91,6 @@ async def add_post(
     feature_id: UUID | None,
 ) -> Post:
     post = Post(
-        id=uuid4(),
         organization_id=organization_id,
         user_id=user_id,
         topic=topic,
