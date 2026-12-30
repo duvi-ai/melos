@@ -68,25 +68,26 @@ Only the author changes a post. Everyone in the organization reads it and commen
 | `PATCH O/comments/{comment_id}`, `DELETE`                             | Only your own                                                                                                                                             | Now                      |
 | `PUT O/comments/{comment_id}/reactions/{kind}`, `DELETE`              | Your own reaction. Twice is the same as once                                                                                                              | Now                      |
 | `POST O/comments/{comment_id}/done`, `/reopen`                        | The author of the post, on a first comment                                                                                                                | Now                      |
+| `GET O/bell`                                                          | What waits for you, newest first, in pages, and `opened_at`                                                                                               | Now                      |
+| `POST O/bell/opened`                                                  | Clears the count                                                                                                                                          | Now                      |
 | `POST O/media`, `GET O/media/{media_id}`, `PATCH`                     | Upload, the file itself, its description                                                                                                                  | [15](/build/15-media)    |
 | `POST O/graphics`, `PATCH O/graphics/{media_id}`                      | Makes a graphic from a template and words, or changes its words                                                                                           | [24](/build/24-graphics) |
 
 ## You and your agent
 
-| Route                                                                         | Does                                                                                 | Since                      |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------- |
-| `POST O/posts/{post_id}/answer`                                               | Answers the question of a post, and starts its draft again                           | [19](/build/19-drafting)   |
-| `GET O/profile`, `PATCH`                                                      | Job, about, banned words, posting days, reminder, messages first                     | [16](/build/16-profile)    |
-| `GET O/voice-samples`, `POST`, `DELETE O/voice-samples/{id}`                  |                                                                                      | [16](/build/16-profile)    |
-| `GET O/notes`, `POST`, `PATCH O/notes/{note_id}`, `DELETE`                    |                                                                                      | [16](/build/16-profile)    |
-| `GET O/messages`, `POST`                                                      | Your chat, each message with its actions. `POST` takes `text` and the open `post_id` | [17](/build/17-agent)      |
-| `GET O/messages/writing`                                                      | The words so far of a running reply, and the number of the last piece                | [17](/build/17-agent)      |
-| `POST O/messages/opened`                                                      | For the dot on the chat button                                                       | [18](/build/18-chat)       |
-| `POST O/messages/{message_id}/retry`                                          | After "Unable to reply"                                                              | [17](/build/17-agent)      |
-| `POST O/actions/{action_id}/undo`                                             |                                                                                      | [19](/build/19-drafting)   |
-| `GET O/bell`, `POST O/bell/opened`                                            |                                                                                      | [14](/build/14-write-page) |
-| `GET O/launches`, `POST`, `GET O/launches/{launch_id}`, `PATCH`, `DELETE`     | Leads and up change                                                                  | [25](/build/25-launches)   |
-| `GET O/launches/{launch_id}/suggestions`, `PUT O/launches/{launch_id}/people` | Leads and up                                                                         | [25](/build/25-launches)   |
+| Route                                                                         | Does                                                                                 | Since                    |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------ |
+| `POST O/posts/{post_id}/answer`                                               | Answers the question of a post, and starts its draft again                           | [19](/build/19-drafting) |
+| `GET O/profile`, `PATCH`                                                      | Job, about, banned words, posting days, reminder, messages first                     | [16](/build/16-profile)  |
+| `GET O/voice-samples`, `POST`, `DELETE O/voice-samples/{id}`                  |                                                                                      | [16](/build/16-profile)  |
+| `GET O/notes`, `POST`, `PATCH O/notes/{note_id}`, `DELETE`                    |                                                                                      | [16](/build/16-profile)  |
+| `GET O/messages`, `POST`                                                      | Your chat, each message with its actions. `POST` takes `text` and the open `post_id` | [17](/build/17-agent)    |
+| `GET O/messages/writing`                                                      | The words so far of a running reply, and the number of the last piece                | [17](/build/17-agent)    |
+| `POST O/messages/opened`                                                      | For the dot on the chat button                                                       | [18](/build/18-chat)     |
+| `POST O/messages/{message_id}/retry`                                          | After "Unable to reply"                                                              | [17](/build/17-agent)    |
+| `POST O/actions/{action_id}/undo`                                             |                                                                                      | [19](/build/19-drafting) |
+| `GET O/launches`, `POST`, `GET O/launches/{launch_id}`, `PATCH`, `DELETE`     | Leads and up change                                                                  | [25](/build/25-launches) |
+| `GET O/launches/{launch_id}/suggestions`, `PUT O/launches/{launch_id}/people` | Leads and up                                                                         | [25](/build/25-launches) |
 
 ## For coding agents
 

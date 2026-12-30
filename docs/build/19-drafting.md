@@ -17,7 +17,7 @@ This is what Melos is judged by. Expect to spend more time on the words in `writ
 4. **`write` and `edit`** in `agent/tools/`.
 5. **Undo:** `POST O/actions/{action_id}/undo`, and the button in the chat.
 6. **In the editor:** a box under the post for a change, and Shorter, Plainer and Remove for selected words. Both send a normal chat message about that post, so there is one way in.
-7. **"Needs an answer"** in the list and the editor, with the question and a field. The answer goes to `POST O/posts/{post_id}/answer`, is saved as a note and starts the draft again.
+7. **"Needs an answer"** in the list and the editor, with the question and a field. The answer goes to `POST O/posts/{post_id}/answer`, is saved as a note and starts the draft again. The question is also in [the bell](/architecture/live-updates#the-bell) until then.
 8. **"Being written"** while a job for the post runs.
 9. **The skills** `writing.md` and `editing.md`, for real.
 

@@ -88,20 +88,20 @@ clients/embeddings/
 
 Only its owner writes to a table.
 
-| Folder                                                   | Tables                                                                                 |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `auth/`                                                  | `login_links`, `sessions`                                                              |
-| `users/`                                                 | `users`                                                                                |
-| `organizations/`                                         | `organizations`, `memberships`, `teams`, `invites`                                     |
-| `profiles/`                                              | `voice_samples`. For the profile in `memberships` it calls `organizations/`            |
-| `features/`, `updates/`, `notes/`, `media/`, `comments/` | The table of the same name                                                             |
-| `posts/`                                                 | `posts`, `post_versions`, `post_events`, `post_updates`, `post_sources`. Also the bell |
-| `launches/`                                              | `launches`, `launch_people`                                                            |
-| `chat/`                                                  | `messages`, `agent_actions`                                                            |
-| `search/`                                                | `embedding_model`                                                                      |
-| `oauth/`                                                 | `connections`, `oauth_clients`, `oauth_requests`, `oauth_codes`, `oauth_tokens`        |
-| `agent/`                                                 | `model_calls`                                                                          |
-| `jobs/`                                                  | `jobs`                                                                                 |
+| Folder                                                   | Tables                                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `auth/`                                                  | `login_links`, `sessions`                                                       |
+| `users/`                                                 | `users`                                                                         |
+| `organizations/`                                         | `organizations`, `memberships`, `teams`, `invites`                              |
+| `profiles/`                                              | `voice_samples`. For the profile in `memberships` it calls `organizations/`     |
+| `features/`, `updates/`, `notes/`, `media/`, `comments/` | The table of the same name                                                      |
+| `posts/`                                                 | `posts`, `post_versions`, `post_events`, `post_updates`, `post_sources`         |
+| `launches/`                                              | `launches`, `launch_people`                                                     |
+| `chat/`                                                  | `messages`, `agent_actions`                                                     |
+| `search/`                                                | `embedding_model`                                                               |
+| `oauth/`                                                 | `connections`, `oauth_clients`, `oauth_requests`, `oauth_codes`, `oauth_tokens` |
+| `agent/`                                                 | `model_calls`                                                                   |
+| `jobs/`                                                  | `jobs`                                                                          |
 
 `oauth/`, `agent/` and `jobs/` keep their tables the same way as a domain: `models.py`, `repository.py`, `service.py`.
 
@@ -143,6 +143,7 @@ Two services must never import each other, and a function import doesn't hide th
 - `organizations/` calls `auth/`, `users/`, `posts/` and `jobs/`. None of them calls it back.
 - `posts/` calls neither `organizations/` nor `updates/`, because both lead back to it. What it needs from their tables, its repository reads.
 - `comments/` calls `posts/`, which knows nothing about comments.
+- `bell/` has no table. Its repository reads comments and posts, and `organizations/` saves when it was opened. Nothing calls it.
 - `search/` calls `updates/` and `posts/`. Neither calls it back: they add a job, and `search/tasks.py` handles it.
 - `profiles/` calls `organizations/`. What is private goes with the membership in the database, so leaving needs no call to `profiles/`, `notes/` or `chat/`.
 - Models may be imported for their types anywhere but in `router.py`, `schemas.py` and `mcp/`.

@@ -14,6 +14,7 @@
 3. **The job** runs the same loop, with the same tools, checks and Undo as the chat. It sees the post and all its open comments with their replies and quoted words, and which one it was asked in. Its `lock_key` is the person's, like the chat's.
 4. **The reply:** one sentence about what changed, or the question, or the reason it couldn't. When it dealt with several comments, one under each and one under the request, with a single version for all of them.
 5. **On the page:** `@melos` is offered while typing `@`, on your own posts only. The state stands under the comment, with "Undo" when something changed. No other buttons.
+6. **In [the bell](/architecture/live-updates#the-bell):** a reply by Melos counts as someone else's last word, though its `user_id` is the author's. A question says "has a question", with the face of Melos.
 
 ## Traps
 

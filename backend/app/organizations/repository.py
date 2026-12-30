@@ -145,6 +145,14 @@ async def update_membership(
     return row[0], row[1]
 
 
+async def mark_bell_opened(session: AsyncSession, organization_id: UUID, user_id: UUID) -> None:
+    await session.execute(
+        update(Membership)
+        .where(Membership.organization_id == organization_id, Membership.user_id == user_id)
+        .values(bell_opened_at=func.now())
+    )
+
+
 async def delete_membership(
     session: AsyncSession,
     organization_id: UUID,

@@ -4,10 +4,12 @@ const COUNT_CAP = 99;
 
 export function Count({
   value,
+  most = COUNT_CAP,
   highlight = false,
   title,
 }: {
   value: number;
+  most?: number;
   highlight?: boolean;
   title?: string;
 }) {
@@ -19,7 +21,7 @@ export function Count({
       data-highlight={highlight || undefined}
       title={title}
     >
-      {value > COUNT_CAP ? `${COUNT_CAP}+` : value}
+      {value > most ? `${most}+` : value}
     </span>
   );
 }

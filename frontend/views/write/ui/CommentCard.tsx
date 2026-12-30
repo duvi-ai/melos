@@ -50,6 +50,7 @@ export function CommentCard({
   return (
     <article
       className={styles.card}
+      tabIndex={-1}
       data-thread={thread.id}
       data-selected={selected || undefined}
       aria-label={`Comment by ${thread.author.name}`}

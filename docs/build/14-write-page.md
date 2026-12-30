@@ -2,7 +2,7 @@
 
 **Goal:** the page people spend their time on: their posts, the editor, and Details, Comments and History beside it.
 
-This is the biggest screen, so it comes in two pull requests. Everything but the bell is there. The bell has no agreed look yet, so it needs a mockup first.
+This is the biggest screen, so it came in three pull requests.
 
 ## Read first
 
@@ -22,7 +22,7 @@ This is the biggest screen, so it comes in two pull requests. Everything but the
 6. **History:** every version and event, what changed, Restore.
 7. **Someone else's post:** the same page, to read and comment.
 8. **The welcome:** keep the `Melos` that `/write?welcome` shows once, right after setup.
-9. **The bell** in the sidebar, and `O/bell`.
+9. **[The bell](/architecture/live-updates#the-bell)** in the sidebar, and `O/bell`. Where the sidebar is folded away, it is in the header, so its count can always be seen.
 
 ## Traps
 
