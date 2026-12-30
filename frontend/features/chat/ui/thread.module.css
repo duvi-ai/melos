@@ -14,7 +14,7 @@
 .turn[data-role='user'] {
   align-self: flex-end;
   align-items: flex-end;
-  gap: var(--space-1);
+  gap: var(--space-2);
   max-width: 72%;
 }
 
