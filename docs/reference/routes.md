@@ -36,18 +36,18 @@ Every route of the API. "Since" is the task that adds it. The browser reaches th
 | `GET`, `POST O/teams`, `PATCH`, `DELETE O/teams/{team_id}` | All read, admins change               | Now   |
 | `GET O/events`                                             | All. The live connection              | Now   |
 
-`GET O` also has `problems` for admins: what they should fix, such as `MODEL_BLOCKED` and `REEMBED_NEEDED`. Task [10](/build/10-model) adds it.
+`GET O` also has `problems` for admins: what they should fix, now only `REEMBED_NEEDED`. Task [10](/build/10-model) adds `MODEL_BLOCKED`.
 
 ## Work
 
-| Route                                                 | Does                                                              | Since                  |
-| ----------------------------------------------------- | ----------------------------------------------------------------- | ---------------------- |
-| `GET O/features`                                      |                                                                   | Now                    |
-| `GET O/updates?query=&feature_id=&user_id=&from=&to=` | `query` looks in the text, the feature and the name of the sender | Now                    |
-| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                                        | Now                    |
-| `GET O/updates/{update_id}/close`                     | The closest others                                                | [11](/build/11-search) |
-| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once           | Now                    |
-| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                                   | Now                    |
+| Route                                                 | Does                                                                                    | Since |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- | ----- |
+| `GET O/features`                                      |                                                                                         | Now   |
+| `GET O/updates?query=&feature_id=&user_id=&from=&to=` | Newest first, in pages. With `query`, the best 20 by words, meaning, feature and sender | Now   |
+| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                                                              | Now   |
+| `GET O/updates/{update_id}/close`                     | Up to eight others, each with a `score` from 0 to 100                                   | Now   |
+| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once                                 | Now   |
+| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                                                         | Now   |
 
 ## Posts
 

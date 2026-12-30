@@ -10,11 +10,17 @@ One search answers three questions: what the agent looks up, what a person types
 | Full-text search  | Names and exact words          | "call handover"                                                |
 | Search by meaning | The same thing in other words  | "that time the demo went wrong" finds "the demo crashed again" |
 
-The last two run together. Their results are merged by [Reciprocal Rank Fusion](https://github.com/pgvector/pgvector#hybrid-search): an item's score is the sum of `1 / (60 + rank)` over the lists it appears in. No tuning, and no need to compare two different kinds of score.
+The last two run together. Their results are merged by [Reciprocal Rank Fusion](https://github.com/pgvector/pgvector#hybrid-search): an item's score is the sum of `1 / (60 + rank)` over the lists it appears in. No tuning, and no need to compare two different kinds of score. [Supabase searches its own docs](https://github.com/supabase/supabase/blob/master/supabase/migrations/20250714120000_hybrid_search.sql) the same way.
+
+Each list is at most 50 long, and a search answers with the best 20, best first. The filters for feature, person and days apply to both lists.
+
+**The closest is not always close.** Something is always nearest, so without a limit "banana bread recipe" would find 20 updates about billing. An update needs a cosine of at least 0.60 to count. We measured that with the default model on 609 real updates in December 2026: useful answers scored 0.62 and more, and questions about nothing in there stayed below 0.59, apart from random letters at 0.61. Other models score differently, so for them there is no limit until someone measures one.
+
+**The question is embedded before a database connection is taken,** because with OpenAI that is a call to the outside. If it fails, the search goes on with words only.
 
 ## Who may find what
 
-`search/service.py` is the only way in, and it takes the person, not just the organization.
+`search/service.py` is the only way in. Each domain ranks its own rows, and `search/` puts the lists together. From [task 17](/build/17-agent), which adds chat and notes, it also takes the person.
 
 | Source         | Searched for                                         |
 | -------------- | ---------------------------------------------------- |
@@ -37,9 +43,9 @@ Comparing the raw vectors does not work. We tried it on 414 updates, 378 of them
 1. **Remove the feature's name** from the text before embedding it.
 2. **Subtract the feature's average vector,** for each update the average of its own feature. With fewer than 30 updates in the feature, take the organization's average instead. With fewer than 30 in the organization, subtract nothing.
 3. **Compare meaning** by cosine between what is left. Take the best 50.
-4. **Compare rare words** among those 50, in Python. A word counts more the fewer updates use it.
+4. **Compare rare words** of the headlines among those 50, in Python. A word counts more the fewer updates use it. PostgreSQL gives the words, without their endings and without "the" and "of".
 5. **Blend:** `0.7 * meaning + 0.3 * words`.
-6. **Keep** those scoring at least 0.20, at most 3 from one person, at most 8 in total.
+6. **Keep** those scoring at least 0.30, at most 3 from one person, at most 8 in total.
 
 Step 1 happens once, before the vector is made. Steps 2 and 3 happen in the query:
 
@@ -58,9 +64,16 @@ LIMIT 50
 
 `:opened` is the opened update's vector with its own average already taken away. pgvector can subtract vectors but not divide one by a number, which is why the average is stored and not a sum.
 
-::: warning Measure the 0.20 again
-It was measured with `all-MiniLM-L12-v2` on example data. Another model gives other numbers. [Task 11](/build/11-search) says how to measure it.
-:::
+**Where 0.30 comes from.** On 30 December 2026 we took 609 real updates of ours in nine features, the biggest with 227, and the default model `BAAI/bge-small-en-v1.5`. For 30 of them, the best eight were shuffled with two random ones and marked as close or not, without seeing the scores. An AI agent did the marking, so a person who knows the work should still check it.
+
+| Limit | Shown | Of those, right | Of all right ones, kept | Updates with none |
+| ----- | ----- | --------------- | ----------------------- | ----------------- |
+| 0.20  | 189   | 43%             | 92%                     | 1 of 30           |
+| 0.25  | 115   | 58%             | 75%                     | 2 of 30           |
+| 0.30  | 66    | 73%             | 54%                     | 4 of 30           |
+| 0.35  | 36    | 94%             | 38%                     | 11 of 30          |
+
+A missing link hurts less than a wrong one, and at 0.35 a third of them would have none. Another model gives other numbers, so measure again after changing the default.
 
 ## Too close to a teammate's post
 

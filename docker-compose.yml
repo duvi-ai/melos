@@ -39,6 +39,8 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM in .env}
       OWNER_EMAIL: ${OWNER_EMAIL:?Set OWNER_EMAIL in .env}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
     healthcheck:
       test:
         - CMD

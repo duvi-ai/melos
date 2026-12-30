@@ -3,7 +3,17 @@ from enum import StrEnum
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Text, UniqueConstraint, text
+from pgvector.sqlalchemy import VECTOR
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -48,6 +58,15 @@ class Organization(Timestamped, Base):
         nullable=False,
         server_default=text("'{}'::text[]"),
         default=list,
+    )
+    embedding_average: Mapped[list[float] | None] = mapped_column(
+        VECTOR, nullable=True, deferred=True
+    )
+    embedding_count: Mapped[int] = mapped_column(
+        Integer,
+        server_default=text("0"),
+        default=0,
+        nullable=False,
     )
 
 

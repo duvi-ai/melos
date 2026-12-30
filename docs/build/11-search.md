@@ -11,7 +11,7 @@
 ## Build
 
 1. **`clients/embeddings.py`:** `embed_texts(texts)` and `embed_query(text)`, for `local:` and `openai:`. The local model runs in a thread.
-2. **Migration `0008_embeddings`:** `updates.embedding`, and `embedding_average` and `embedding_count` on `features` and `organizations`. Also which model made them, in a table with one row.
+2. **Migration `0007_embeddings`:** `updates.embedding`, and `embedding_average` and `embedding_count` on `features` and `organizations`. Also which model made them, in a table with one row.
 3. **`search.embed`,** a job in the `write` lane, added with each new update.
 4. **`search/service.py`:** `find(session, member, ...)` as described, and `close_to(session, member, update_id)`.
 5. **Search on the Updates page and in `search_updates`** now uses both ways.

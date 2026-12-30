@@ -6,12 +6,14 @@ from app.errors import AppError
 from app.events import service as events
 from app.features import service as features
 from app.features.models import Feature
+from app.jobs import service as jobs
 from app.oauth.models import Connection
 from app.organizations import service as orgs
 from app.updates import repository as updates_repo
 from app.updates.models import Update
-from app.updates.repository import UpdateRow
+from app.updates.repository import UpdateFilters, UpdateRow
 
+EMBED_KIND = "search.embed"
 SAME_UPDATE_WITHIN = timedelta(hours=24)
 
 
@@ -46,62 +48,64 @@ async def send(
         headline=headline,
         detail=detail,
     )
+    await jobs.add(
+        session,
+        EMBED_KIND,
+        organization_id=organization_id,
+        payload={"update_id": str(sent.id)},
+    )
     events.tell_organization(session, organization_id, "update", sent.id)
     return sent, sent_to
+
+
+async def read_filters(
+    session: AsyncSession,
+    organization_id: UUID,
+    *,
+    feature_ids: list[UUID] | None = None,
+    feature: str = "",
+    user_ids: list[UUID] | None = None,
+    person: str = "",
+    from_day: date | None = None,
+    to_day: date | None = None,
+) -> UpdateFilters:
+    if from_day and to_day and from_day > to_day:
+        raise AppError("VALIDATION_FAILED", "The first day is after the last", 422)
+    zone = await orgs.get_time_zone(session, organization_id)
+    return UpdateFilters(
+        feature_ids=feature_ids,
+        feature_key=features.get_name_key(feature),
+        user_ids=user_ids,
+        person=person,
+        start=datetime.combine(from_day, time.min, zone) if from_day else None,
+        end=datetime.combine(to_day + timedelta(days=1), time.min, zone) if to_day else None,
+    )
 
 
 async def list_page(
     session: AsyncSession,
     organization_id: UUID,
+    filters: UpdateFilters,
     *,
-    query: str | None = None,
-    feature_ids: list[UUID] | None = None,
-    user_ids: list[UUID] | None = None,
-    from_day: date | None = None,
-    to_day: date | None = None,
     offset_id: UUID | None = None,
     limit: int,
 ) -> tuple[list[UpdateRow], bool, UUID | None]:
-    if from_day and to_day and from_day > to_day:
-        raise AppError("VALIDATION_FAILED", "The first day is after the last", 422)
-    zone = await orgs.get_time_zone(session, organization_id)
     rows, has_more, next_offset_id, cursor_missing = await updates_repo.list_updates(
-        session,
-        organization_id,
-        query=query,
-        feature_ids=feature_ids,
-        user_ids=user_ids,
-        start=datetime.combine(from_day, time.min, zone) if from_day else None,
-        end=datetime.combine(to_day + timedelta(days=1), time.min, zone) if to_day else None,
-        offset_id=offset_id,
-        limit=limit,
+        session, organization_id, filters, offset_id=offset_id, limit=limit
     )
     if cursor_missing:
         raise AppError("CURSOR_NOT_FOUND", "Page cursor was not found", 404)
     return rows, has_more, next_offset_id
 
 
-async def search(
-    session: AsyncSession,
-    organization_id: UUID,
-    *,
-    query: str,
-    feature: str,
-    person: str,
-    since: date | None,
-    limit: int,
+async def list_by_ids(
+    session: AsyncSession, organization_id: UUID, update_ids: list[UUID]
 ) -> list[UpdateRow]:
-    zone = await orgs.get_time_zone(session, organization_id)
-    rows, _, _, _ = await updates_repo.list_updates(
-        session,
-        organization_id,
-        query=query,
-        feature_key=features.get_name_key(feature),
-        person=person,
-        start=datetime.combine(since, time.min, zone) if since else None,
-        limit=limit,
-    )
-    return rows
+    rows = {
+        row[0].id: row
+        for row in await updates_repo.list_by_ids(session, organization_id, update_ids)
+    }
+    return [rows[update_id] for update_id in update_ids if update_id in rows]
 
 
 async def get(session: AsyncSession, organization_id: UUID, update_id: UUID) -> UpdateRow:
@@ -120,5 +124,8 @@ async def delete(
     update, _, _ = await get(session, organization_id, update_id)
     if update.user_id != user_id:
         raise AppError("FORBIDDEN", "Only the person who sent an update can delete it", 403)
-    await updates_repo.delete_update(session, organization_id, update_id)
+    embedding = await updates_repo.delete_update(session, organization_id, update_id)
+    if embedding is not None:
+        await orgs.move_average(session, organization_id, embedding, -1)
+        await features.move_average(session, organization_id, update.feature_id, embedding, -1)
     events.tell_organization(session, organization_id, "update", update_id)

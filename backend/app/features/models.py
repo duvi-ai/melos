@@ -1,6 +1,7 @@
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Index, Text, UniqueConstraint
+from pgvector.sqlalchemy import VECTOR
+from sqlalchemy import ForeignKey, Index, Integer, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base, Timestamped
@@ -19,3 +20,12 @@ class Feature(Timestamped, Base):
     )
     name: Mapped[str] = mapped_column(Text, nullable=False)
     name_key: Mapped[str] = mapped_column(Text, nullable=False)
+    embedding_average: Mapped[list[float] | None] = mapped_column(
+        VECTOR, nullable=True, deferred=True
+    )
+    embedding_count: Mapped[int] = mapped_column(
+        Integer,
+        server_default=text("0"),
+        default=0,
+        nullable=False,
+    )

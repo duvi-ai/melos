@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import Field
 
+from app.health.schemas import Problem
 from app.schemas import Body, Line, Out, Token
 from app.users.schemas import MAX_NAME_LENGTH, Email, TimeZone, UserOut
 
@@ -54,6 +55,7 @@ class OrganizationOut(Out):
     writing_rules: str
     private_words: list[str]
     role: RoleLiteral
+    problems: list[Problem]
     created_at: datetime
 
 

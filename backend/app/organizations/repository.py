@@ -255,3 +255,39 @@ async def delete_team(session: AsyncSession, organization_id: UUID, team_id: UUI
         .returning(Team.id)
     )
     return result.scalar_one_or_none() is not None
+
+
+async def lock_average(
+    session: AsyncSession, organization_id: UUID
+) -> tuple[list[float] | None, int] | None:
+    result = await session.execute(
+        select(Organization.embedding_average, Organization.embedding_count)
+        .where(Organization.id == organization_id)
+        .with_for_update(key_share=True)
+    )
+    row = result.one_or_none()
+    return (row[0], row[1]) if row else None
+
+
+async def save_average(
+    session: AsyncSession,
+    organization_id: UUID,
+    *,
+    average: list[float] | None,
+    count: int,
+) -> None:
+    await session.execute(
+        update(Organization)
+        .where(Organization.id == organization_id)
+        .values(
+            embedding_average=average, embedding_count=count, updated_at=Organization.updated_at
+        )
+    )
+
+
+async def forget_averages_everywhere(session: AsyncSession) -> None:
+    await session.execute(
+        update(Organization)
+        .where(Organization.embedding_count > 0)
+        .values(embedding_average=None, embedding_count=0, updated_at=Organization.updated_at)
+    )

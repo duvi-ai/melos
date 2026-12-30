@@ -9,11 +9,13 @@ import styles from './updates.module.css';
 export function UpdateRow({
   update,
   own,
+  dated,
   href,
   onOpen,
 }: {
   update: Update;
   own: boolean;
+  dated: boolean;
   href: string;
   onOpen: () => void;
 }) {
@@ -35,7 +37,8 @@ export function UpdateRow({
             {own ? 'You' : update.person.name}
           </span>
           <span>
-            {update.feature.name}, <DateTime value={update.created_at} clock />
+            {update.feature.name},{' '}
+            <DateTime value={update.created_at} recent={dated} clock={!dated} />
           </span>
         </span>
         <span className={styles.headline}>{update.headline}</span>
