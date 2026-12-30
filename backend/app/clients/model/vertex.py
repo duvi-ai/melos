@@ -1,7 +1,7 @@
 from functools import lru_cache
 
 import google.auth
-from google.auth.exceptions import GoogleAuthError, TransportError
+from google.auth.exceptions import DefaultCredentialsError, GoogleAuthError, TransportError
 from langchain_core.exceptions import ModelAuthenticationError, ModelPermissionDeniedError
 from langchain_core.language_models import BaseChatModel
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -15,12 +15,12 @@ SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 LOCATION = "global"
 NO_IDENTITY = (
     "This server has no Google Cloud identity. Run it on Google Cloud with a service account, "
-    "or set up Application Default Credentials"
+    "or set GOOGLE_APPLICATION_CREDENTIALS to the key file of one"
 )
 NO_PROJECT = "This server's Google Cloud identity has no project. Use a service account"
 NOT_ALLOWED = (
-    "Google Cloud refused. Turn on the Vertex AI API, give this server's service account the role "
-    "Vertex AI User, and check that the project may use the model in MODEL"
+    "Google Cloud refused. Check that this server's service account still works and has the role "
+    "Vertex AI User, that the Vertex AI API is on, and that the project may use the model in MODEL"
 )
 
 
@@ -43,10 +43,12 @@ def connect(name: str, purpose: Purpose) -> BaseChatModel:
 
 
 def read_error(error: Exception) -> Exception | None:
-    if isinstance(error, TransportError):
-        return Outside(NO_ANSWER)
-    if isinstance(error, GoogleAuthError):
+    if isinstance(error, DefaultCredentialsError):
         return Blocked(NO_IDENTITY)
-    if isinstance(error, ModelAuthenticationError | ModelPermissionDeniedError):
+    if isinstance(error, TransportError) or (
+        isinstance(error, GoogleAuthError) and error.retryable
+    ):
+        return Outside(NO_ANSWER)
+    if isinstance(error, GoogleAuthError | ModelAuthenticationError | ModelPermissionDeniedError):
         return Blocked(NOT_ALLOWED)
     return gemini.read_error(error)
