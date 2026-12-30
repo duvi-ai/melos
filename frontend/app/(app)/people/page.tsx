@@ -1,69 +1,46 @@
+import { readInvites } from '@/entities/invite/server';
+import { readMembers } from '@/entities/member/server';
 import { isAdminRole } from '@/entities/session';
-import {
-  pickCurrentOrg,
-  readCurrentOrgId,
-  readInvites,
-  readMe,
-  readMembers,
-  readTeams,
-} from '@/entities/session/server';
-import { SessionExpired } from '@/features/auth';
+import { readCurrent } from '@/entities/session/server';
+import { readTeams } from '@/entities/team/server';
 import { readSearchText } from '@/shared/lib/search-text';
-import { PeopleView } from '@/views/people';
+import { PeopleView, type PeopleTab } from '@/views/people';
 
-export const dynamic = 'force-dynamic';
-
-export type PeopleTab = 'members' | 'invites' | 'teams';
-
-function parseTab(
-  raw: string | undefined,
-  canManage: boolean,
-  hasTeams: boolean,
+function openTab(
+  asked: string | string[] | undefined,
+  manages: boolean,
+  teams: number,
 ): PeopleTab {
-  if (raw === 'invites' && canManage) return 'invites';
-  if (raw === 'teams' && (canManage || hasTeams)) return 'teams';
-  return 'members';
+  if (asked === 'invites' && manages) return 'invites';
+  if (asked === 'teams' && (manages || teams > 0)) return 'teams';
+  return 'everyone';
 }
 
 export default async function PeoplePage({
   searchParams,
-}: {
-  searchParams: Promise<{
-    q?: string | string[];
-    tab?: string | string[];
-  }>;
-}) {
-  const me = await readMe();
-  if (!me) return <SessionExpired />;
+}: PageProps<'/people'>) {
+  const [params, current] = await Promise.all([searchParams, readCurrent()]);
+  if (!current?.organization) return null;
 
-  const currentOrg = pickCurrentOrg(me.organizations, await readCurrentOrgId());
-  if (!currentOrg) return null;
-
-  const params = await searchParams;
-  const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
-  const rawTab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
-  const query = readSearchText(rawQuery) ?? '';
-  const canManage = isAdminRole(currentOrg.role);
-
-  const [firstMembers, teamList, inviteList] = await Promise.all([
-    readMembers(currentOrg.id, { query: query || undefined, limit: 25 }),
-    readTeams(currentOrg.id),
-    canManage ? readInvites(currentOrg.id) : Promise.resolve({ invites: [] }),
+  const { me, organization } = current;
+  const manages = isAdminRole(organization.role);
+  const query = readSearchText(params.q);
+  const [members, teams, invites] = await Promise.all([
+    readMembers(organization.id, query),
+    readTeams(organization.id),
+    manages ? readInvites(organization.id) : [],
   ]);
-
-  const activeTab = parseTab(rawTab, canManage, teamList.teams.length > 0);
 
   return (
     <PeopleView
-      key={`${currentOrg.id}:${query}`}
-      organizationId={currentOrg.id}
-      currentUserId={me.id}
-      currentRole={currentOrg.role}
-      activeTab={activeTab}
-      firstMembers={firstMembers}
-      teams={teamList.teams}
-      invites={inviteList.invites}
-      searchQuery={query}
+      key={organization.id}
+      organization={organization}
+      personId={me.id}
+      tab={openTab(params.tab, manages, teams.length)}
+      members={members}
+      teams={teams}
+      invites={invites}
+      query={query}
     />
   );
 }

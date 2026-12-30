@@ -23,6 +23,8 @@
     transparent
   );
 
+  --color-person-text: var(--color-ink);
+
   --color-control-bg: var(--color-bg-raised);
   --color-control-border: var(--color-border);
 

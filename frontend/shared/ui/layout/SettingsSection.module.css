@@ -201,7 +201,9 @@
   gap: var(--space-3);
   min-width: 0;
   max-width: 100%;
-  color: var(--color-text-subtle);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  color: var(--color-text-muted);
 }
 
 .form {

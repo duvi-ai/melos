@@ -77,3 +77,5 @@ Done jobs are deleted after 30 days. Stopped ones stay until someone deals with 
 ## Restarts
 
 On `SIGTERM` a worker takes no more jobs, gets a minute to finish the ones it has, and hands back the rest.
+
+When the database is away, a worker keeps looking and goes on once it is back.

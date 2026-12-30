@@ -7,21 +7,33 @@ import { useWrite } from '@/shared/lib/use-write';
 import { ConfirmDialog } from '../overlay/ConfirmDialog';
 import { ActionMenu } from './ActionMenu';
 
-export type RowMenuItem = {
+type PlainItem = { label: string; onSelect: () => void };
+
+type ConfirmItem = {
   label: string;
   title: string;
   description: string;
   confirmLabel: string;
+  danger?: boolean;
   failure: string;
   errors?: ErrorMessages;
   action: () => Promise<unknown>;
 };
 
-export function RowMenu({ label, item }: { label: string; item: RowMenuItem }) {
+export type RowMenuItem = PlainItem | ConfirmItem;
+
+export function RowMenu({
+  label,
+  items,
+}: {
+  label: string;
+  items: RowMenuItem[];
+}) {
   const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState<ConfirmItem | null>(null);
   const { pending, error, run, touch } = useWrite();
 
-  async function confirm() {
+  async function confirm(item: ConfirmItem) {
     const result = await run(item.action, item.failure, item.errors);
     if (result.ok) setOpen(false);
   }
@@ -30,26 +42,33 @@ export function RowMenu({ label, item }: { label: string; item: RowMenuItem }) {
     <>
       <ActionMenu
         label={label}
-        items={[
-          {
-            label: item.label,
-            onSelect: () => {
-              touch();
-              setOpen(true);
-            },
-          },
-        ]}
+        items={items.map((item) =>
+          'onSelect' in item
+            ? item
+            : {
+                label: item.label,
+                danger: item.danger ?? true,
+                onSelect: () => {
+                  touch();
+                  setAsked(item);
+                  setOpen(true);
+                },
+              },
+        )}
       />
-      <ConfirmDialog
-        open={open}
-        title={item.title}
-        description={item.description}
-        confirmLabel={item.confirmLabel}
-        pending={pending}
-        error={error}
-        onConfirm={() => void confirm()}
-        onCancel={() => setOpen(false)}
-      />
+      {asked && (
+        <ConfirmDialog
+          open={open}
+          title={asked.title}
+          description={asked.description}
+          confirmLabel={asked.confirmLabel}
+          danger={asked.danger}
+          pending={pending}
+          error={error}
+          onConfirm={() => void confirm(asked)}
+          onCancel={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }

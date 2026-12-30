@@ -1,1 +1,2 @@
-export { PeopleView } from './ui/PeopleView';
+export { PeopleSkeleton } from './ui/PeopleSkeleton';
+export { PeopleView, type PeopleTab } from './ui/PeopleView';

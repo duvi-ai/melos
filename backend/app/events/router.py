@@ -1,14 +1,12 @@
-import asyncio
-import contextlib
-import json
 import logging
-import time
 from collections.abc import AsyncGenerator
+from time import monotonic
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 from fastapi.sse import EventSourceResponse, ServerSentEvent
+from redis.asyncio.client import PubSub
 from redis.exceptions import RedisError
 
 from app.auth import service as auth
@@ -22,91 +20,47 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["events"])
 
-RECHECK_INTERVAL_SECONDS = 60.0
-POLL_TIMEOUT_SECONDS = 1.0
-MAX_RECONNECT_WAIT_SECONDS = 5.0
+CHECK_AGAIN_SECONDS = 60
 
 
-async def _verify_access(organization_id: UUID, token: str) -> UUID:
+async def _check_access(organization_id: UUID, token: str) -> UUID:
+    user = await auth.authenticate(token)
     async with transaction() as session:
-        user = await auth.authenticate(session, token)
         await orgs.get_member(session, organization_id, user.id)
-        return user.id
+    return user.id
 
 
-async def _verified_user_id(organization_id: UUID, token: CurrentToken) -> UUID:
-    return await _verify_access(organization_id, token)
-
-
-VerifiedUserId = Annotated[UUID, Depends(_verified_user_id)]
-
-
-async def _recheck_if_due(
-    organization_id: UUID,
-    token: str,
-    next_check: float,
-) -> tuple[bool, float]:
-    if time.monotonic() < next_check:
-        return True, next_check
+async def _still_allowed(organization_id: UUID, token: str) -> bool:
     try:
-        await _verify_access(organization_id, token)
+        await _check_access(organization_id, token)
     except AppError:
-        return False, next_check
-    return True, time.monotonic() + RECHECK_INTERVAL_SECONDS
+        return False
+    return True
+
+
+async def _listen(organization_id: UUID, token: CurrentToken) -> AsyncGenerator[PubSub]:
+    user_id = await _check_access(organization_id, token)
+    async with events.listen(organization_id, user_id) as signals:
+        yield signals
 
 
 @router.get("/organizations/{organization_id}/events", response_class=EventSourceResponse)
 async def stream_events(
     organization_id: UUID,
-    user_id: VerifiedUserId,
     token: CurrentToken,
-    request: Request,
+    signals: Annotated[PubSub, Depends(_listen)],
 ) -> AsyncGenerator[ServerSentEvent]:
-    channels = (
-        events.organization_channel(organization_id),
-        events.person_channel(organization_id, user_id),
-    )
-    next_check = time.monotonic() + RECHECK_INTERVAL_SECONDS
-    retry_wait = 0.5
-
-    while not await request.is_disconnected():
-        allowed, next_check = await _recheck_if_due(organization_id, token, next_check)
-        if not allowed:
-            return
-        client = events.new_subscriber_client()
-        pubsub = client.pubsub()
+    yield ServerSentEvent(comment="connected")
+    check_at = monotonic() + CHECK_AGAIN_SECONDS
+    while True:
         try:
-            await pubsub.subscribe(*channels)
-            retry_wait = 0.5
-            while not await request.is_disconnected():
-                allowed, next_check = await _recheck_if_due(organization_id, token, next_check)
-                if not allowed:
-                    return
-                message = await pubsub.get_message(
-                    ignore_subscribe_messages=True,
-                    timeout=POLL_TIMEOUT_SECONDS,
-                )
-                if message is None:
-                    continue
-                raw = message.get("data")
-                if not isinstance(raw, str):
-                    continue
-                try:
-                    parsed = json.loads(raw)
-                except ValueError:
-                    continue
-                kind = parsed.get("kind")
-                entity_id = parsed.get("id")
-                if isinstance(kind, str) and isinstance(entity_id, str):
-                    yield ServerSentEvent(event=kind, data={"id": entity_id})
-        except (RedisError, OSError) as exc:
-            logger.warning("event stream redis error org=%s error=%s", organization_id, exc)
-            await asyncio.sleep(retry_wait)
-            retry_wait = min(retry_wait * 2, MAX_RECONNECT_WAIT_SECONDS)
-        except asyncio.CancelledError:
-            raise
-        finally:
-            with contextlib.suppress(RedisError, OSError):
-                await pubsub.aclose()
-            with contextlib.suppress(RedisError, OSError):
-                await client.aclose()
+            signal = await events.next_signal(signals, check_at - monotonic())
+        except RedisError as error:
+            logger.warning("stream ended organization=%s error=%s", organization_id, error)
+            return
+        if signal is not None:
+            yield ServerSentEvent(event=signal.kind, data={"id": signal.id})
+        if monotonic() >= check_at:
+            if not await _still_allowed(organization_id, token):
+                return
+            check_at = monotonic() + CHECK_AGAIN_SECONDS

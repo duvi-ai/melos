@@ -3,13 +3,18 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 from httpx import AsyncClient
-from sqlalchemy import delete, func, select, text, update
+from sqlalchemy import func, select, update
 
 from app.auth import service as auth
 from app.auth.models import LoginLink, UserSession
-from app.database import transaction
+from app.database import AsyncSession, transaction
 from app.jobs.models import Job
 from app.users import service as users
+
+
+async def _new_person_link(session: AsyncSession, email: str) -> str:
+    user = await users.create_if_missing(session, email)
+    return await auth.create_link_for_user(session, user.email)
 
 
 async def _fresh_email() -> str:
@@ -19,7 +24,7 @@ async def _fresh_email() -> str:
 async def test_a_link_works_once_and_second_use_is_link_expired(client: AsyncClient) -> None:
     email = await _fresh_email()
     async with transaction() as session:
-        url = await auth.create_owner_link(session, email)
+        url = await _new_person_link(session, email)
     token = url.split("#token=", 1)[1]
 
     first = await client.post("/auth/sessions", json={"token": token})
@@ -36,7 +41,7 @@ async def test_a_link_works_once_and_second_use_is_link_expired(client: AsyncCli
 async def test_a_link_older_than_15_minutes_does_not_work(client: AsyncClient) -> None:
     email = await _fresh_email()
     async with transaction() as session:
-        url = await auth.create_owner_link(session, email)
+        url = await _new_person_link(session, email)
     token = url.split("#token=", 1)[1]
 
     async with transaction() as session:
@@ -56,7 +61,7 @@ async def test_two_requests_with_one_link_at_once_create_one_session(
 ) -> None:
     email = await _fresh_email()
     async with transaction() as session:
-        url = await auth.create_owner_link(session, email)
+        url = await _new_person_link(session, email)
     token = url.split("#token=", 1)[1]
 
     responses = await asyncio.gather(
@@ -111,7 +116,7 @@ async def test_known_and_unknown_addresses_get_the_same_answer_and_rate_limit(
 async def test_signed_out_or_expired_session_is_401(client: AsyncClient) -> None:
     email = await _fresh_email()
     async with transaction() as session:
-        url = await auth.create_owner_link(session, email)
+        url = await _new_person_link(session, email)
     token = url.split("#token=", 1)[1]
 
     created = await client.post("/auth/sessions", json={"token": token})
@@ -134,7 +139,7 @@ async def test_signed_out_or_expired_session_is_401(client: AsyncClient) -> None
     assert (await client.get("/me", headers=headers)).status_code == 401
 
     async with transaction() as session:
-        url2 = await auth.create_owner_link(session, email)
+        url2 = await _new_person_link(session, email)
     created2 = await client.post("/auth/sessions", json={"token": url2.split("#token=", 1)[1]})
     token2 = created2.json()["data"]["token"]
     async with transaction() as session:
@@ -152,7 +157,7 @@ async def test_raw_tokens_are_never_stored_in_the_database(client: AsyncClient) 
     email = f"Ri.Ya+{uuid4().hex[:6]}@Example.com"
     normalized = email.lower()
     async with transaction() as session:
-        url = await auth.create_owner_link(session, email)
+        url = await _new_person_link(session, email)
     assert "/sign-in#token=" in url
     link_token = url.split("#token=", 1)[1]
 
@@ -204,7 +209,7 @@ async def test_prepare_link_email_skips_unknown_and_rotates_on_retry() -> None:
 async def test_last_used_at_updates_at_most_once_per_hour(client: AsyncClient) -> None:
     email = await _fresh_email()
     async with transaction() as session:
-        url = await auth.create_owner_link(session, email)
+        url = await _new_person_link(session, email)
     created = await client.post("/auth/sessions", json={"token": url.split("#token=", 1)[1]})
     session_token = created.json()["data"]["token"]
     token_hash = auth.hash_token(session_token)
@@ -263,22 +268,25 @@ async def test_malformed_emails_are_rejected_and_burst_limit_holds(client: Async
     assert sorted(resp.status_code for resp in burst) == [204, 429]
 
 
-async def test_authenticate_does_not_hold_session_row_lock(client: AsyncClient) -> None:
-    email = await _fresh_email()
-    async with transaction() as session:
-        url = await auth.create_owner_link(session, email)
-    created = await client.post("/auth/sessions", json={"token": url.split("#token=", 1)[1]})
-    session_token = created.json()["data"]["token"]
-    token_hash = auth.hash_token(session_token)
+async def test_many_people_back_after_an_hour_are_all_let_in(client: AsyncClient) -> None:
+    tokens = []
+    for _ in range(25):
+        async with transaction() as session:
+            url = await _new_person_link(session, await _fresh_email())
+        created = await client.post("/auth/sessions", json={"token": url.split("#token=", 1)[1]})
+        tokens.append(created.json()["data"]["token"])
 
-    async with transaction() as request_session:
-        user = await auth.authenticate(request_session, session_token)
-        assert user.email == email
-        async with transaction() as deleter:
-            await deleter.execute(text("SET LOCAL lock_timeout = '500ms'"))
-            deleted = await deleter.execute(
-                delete(UserSession)
-                .where(UserSession.token_hash == token_hash)
-                .returning(UserSession.id)
-            )
-            assert deleted.scalar_one_or_none() is not None
+    async def visit_all() -> list[int]:
+        answers = await asyncio.gather(
+            *(client.get("/me", headers={"Authorization": f"Bearer {token}"}) for token in tokens)
+        )
+        return [answer.status_code for answer in answers]
+
+    await visit_all()
+    async with transaction() as session:
+        await session.execute(
+            update(UserSession).values(last_used_at=func.now() - timedelta(hours=2))
+        )
+
+    async with asyncio.timeout(10):
+        assert await visit_all() == [200] * 25

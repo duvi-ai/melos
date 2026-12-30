@@ -4,30 +4,12 @@ What changed in each release, for people who run Melos. A new major version mean
 
 ## Unreleased
 
-### 0.5 Live updates
-
-- Added Redis (`redis:8.6.10-alpine3.23`, no disk persistence) and `REDIS_URL` to both compose files.
-- Added post-commit signals (`app/events/service.py`) and SSE stream `GET /organizations/{organization_id}/events` with 60-second access re-checks and no held DB connection.
-- Added one `EventSource` per tab (`LiveEventsProvider`) with exponential backoff reconnect and `useSignal(kind, handle)`. People refreshes automatically on `member` signals.
-
-### 0.4 App
-
-- Added the website screens: `/sign-in`, `/join`, `/people` (with Everyone, Invites, and Teams tabs plus team assignment), `/settings` (with canonical IANA time zone dropdown), organization switcher, first-minutes setup, `AppShell` with all eight menu pages, and moved the health check page to `/status`.
-- Normalized legacy IANA time zone aliases (such as `Asia/Calcutta` to `Asia/Kolkata`) before validation and storage.
-
-### 0.3 Organizations
-
-- Added organizations, roles (`member`, `lead`, `admin`, `owner`), teams, invites (`mail.invite`), cursor-paged member lists, and `python -m app.cli create-owner <email> <organization>` (migration `0004_organizations`).
-
-### 0.2 Sign-in
-
-- New required settings: `SMTP_URL` and `MAIL_FROM` (STARTTLS is enforced when `SMTP_URL` includes a password or uses port 587).
-- Added email-link sign-in (`POST /auth/links`, `POST /auth/sessions`, `DELETE /auth/sessions/current`), `GET` and `PATCH /me`, `python -m app.cli create-owner <email>`, migration `0003_users`, and Mailpit in the dev compose file.
-
-### 0.1 Job queue
-
-- Added a `worker` service (`python -m app.worker`) backed by a PostgreSQL job queue (`0002_jobs`), daily cleanup of done jobs older than 30 days, and `python -m app.cli jobs`.
-
-### 0.0 Setup
-
+- **New settings to fill in:** `SMTP_URL` and `MAIL_FROM`, because signing in and invites go by email.
+- **A new service to run:** `worker`. It sends the emails and does everything else that takes time. `python -m app.cli jobs` shows what is waiting and what failed.
+- **Another new service to run:** `redis`, for live updates. Nothing in it needs a backup. Both compose files start it. If you run the backend without them, set `REDIS_URL`.
+- `python -m app.cli create-owner <email> <organization>` makes the first person and their organization, and prints a sign-in link.
+- People, with roles, teams and invites.
+- The website has its pages: sign in, join from an invite, People and Settings. The other pages say what will be on them.
+- People changes by itself when someone else changes it. Use HTTP/2 at your proxy, because every open tab keeps one connection.
+- `/` opens the app now. The page that says "Melos is running" moved to `/status`.
 - The website, the API and the database start and reach each other.
