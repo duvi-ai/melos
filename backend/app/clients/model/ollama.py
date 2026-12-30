@@ -11,6 +11,7 @@ from app.config import get_settings
 from app.jobs.errors import Blocked, Outside
 
 WINDOW_TOKENS = 32_768
+SHOW_SECONDS = 10
 NO_TOOLS = "does not support tools"
 
 
@@ -25,7 +26,8 @@ def connect(name: str, purpose: Purpose) -> BaseChatModel:
 
 
 async def check_size(name: str, purpose: Purpose, tokens: int) -> None:
-    shown = await ollama.AsyncClient(get_settings().model_base_url).show(name)
+    async with ollama.AsyncClient(get_settings().model_base_url, timeout=SHOW_SECONDS) as client:
+        shown = await client.show(name)
     longest = [
         value for key, value in (shown.modelinfo or {}).items() if key.endswith(".context_length")
     ]

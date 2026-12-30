@@ -57,3 +57,4 @@ A post may be saved while it is too long, so nobody loses text. It can't be mark
 | People in one launch                            | 8                                       |
 | What a model may write in one call, for a draft | 8,000 tokens, 16,000, thinking included |
 | What a model in Ollama gets to read and write   | 32,768 tokens, or less if it can't      |
+| How long Ollama gets to describe a model        | 10 seconds                              |
