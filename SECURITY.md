@@ -4,7 +4,7 @@
 
 Tell us what you found, how to repeat it, and what someone could do with it. We aim to reply within three working days and will keep you posted until it is fixed. We name you in the release notes if you'd like.
 
-Only the latest release gets security fixes. Until the first release, that means `main`.
+Only the latest release gets security fixes.
 
 ## What we care about most
 

@@ -1,7 +1,7 @@
 # Self-hosting
 
-::: warning There is no release yet
-This page is finished by [task 27](/build/27-release). It already says what is decided, so nothing built before then gets in its way.
+::: warning Version 0.1.0 is an early release
+It works, and later versions may still change how you run it. [Task 27](/build/27-release) finishes this page before version 1.
 :::
 
 ## What you will need
