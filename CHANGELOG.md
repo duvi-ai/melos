@@ -4,6 +4,12 @@ What changed in each release, for people who run Melos. A new major version mean
 
 ## Unreleased
 
+### 0.7 MCP server
+
+- Added `mcp==2.4.1` server at `/mcp` (`stateless_http=True`, DNS rebinding protection, bearer `TokenVerifier` checking `resource`, `session_manager.run()` in FastAPI lifespan, routes appended individually so Melos `404` and `405` answers stay intact).
+- Added the three coding-agent tools: `send_update`, `list_features` (`read_only_hint=True`), and `search_updates` (`read_only_hint=True`), with sender derived from the connection and `AppError` converted to `ToolError`.
+- Added personal keys (`melos_` + 43 characters, shown once, hashed in `connections`, `last_used_at` updated at most once a minute) and `/organizations/{organization_id}/connections` (`GET`, `POST`, `PATCH`, `DELETE`).
+
 ### 0.6 Updates
 
 - Added `connections`, `features`, and `updates` (with generated `search` vector using `simple` and `english` configs and GIN index) in migration `0005_updates`.

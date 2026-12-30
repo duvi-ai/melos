@@ -261,3 +261,118 @@ async def test_malformed_emails_are_rejected_and_burst_limit_holds(client: Async
         client.post("/auth/links", json={"email": email}),
     )
     assert sorted(resp.status_code for resp in burst) == [204, 429]
+
+
+async def test_personal_key_lifecycle_and_last_used_throttle(client: AsyncClient) -> None:
+    from app.oauth import service as oauth
+    from app.oauth.models import Connection
+    from app.organizations import repository as orgs_repo
+    from app.organizations.models import Role
+
+    email = await _fresh_email()
+    async with transaction() as session:
+        user = await users.create_if_missing(session, email, name="Key Owner")
+        url = await auth.create_link_for_user(session, email)
+        user_id = user.id
+    session_token = (
+        await client.post("/auth/sessions", json={"token": url.split("#token=", 1)[1]})
+    ).json()["data"]["token"]
+    headers = {"Authorization": f"Bearer {session_token}"}
+
+    org_id = UUID(
+        (await client.post("/organizations", headers=headers, json={"name": "Keys"})).json()[
+            "data"
+        ]["id"]
+    )
+    created = await client.post(
+        f"/organizations/{org_id}/connections",
+        headers=headers,
+        json={"name": "Laptop"},
+    )
+    assert created.status_code == 201
+    raw_key = created.json()["data"]["key"]
+    connection_id = UUID(created.json()["data"]["id"])
+    assert raw_key.startswith("melos_")
+    assert len(raw_key) == len("melos_") + 43
+
+    listed = await client.get(f"/organizations/{org_id}/connections", headers=headers)
+    assert listed.status_code == 200
+    assert raw_key not in listed.text
+    assert "key_hash" not in listed.text
+    assert listed.json()["data"]["connections"][0]["name"] == "Laptop"
+
+    async with transaction() as session:
+        row = (
+            await session.execute(select(Connection).where(Connection.id == connection_id))
+        ).scalar_one()
+        assert row.key_hash != raw_key
+        assert row.last_used_at is None
+
+    async with transaction() as session:
+        verified = await oauth.verify_personal_key(session, raw_key)
+        assert verified is not None
+        first_used = (
+            await session.execute(
+                select(Connection.last_used_at).where(Connection.id == connection_id)
+            )
+        ).scalar_one()
+        assert first_used is not None
+
+    await asyncio.sleep(0.05)
+    async with transaction() as session:
+        verified_again = await oauth.verify_personal_key(session, raw_key)
+        assert verified_again is not None
+        second_used = (
+            await session.execute(
+                select(Connection.last_used_at).where(Connection.id == connection_id)
+            )
+        ).scalar_one()
+        assert second_used == first_used
+
+    async with transaction() as session:
+        await session.execute(
+            update(Connection)
+            .where(Connection.id == connection_id)
+            .values(last_used_at=func.now() - timedelta(minutes=2))
+        )
+    async with transaction() as session:
+        refreshed = await oauth.verify_personal_key(session, raw_key)
+        assert refreshed is not None
+        refreshed_used = (
+            await session.execute(
+                select(Connection.last_used_at).where(Connection.id == connection_id)
+            )
+        ).scalar_one()
+        assert refreshed_used is not None
+        assert refreshed_used > first_used
+
+    renamed = await client.patch(
+        f"/organizations/{org_id}/connections/{connection_id}",
+        headers=headers,
+        json={"name": "Desktop"},
+    )
+    assert renamed.status_code == 200
+    assert renamed.json()["data"]["name"] == "Desktop"
+
+    deleted = await client.delete(
+        f"/organizations/{org_id}/connections/{connection_id}",
+        headers=headers,
+    )
+    assert deleted.status_code == 204
+    async with transaction() as session:
+        assert await oauth.verify_personal_key(session, raw_key) is None
+
+    async with transaction() as session:
+        other = await users.create_if_missing(session, await _fresh_email(), name="Owner Two")
+        await orgs_repo.add_membership(session, org_id, other.id, role=Role.OWNER)
+        _, second_key = await oauth.create_personal_key(session, org_id, user_id, name="CI")
+        await orgs_repo.delete_membership(session, org_id, user_id)
+        assert await oauth.verify_personal_key(session, second_key) is None
+        remaining = (
+            await session.execute(
+                select(func.count())
+                .select_from(Connection)
+                .where(Connection.organization_id == org_id, Connection.user_id == user_id)
+            )
+        ).scalar_one()
+        assert remaining == 0

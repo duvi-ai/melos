@@ -28,7 +28,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 ### Updates from coding agents
 
 - [x] [06 Features and Updates](./06-updates)
-- [ ] [07 The MCP Server](./07-mcp)
+- [x] [07 The MCP Server](./07-mcp)
 - [ ] [08 Browser Sign-in for Coding Agents](./08-oauth)
 - [ ] [09 The Updates and Connections Pages](./09-updates-page)
 

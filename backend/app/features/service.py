@@ -45,6 +45,17 @@ async def find_or_create(
     return touched or existing
 
 
+async def find_by_name(
+    session: AsyncSession,
+    organization_id: UUID,
+    name: str,
+) -> Feature | None:
+    key = name_key(name)
+    if not key:
+        return None
+    return await features_repo.get_by_name_key(session, organization_id, key)
+
+
 async def get(session: AsyncSession, organization_id: UUID, feature_id: UUID) -> Feature:
     feature = await features_repo.get_by_id(session, organization_id, feature_id)
     if feature is None:
