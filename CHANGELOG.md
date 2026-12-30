@@ -4,7 +4,7 @@ What changed in each release, for people who run Melos. A new major version mean
 
 ## Unreleased
 
-- **New settings to fill in:** `SMTP_URL` and `MAIL_FROM`, because signing in and invites go by email.
+- **New settings to fill in:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM`, because signing in and invites go by email. `.env.example` says what each one is.
 - **A new service to run:** `worker`. It sends the emails and does everything else that takes time. `python -m app.cli jobs` shows what is waiting and what failed.
 - **Another new service to run:** `redis`, for live updates. Nothing in it needs a backup. Both compose files start it. If you run the backend without them, set `REDIS_URL`.
 - `python -m app.cli create-owner <email> <organization>` makes the first person and their organization, and prints a sign-in link.

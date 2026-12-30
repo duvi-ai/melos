@@ -14,7 +14,7 @@ There is no password and no way to sign up. People arrive by invite, in the next
 
 1. **Migration `0003_users`:** `users`, `login_links`, `sessions`.
 2. **`clients/mail.py`:** `send(to, subject, text, html)` over SMTP. It turns failures into the errors of `jobs/errors.py`.
-3. **Settings** `SMTP_URL`, `MAIL_FROM` and `PUBLIC_URL`. `tests/conftest.py` sets them to fixed values, so the tests still need only `DATABASE_URL`.
+3. **Settings** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` and `PUBLIC_URL`. `tests/conftest.py` sets them to fixed values, so the tests still need only `DATABASE_URL`.
 4. **Mailpit in the dev compose file only,** pinned, with its page on `localhost:8025`. It catches every email and sends none.
 5. **`auth/`:** the four routes in [Routes](/reference/routes), and `CurrentUser` in `dependencies.py`.
 6. **`auth/tasks.py`:** `mail.sign_in`.

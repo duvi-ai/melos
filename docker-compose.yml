@@ -33,7 +33,10 @@ services:
       DATABASE_URL: postgresql+asyncpg://melos:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/melos
       REDIS_URL: redis://redis:6379/0
       PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env}
-      SMTP_URL: ${SMTP_URL:?Set SMTP_URL in .env}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST in .env}
+      SMTP_PORT: ${SMTP_PORT:?Set SMTP_PORT in .env}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM in .env}
     healthcheck:
       test:
