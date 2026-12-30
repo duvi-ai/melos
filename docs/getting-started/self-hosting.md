@@ -29,6 +29,8 @@ Nobody can sign up on their own. `OWNER_EMAIL` works only while there are no peo
 
 Limit how often one address may call the sign-in and `/oauth` routes. Melos limits by email address, but only the proxy knows who is really calling.
 
+Once HTTPS works for good, let it send `Strict-Transport-Security: max-age=31536000`. Browsers then refuse plain HTTP for your domain, for a year. Melos leaves that to you, because it is your domain.
+
 ## Keeping it
 
 - **Back up** the database and the files, and try to restore them once. Redis needs none.

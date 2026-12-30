@@ -33,6 +33,17 @@ Four things must never happen. Everything here serves one of them.
 - After signing in, go only to an address on this site, through `safeNext`.
 - At most 5 sign-in links an hour for one address, counted from `login_links`. The proxy limits addresses, and [Self-hosting](/getting-started/self-hosting) says how.
 
+## What every page tells the browser
+
+Set once, for all pages, in `frontend/next.config.ts`.
+
+| Header                                            | Why                                                                           |
+| ------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `Content-Security-Policy: frame-ancestors 'none'` | No other site can show Melos in a frame and trick someone into pressing Allow |
+| `X-Content-Type-Options: nosniff`                 | The browser believes the type we send, and never runs a file as a script      |
+| `Referrer-Policy: same-origin`                    | A site someone opens from Melos never learns the address of your server       |
+| `Permissions-Policy`                              | Camera, microphone and location are off, because nothing uses them            |
+
 ## Opening addresses
 
 The page reader and the metadata of an OAuth client fetch an address that someone else chose. Without care, that reaches the server's own network.

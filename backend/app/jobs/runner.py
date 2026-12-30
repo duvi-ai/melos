@@ -2,6 +2,8 @@ import asyncio
 import contextlib
 import logging
 import secrets
+import tempfile
+from pathlib import Path
 from uuid import UUID
 
 from app.database import listen, transaction
@@ -20,6 +22,7 @@ LISTEN_RETRY_SECONDS = 5.0
 BACKOFF_SECONDS = (30.0, 120.0, 600.0, 1800.0)
 DEFAULT_TRY_LATER_SECONDS = 60.0
 BLOCKED_WAIT_SECONDS = 300.0
+ALIVE_FILE = Path(tempfile.gettempdir()) / "worker-alive"
 
 
 def _retry_delay(attempts: int) -> float:
@@ -206,6 +209,7 @@ async def _reclaim_loop(stop: asyncio.Event) -> None:
         try:
             async with transaction() as session:
                 reclaimed = await jobs.reclaim_expired(session)
+            ALIVE_FILE.touch()
             if reclaimed:
                 logger.warning("jobs reclaimed count=%d", reclaimed)
         except Exception:

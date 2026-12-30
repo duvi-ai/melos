@@ -79,3 +79,5 @@ Done jobs are deleted after 30 days. Stopped ones stay until someone deals with 
 On `SIGTERM` a worker takes no more jobs, gets a minute to finish the ones it has, and hands back the rest.
 
 When the database is away, a worker keeps looking and goes on once it is back.
+
+Each time a worker has looked for expired holds, about once a second, it touches `/tmp/worker-alive`. The compose files call it unhealthy when that file is over a minute old, so a worker that hangs or can't reach the database shows up in `docker compose ps`. Docker doesn't restart an unhealthy container by itself. Its jobs are safe: the holds run out and another worker takes them.
