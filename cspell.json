@@ -21,6 +21,7 @@
     "bindparams",
     "boto",
     "conftest",
+    "datname",
     "docstrings",
     "Documenso",
     "Dramatiq",
