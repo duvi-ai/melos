@@ -11,5 +11,5 @@ logger = logging.getLogger(__name__)
 @handles(oauth_flow.CLEAN_KIND, lane=Lane.PLAN)
 async def clean_expired_oauth(job: Job) -> None:
     async with transaction() as session:
-        removed = await oauth_flow.clean_expired(session)
-    logger.info("oauth cleaned job_id=%s removed=%d", job.id, removed)
+        await oauth_flow.clean_expired(session)
+    logger.info("expired agent rows cleaned job_id=%s", job.id)
