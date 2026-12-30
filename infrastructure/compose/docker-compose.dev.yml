@@ -49,6 +49,7 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       MAIL_FROM: Melos <melos@example.com>
+      OWNER_EMAIL: you@example.com
     ports:
       - '127.0.0.1:8000:8000'
     healthcheck:

@@ -25,6 +25,10 @@ def build_sign_in_url(token: str) -> str:
     return f"{get_settings().public_url}/sign-in#token={token}"
 
 
+async def _is_first_owner(session: AsyncSession, email: str) -> bool:
+    return email == get_settings().owner_email and not await users.any_exist(session)
+
+
 async def request_link(session: AsyncSession, email: str) -> None:
     normalized = users.normalize_email(email)
     await auth_repo.lock_email(session, normalized)
@@ -44,7 +48,7 @@ async def prepare_link_email(session: AsyncSession, link_id: UUID) -> tuple[str,
     if link is None or link.used_at is not None:
         return None
     user = await users.get_by_email(session, link.email)
-    if user is None:
+    if user is None and not await _is_first_owner(session, link.email):
         return None
     token = secrets.token_urlsafe(32)
     updated = await auth_repo.set_link_token(
@@ -55,7 +59,7 @@ async def prepare_link_email(session: AsyncSession, link_id: UUID) -> tuple[str,
     )
     if updated is None:
         return None
-    return user.email, build_sign_in_url(token)
+    return link.email, build_sign_in_url(token)
 
 
 async def create_link_for_user(session: AsyncSession, email: str) -> str:
@@ -77,6 +81,8 @@ async def create_session_from_link(
     if email is None:
         raise AppError("LINK_EXPIRED", "This sign-in link has expired or was already used", 410)
     user = await users.get_by_email(session, email)
+    if user is None and await _is_first_owner(session, email):
+        user = await users.create_if_missing(session, email)
     if user is None:
         raise AppError("LINK_EXPIRED", "This sign-in link has expired or was already used", 410)
     session_token, expires_at = await create_session_for_user(session, user.id)

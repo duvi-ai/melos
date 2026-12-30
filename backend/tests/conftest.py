@@ -18,6 +18,7 @@ os.environ.setdefault("PUBLIC_URL", "http://localhost:3000")
 os.environ.setdefault("SMTP_HOST", "localhost")
 os.environ.setdefault("SMTP_PORT", "1025")
 os.environ.setdefault("MAIL_FROM", "Melos <melos@example.com>")
+os.environ.setdefault("OWNER_EMAIL", "owner@example.com")
 
 from alembic.config import Config  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402

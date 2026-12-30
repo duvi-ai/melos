@@ -18,6 +18,10 @@ async def get_by_email(session: AsyncSession, email: str) -> User | None:
     return await users_repo.get_by_email(session, normalize_email(email))
 
 
+async def any_exist(session: AsyncSession) -> bool:
+    return await users_repo.any_exist(session)
+
+
 async def create_if_missing(
     session: AsyncSession,
     email: str,
