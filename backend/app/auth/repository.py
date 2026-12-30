@@ -110,9 +110,13 @@ async def insert_session(
 async def get_active_session_user(
     session: AsyncSession,
     token_hash: str,
-) -> tuple[UserSession, User] | None:
+) -> tuple[UserSession, User, bool] | None:
+    should_touch = or_(
+        UserSession.last_used_at.is_(None),
+        UserSession.last_used_at < func.now() - text("interval '1 hour'"),
+    )
     result = await session.execute(
-        select(UserSession, User)
+        select(UserSession, User, should_touch)
         .join(User, User.id == UserSession.user_id)
         .where(
             UserSession.token_hash == token_hash,
@@ -122,7 +126,7 @@ async def get_active_session_user(
     row = result.one_or_none()
     if row is None:
         return None
-    return row[0], row[1]
+    return row[0], row[1], bool(row[2])
 
 
 async def touch_session(session: AsyncSession, session_id: UUID) -> None:
