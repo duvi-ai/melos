@@ -18,7 +18,7 @@ This is the biggest screen. Two pull requests are fine: the list and the editor 
    - On `POST_CHANGED`, both versions side by side, and the person picks or joins them.
 3. **After copying:** "I've posted it". Not a pop-up, only the button that comes next.
 4. **Details:** the day, with a way to move it, the reason for the day, and the updates it was written from.
-5. **Comments:** on the post or on selected words, replies, reactions, Done, and the finished ones folded away. Pressing one marks its words. Change and delete your own. Deleting one with replies asks first and says how many go with it.
+5. **Comments:** on the post or on selected words, replies, reactions, Done, and the finished ones folded away. Pressing one marks its words. Change and delete your own. It looks as [Design](/standards/design#the-pages) says. Deleting one with replies asks first and says how many go with it.
 6. **History:** every version and event, what changed, Restore.
 7. **Someone else's post:** the same page, to read and comment.
 8. **The welcome:** keep the `Melos` that `/write?welcome` shows once, right after setup.

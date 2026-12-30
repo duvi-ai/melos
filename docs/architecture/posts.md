@@ -95,17 +95,17 @@ Nothing about the comment is rewritten, so restoring an older version finds the 
 
 The author writes `@melos` in a comment or a reply, and Melos changes the post or answers. It comes with [task 20](/build/20-ask-in-comments).
 
-**Only the author can start it.** With someone else's `@melos`, the author sees "Let Melos do this" on that comment, and nothing happens until they press it. Otherwise anyone could change a post that carries another person's name, and spend their share of the model. GitHub draws the same line: Copilot [only answers people who may change the code](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/make-changes-to-an-existing-pr).
+**Only the author can start it.** Someone else's `@melos` does nothing. The author who agrees replies "@melos yes, do that", and Melos reads what it answers. Otherwise anyone could change a post that carries another person's name, and spend their share of the model. GitHub draws the same line: Copilot [only answers people who may change the code](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/make-changes-to-an-existing-pr).
 
 The comment shows where it is, so nobody has to ask twice:
 
-| State               | Means                                                                     |
-| ------------------- | ------------------------------------------------------------------------- |
-| **Seen**            | Saved, and waiting for its turn                                           |
-| **Working**         | A worker has it                                                           |
-| **Done**            | Melos replied with what it did, with "See change" and "Undo"              |
-| **Needs an answer** | Melos replied with a question. The author's next reply goes on from there |
-| **Couldn't do it**  | Melos replied with the reason, and there is "Try again"                   |
+| State               | Means                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Seen**            | Saved, and waiting for its turn                                                                                                |
+| **Working**         | A worker has it                                                                                                                |
+| **Changed**         | Melos replied with what it did, with "See change" and "Undo". When it only answered, the reply is enough and no state is shown |
+| **Needs an answer** | Melos replied with a question. The author's next reply goes on from there                                                      |
+| **Couldn't do it**  | Melos replied with the reason, and there is "Try again"                                                                        |
 
 It is a state and not a reaction, because a reaction belongs to a person and says nothing when the work fails. [Linear](https://linear.app/developers/agent-interaction) found it needs nearly the same five for the agents of others.
 

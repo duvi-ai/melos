@@ -114,6 +114,13 @@ Hover and press change the colour, never the size or place.
 - The character count shows only in the last 300. Over the limit, "Copy post" is off.
 - History underlines added words and strikes out removed ones, so it works without colour.
 
+**Comments** are one card for each, with its replies inside. Modelled on [Linear](https://linear.app/docs/comment-on-issues) and [Vercel](https://vercel.com/docs/comments/using-comments).
+
+- Name and time on one line, the words under them. Nothing else, until you point at it.
+- React, Done and "More" are small icons in the corner. They appear when you point at a comment or reach it with the keyboard, and are always there on touch. Change and Delete are under "More".
+- All reactions on a comment share one soft pill with one count. It names the people when you point at it, and pressing it opens the five to choose from. No row of outlined pills, and no pill without a reaction.
+- Pressing a card marks its words in the post and opens the field for a reply inside it. There is no Reply button.
+
 **The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen.
 
 **The Updates page** is a feed, newest first, grouped by day. One row: the person, the headline, the feature. Opening one shows the detail and the closest others as a small map, where a line means close and the next press walks on. The same list is there as text for the keyboard and screen readers.
