@@ -94,15 +94,15 @@ async def create_session_from_link(
     return session_token, user_session.expires_at, user
 
 
-async def authenticate(session: AsyncSession, token: str) -> User:
-    found = await auth_repo.get_active_session_user(session, hash_token(token))
-    if found is None:
-        raise AppError("UNAUTHORIZED", "Sign in to continue", 401)
-    user_session, user, should_touch = found
-    if should_touch:
-        async with transaction() as touch_db:
-            await auth_repo.touch_session(touch_db, user_session.id)
-    return user
+async def authenticate(token: str) -> User:
+    async with transaction() as session:
+        found = await auth_repo.get_active_session_user(session, hash_token(token))
+        if found is None:
+            raise AppError("UNAUTHORIZED", "Sign in to continue", 401)
+        user_session, user, should_touch = found
+        if should_touch:
+            await auth_repo.touch_session(session, user_session.id)
+        return user
 
 
 async def sign_out(session: AsyncSession, token: str) -> None:
