@@ -2,8 +2,9 @@ import { readFeatures } from '@/entities/feature/server';
 import { readMembers } from '@/entities/member/server';
 import { readCurrent } from '@/entities/session/server';
 import { readUpdateFilters } from '@/entities/update';
-import { readUpdate, readUpdates } from '@/entities/update/server';
+import { readUpdateMap, readUpdates } from '@/entities/update/server';
 import { mcpUrl } from '@/shared/config/env';
+import { todayKey } from '@/shared/lib/date-range';
 import { isUuid } from '@/shared/lib/uuid';
 import { UpdatesView } from '@/views/updates';
 
@@ -19,7 +20,7 @@ export default async function UpdatesPage({
     readUpdates(organization.id, filters),
     readFeatures(organization.id),
     readMembers(organization.id, null),
-    isUuid(params.open) ? readUpdate(organization.id, params.open) : null,
+    isUuid(params.open) ? readUpdateMap(organization.id, params.open) : null,
   ]);
 
   return (
@@ -28,6 +29,7 @@ export default async function UpdatesPage({
       organizationId={organization.id}
       personId={me.id}
       mcpUrl={mcpUrl()}
+      today={todayKey(me.time_zone)}
       filters={filters}
       first={first}
       features={features}

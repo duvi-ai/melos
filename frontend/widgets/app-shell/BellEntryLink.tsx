@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import type { BellEntry } from '@/entities/bell';
+import { topicOf } from '@/entities/post';
 import { withSearchParams } from '@/shared/lib/search-param';
 import { Avatar } from '@/shared/ui/data/Avatar';
 import { DateTime } from '@/shared/ui/data/DateTime';
@@ -43,7 +44,7 @@ export function BellEntryLink({
           </span>
         </span>
         <span className={styles.text}>{entry.text}</span>
-        <span className={styles.topic}>{post.topic || 'No topic yet'}</span>
+        <span className={styles.topic}>{topicOf(post)}</span>
       </span>
       {isNew && <span className={styles.dot} role="img" aria-label="New" />}
     </Link>

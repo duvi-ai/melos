@@ -13,6 +13,7 @@ from app.main import app
 from app.oauth.models import Connection
 from app.organizations import repository as orgs_repo
 from app.organizations.models import Invite, Membership, Organization, Role, Team
+from app.posts import service as posts
 from app.search import service as search
 from app.updates import service as updates
 from app.updates import service_search as ranked
@@ -377,6 +378,19 @@ async def test_updates_and_features_stay_in_their_organization(client: AsyncClie
             method, f"{listed}/{update_ids[1]}{path}", headers=_headers(token)
         )
         assert reached.status_code == 404
+
+    for org_id, update_id, status in ((first, update_ids[1], 404), (first, update_ids[0], 201)):
+        started = await client.post(
+            f"/organizations/{org_id}/posts",
+            headers=_headers(token),
+            json={"topic": "From an update", "update_ids": [str(update_id)]},
+        )
+        assert started.status_code == status
+    own = await client.get(f"{listed}/{update_ids[0]}", headers=_headers(token))
+    assert [post["topic"] for post in own.json()["data"]["posts"]] == ["From an update"]
+    async with transaction() as session:
+        using = await posts.list_using(session, second, update_ids)
+    assert using == {update_id: [] for update_id in update_ids}
 
     names = await client.get(f"/organizations/{second}/features", headers=_headers(token))
     assert [row["id"] for row in names.json()["data"]["features"]] == [str(feature.id)]

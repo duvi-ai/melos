@@ -24,3 +24,10 @@ export function updatesPath(
 export function updatePath(organizationId: string, updateId: string): string {
   return `/organizations/${organizationId}/updates/${updateId}`;
 }
+
+export function updateMapPath(
+  organizationId: string,
+  updateId: string,
+): string {
+  return `${updatePath(organizationId, updateId)}/close`;
+}

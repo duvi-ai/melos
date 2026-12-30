@@ -3,3 +3,37 @@
   min-width: 0;
   max-width: 20rem;
 }
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.header > svg {
+  position: absolute;
+  left: var(--space-3);
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-subtle);
+  pointer-events: none;
+}
+
+.header > .field {
+  max-width: none;
+  height: var(--layout-control-height-small);
+  padding-left: var(--space-10);
+  border-color: transparent;
+  background: var(--color-state-subtle);
+}
+
+.header > .field:hover:not(:focus) {
+  border-color: transparent;
+  background: var(--color-state-hover);
+}
+
+.header > .field:focus {
+  border-color: var(--color-focus-ring);
+}

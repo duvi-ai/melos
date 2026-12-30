@@ -7,6 +7,11 @@ export type Update = {
   headline: string;
   detail: string;
   created_at: string;
+  posts: { id: string; topic: string }[];
 };
+
+export type CloseUpdate = { update: Update; score: number };
+
+export type UpdateMap = { update: Update; close: CloseUpdate[] };
 
 export type UpdatePage = CursorPage & { updates: Update[] };

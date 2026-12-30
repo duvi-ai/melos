@@ -1,6 +1,6 @@
 import Link, { useLinkStatus } from 'next/link';
 
-import { POST_STATE_LABELS, type PostRow } from '@/entities/post';
+import { POST_STATE_LABELS, topicOf, type PostRow } from '@/entities/post';
 import { dateLabel, zonedTime } from '@/shared/lib/calendar';
 import { dateOfKey } from '@/shared/lib/date-range';
 import styles from './write.module.css';
@@ -58,7 +58,7 @@ export function PostRowLink({
     >
       <PostDay day={post.day} today={today} inWeek={inWeek} />
       <span className={styles.rowMain}>
-        <span className={styles.rowTopic}>{post.topic || 'No topic yet'}</span>
+        <span className={styles.rowTopic}>{topicOf(post)}</span>
         <span className={styles.rowState} data-state={post.state}>
           {author && `${author}, `}
           {POST_STATE_LABELS[post.state]}

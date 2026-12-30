@@ -1,4 +1,5 @@
 export { historyPath, postPath, postsPath } from './api/path';
+export { startPost } from './api/start';
 export { readPostFilters, type PostFilters } from './model/filters';
 export {
   MOST_POST_CHARACTERS,
@@ -12,3 +13,4 @@ export {
   type PostState,
   type PostVersion,
 } from './model/types';
+export { topicOf } from './model/topic';

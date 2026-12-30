@@ -95,7 +95,12 @@ async def list_posts(
 async def create_post(session: Session, member: CurrentMember, body: PostCreateIn) -> Data[PostOut]:
     return _post(
         await posts.create(
-            session, member.organization_id, member.user_id, topic=body.topic, day=body.day
+            session,
+            member.organization_id,
+            member.user_id,
+            topic=body.topic,
+            day=body.day,
+            update_ids=body.update_ids,
         )
     )
 

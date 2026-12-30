@@ -9,6 +9,7 @@ from app.schemas import Body, Day, Line, Out
 from app.users.schemas import PersonOut
 
 MAX_SAVED_LENGTH = 10_000
+MOST_UPDATES = 25
 
 PostState = Literal["planned", "question", "ready", "posted"]
 Maker = Literal["person", "melos"]
@@ -29,6 +30,7 @@ Topic = Annotated[Line, Field(max_length=80)]
 class PostCreateIn(Body):
     topic: Topic = ""
     day: Day | None = None
+    update_ids: list[UUID] = Field(default_factory=list, max_length=MOST_UPDATES)
 
 
 class PostPatchIn(Body):

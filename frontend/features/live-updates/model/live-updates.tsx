@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   createContext,
   use,
@@ -37,7 +37,9 @@ export function LiveUpdates({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const listeners = useRef(new Set<Listener>());
+  const changed = useRef(false);
 
   const listen = useCallback<Listen>((listener) => {
     const all = listeners.current;
@@ -48,6 +50,18 @@ export function LiveUpdates({
   }, []);
 
   const loadAgain = useEffectEvent(() => router.refresh());
+
+  const loadKeptPage = useEffectEvent(() => {
+    if (window.location.pathname === pathname || !changed.current) return;
+    changed.current = false;
+    router.refresh();
+  });
+
+  useEffect(() => {
+    const onPopState = () => loadKeptPage();
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     const path = `/organizations/${organizationId}`;
@@ -62,6 +76,7 @@ export function LiveUpdates({
         kind,
         (data: unknown) => {
           if (!isSignal(data)) return;
+          changed.current = true;
           for (const listener of listeners.current)
             if (listener.kind === kind) listener.handle(data.id);
         },
