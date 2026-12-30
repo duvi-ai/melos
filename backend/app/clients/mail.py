@@ -1,8 +1,10 @@
 import logging
 from email.message import EmailMessage
+from pathlib import Path
 
 import aiosmtplib
 
+from app.clients.mail_card import LOGO_CID, Card, as_html, as_text
 from app.config import get_settings
 from app.jobs.errors import Blocked, Outside
 
@@ -11,21 +13,27 @@ logger = logging.getLogger(__name__)
 SMTP_TIMEOUT_SECONDS = 15.0
 TLS_PORT = 465
 STARTTLS_PORT = 587
+LOGO = Path(__file__).with_name("logo.png").read_bytes()
 
 
-async def send(*, to: str, subject: str, text: str, html: str) -> None:
+async def send(*, to: str, subject: str, card: Card) -> None:
     settings = get_settings()
     use_tls = settings.smtp_port == TLS_PORT
     needs_starttls = not use_tls and (
         settings.smtp_port == STARTTLS_PORT or bool(settings.smtp_password)
     )
 
+    page = EmailMessage()
+    page.set_content(as_html(card), subtype="html")
+    page.add_related(LOGO, "image", "png", cid=f"<{LOGO_CID}>", disposition="inline")
+
     message = EmailMessage()
     message["From"] = settings.mail_from
     message["To"] = to
     message["Subject"] = subject
-    message.set_content(text)
-    message.add_alternative(html, subtype="html")
+    message.set_content(as_text(card))
+    message.make_alternative()
+    message.attach(page)
 
     try:
         await aiosmtplib.send(

@@ -1,8 +1,8 @@
 import logging
-from html import escape
 from uuid import UUID
 
 from app.clients import mail
+from app.clients.mail_card import Card
 from app.database import transaction
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles
@@ -23,13 +23,20 @@ async def send_invite_email(job: Job) -> None:
         logger.info("invite mail skipped job_id=%s", job.id)
         return
     email, url, org_name, inviter_name = prepared
-    who = f"{inviter_name} invited you" if inviter_name else "You were invited"
-    note = f"This invite expires in {invites.INVITE_DAYS} days."
-    text = f"{who} to join {org_name} on Melos:\n\n{url}\n\n{note}\n"
-    html = (
-        f"<p>{escape(who)} to join <strong>{escape(org_name)}</strong> on Melos:</p>"
-        f'<p><a href="{url}">Accept invite</a></p>'
-        f"<p>{note}</p>"
+    invited = "invited you." if inviter_name else "You were invited."
+    known = f"{inviter_name} or {org_name}" if inviter_name else org_name
+    title = f"Join {org_name} on Melos"
+    card = Card(
+        heading=title,
+        person=inviter_name or "",
+        lead=f"{invited} The invite works once, for {invites.INVITE_DAYS} days.",
+        button="Accept invite",
+        url=url,
+        about=(
+            "Melos turns the work your team finishes into LinkedIn posts, "
+            "each in its writer's own voice."
+        ),
+        footer=f"If you don't know {known}, ignore this email.",
     )
-    await mail.send(to=email, subject=f"Join {org_name} on Melos", text=text, html=html)
+    await mail.send(to=email, subject=title, card=card)
     logger.info("invite mail sent job_id=%s", job.id)
