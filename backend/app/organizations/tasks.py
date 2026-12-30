@@ -24,11 +24,12 @@ async def send_invite_email(job: Job) -> None:
         return
     email, url, org_name, inviter_name = prepared
     who = f"{inviter_name} invited you" if inviter_name else "You were invited"
-    text = f"{who} to join {org_name} on Melos:\n\n{url}\n\nThis invite expires in 7 days.\n"
+    note = f"This invite expires in {invites.INVITE_DAYS} days."
+    text = f"{who} to join {org_name} on Melos:\n\n{url}\n\n{note}\n"
     html = (
         f"<p>{escape(who)} to join <strong>{escape(org_name)}</strong> on Melos:</p>"
         f'<p><a href="{url}">Accept invite</a></p>'
-        "<p>This invite expires in 7 days.</p>"
+        f"<p>{note}</p>"
     )
     await mail.send(to=email, subject=f"Join {org_name} on Melos", text=text, html=html)
     logger.info("invite mail sent job_id=%s", job.id)

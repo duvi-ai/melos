@@ -1,10 +1,10 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import ARRAY, Text, bindparam, delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.postgresql import Insert, insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -62,6 +62,12 @@ async def notify(session: AsyncSession, lane: str) -> None:
     )
 
 
+def _new_job(*, run_at: datetime | None, **values: Any) -> Insert:
+    if run_at is not None:
+        values["run_at"] = run_at
+    return insert(Job).values(id=uuid4(), **values)
+
+
 async def insert_job(
     session: AsyncSession,
     *,
@@ -74,19 +80,16 @@ async def insert_job(
     lock_key: str | None,
     once_key: str | None,
 ) -> Job | None:
-    values: dict[str, Any] = {
-        "id": uuid4(),
-        "kind": kind,
-        "lane": lane,
-        "organization_id": organization_id,
-        "user_id": user_id,
-        "payload": payload,
-        "lock_key": lock_key,
-        "once_key": once_key,
-    }
-    if run_at is not None:
-        values["run_at"] = run_at
-    statement = insert(Job).values(**values)
+    statement = _new_job(
+        kind=kind,
+        lane=lane,
+        organization_id=organization_id,
+        user_id=user_id,
+        payload=payload,
+        run_at=run_at,
+        lock_key=lock_key,
+        once_key=once_key,
+    )
     if once_key is not None:
         statement = statement.on_conflict_do_nothing(index_elements=["once_key"])
     result = await session.execute(statement.returning(Job))
@@ -105,19 +108,16 @@ async def push_back_job(
     lock_key: str | None,
     once_key: str,
 ) -> Job | None:
-    values: dict[str, Any] = {
-        "id": uuid4(),
-        "kind": kind,
-        "lane": lane,
-        "organization_id": organization_id,
-        "user_id": user_id,
-        "payload": payload,
-        "lock_key": lock_key,
-        "once_key": once_key,
-    }
-    if run_at is not None:
-        values["run_at"] = run_at
-    statement = insert(Job).values(**values)
+    statement = _new_job(
+        kind=kind,
+        lane=lane,
+        organization_id=organization_id,
+        user_id=user_id,
+        payload=payload,
+        run_at=run_at,
+        lock_key=lock_key,
+        once_key=once_key,
+    )
     next_run_at = statement.excluded.run_at if run_at is not None else func.now()
     statement = statement.on_conflict_do_update(
         index_elements=["once_key"],
@@ -205,7 +205,7 @@ async def release_job(
     if refund_attempt:
         values["attempts"] = func.greatest(0, Job.attempts - 1)
     if delay_seconds is not None:
-        values["run_at"] = func.now() + func.make_interval(0, 0, 0, 0, 0, 0, delay_seconds)
+        values["run_at"] = func.now() + timedelta(seconds=delay_seconds)
     else:
         values["run_at"] = func.now()
     if error is not None:
@@ -277,7 +277,7 @@ async def delete_done_before_everywhere(session: AsyncSession, days: int) -> int
         delete(Job)
         .where(
             Job.state == "done",
-            Job.finished_at < func.now() - func.make_interval(0, 0, 0, days),
+            Job.finished_at < func.now() - timedelta(days=days),
         )
         .returning(Job.id)
     )

@@ -111,3 +111,7 @@ async def create_session_for_user(session: AsyncSession, user_id: UUID) -> tuple
 
 async def end_user_sessions(session: AsyncSession, user_id: UUID) -> None:
     await auth_repo.delete_sessions_for_user(session, user_id)
+
+
+async def clean(session: AsyncSession) -> None:
+    await auth_repo.delete_expired(session)

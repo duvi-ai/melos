@@ -4,13 +4,12 @@ from uuid import UUID
 
 from pydantic import Field
 
-from app.schemas import Body, Line, Out
+from app.schemas import Body, Line, Out, Token
 from app.users.schemas import MAX_NAME_LENGTH, Email, TimeZone, UserOut
 
 MAX_WRITING_RULES_LENGTH = 2000
 MAX_PRIVATE_WORDS = 100
 MAX_WORD_LENGTH = 60
-MAX_TOKEN_LENGTH = 256
 
 RoleLiteral = Literal["member", "lead", "admin", "owner"]
 PrivateWord = Annotated[Line, Field(min_length=1, max_length=MAX_WORD_LENGTH)]
@@ -105,7 +104,7 @@ class InviteCreateIn(Body):
 
 
 class InviteTokenIn(Body):
-    token: Annotated[str, Field(min_length=1, max_length=MAX_TOKEN_LENGTH)]
+    token: Token
 
 
 class InviteOut(Out):

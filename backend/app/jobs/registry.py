@@ -1,6 +1,8 @@
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
 from enum import StrEnum
+from importlib import import_module
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -33,7 +35,14 @@ class RegisteredHandler:
     function: Handler
 
 
+APP = Path(__file__).parent.parent
+
 _HANDLERS: dict[str, RegisteredHandler] = {}
+
+
+def load_handlers() -> None:
+    for path in sorted(APP.glob("*/tasks.py")):
+        import_module(f"app.{path.parent.name}.tasks")
 
 
 def handles(

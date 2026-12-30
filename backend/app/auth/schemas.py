@@ -1,12 +1,7 @@
 from datetime import datetime
-from typing import Annotated
 
-from pydantic import Field
-
-from app.schemas import Body, Out
+from app.schemas import Body, Out, Token
 from app.users.schemas import Email, UserOut
-
-MAX_TOKEN_LENGTH = 256
 
 
 class LinkRequestIn(Body):
@@ -14,7 +9,7 @@ class LinkRequestIn(Body):
 
 
 class SessionCreateIn(Body):
-    token: Annotated[str, Field(min_length=1, max_length=MAX_TOKEN_LENGTH)]
+    token: Token
 
 
 class SessionOut(Out):

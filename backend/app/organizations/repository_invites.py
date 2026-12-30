@@ -1,3 +1,4 @@
+from datetime import timedelta
 from uuid import UUID, uuid4
 
 from sqlalchemy import delete, func, select, text, update
@@ -103,7 +104,7 @@ async def set_invite_token(
         )
         .values(
             token_hash=token_hash,
-            expires_at=func.now() + func.make_interval(0, 0, 0, days_valid),
+            expires_at=func.now() + timedelta(days=days_valid),
             updated_at=func.now(),
         )
         .returning(Invite)
