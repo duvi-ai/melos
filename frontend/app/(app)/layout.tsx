@@ -2,6 +2,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { readBell } from '@/entities/bell/server';
 import { readCurrent } from '@/entities/session/server';
 import { SessionExpired } from '@/features/auth';
 import { ChatPanel } from '@/features/chat';
@@ -40,11 +41,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       />
     );
 
-  const jar = await cookies();
+  const [jar, bell] = await Promise.all([cookies(), readBell(organization.id)]);
 
   return (
     <LiveUpdates key={organization.id} organizationId={organization.id}>
       <AppShell
+        organizationId={organization.id}
+        bell={bell}
         personId={me.id}
         name={me.name}
         detail={organization.job_title || me.email}

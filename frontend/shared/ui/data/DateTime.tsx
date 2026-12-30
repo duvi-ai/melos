@@ -51,7 +51,8 @@ function withoutYear(time: ZonedTime): string {
 function recentLabel(date: Date, now: number, timeZone: string): string {
   const local = zonedTime(date, timeZone);
   const day = dayOf(local);
-  if (date.getTime() <= now && day === calendarDay(new Date(now), timeZone)) {
+  const passed = date.getTime() <= now + RELATIVE_TICK_MS;
+  if (passed && day === calendarDay(new Date(now), timeZone)) {
     return relativeLabel(date, now);
   }
   if (day === calendarDay(new Date(now - DAY_MS), timeZone)) {

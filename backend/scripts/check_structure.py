@@ -11,11 +11,11 @@ MAX_LINES = 400
 
 DOMAINS = {
     "auth", "users", "organizations", "profiles", "features", "updates", "posts", "comments",
-    "launches", "media", "chat", "notes", "search", "events", "health",
+    "bell", "launches", "media", "chat", "notes", "search", "events", "health",
 }  # fmt: skip
 PARTS = {"agent", "oauth", "mcp", "jobs", "clients"}
 PRIVATE_TO_ORGANIZATION = {
-    "profiles", "features", "updates", "posts", "comments", "launches", "media", "chat",
+    "profiles", "features", "updates", "posts", "comments", "bell", "launches", "media", "chat",
     "notes", "search",
 }  # fmt: skip
 DOMAIN_FILES = {

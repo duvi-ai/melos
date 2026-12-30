@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { WorkspaceHeader } from '@/shared/ui/layout/WorkspaceHeader';
+import { Bell } from './Bell';
 import { SidebarTrigger } from './SidebarTrigger';
 
 export function SiteHeader({
@@ -14,7 +15,12 @@ export function SiteHeader({
   return (
     <WorkspaceHeader
       title={title}
-      actions={actions}
+      actions={
+        <>
+          {actions}
+          <Bell place="header" />
+        </>
+      }
       leading={
         <>
           <SidebarTrigger />

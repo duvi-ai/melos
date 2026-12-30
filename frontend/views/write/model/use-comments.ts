@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import {
@@ -8,8 +9,11 @@ import {
   type ThreadPage,
 } from '@/entities/comment';
 import { useSignal } from '@/features/live-updates';
+import { replaceSearchParams } from '@/shared/lib/search-param';
 import { useCursorPage } from '@/shared/lib/use-cursor-page';
 import { findQuote, type Quote } from './quote';
+
+const THREAD_PARAM = 'comment';
 
 export type Mark = { start: number; end: number };
 
@@ -36,7 +40,14 @@ export function useComments(
     });
   const [drafts] = useState(() => new Map<string, string>());
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const asked = useSearchParams().get(THREAD_PARAM);
+  const [given, setGiven] = useState<string | null>(null);
   const [picked, setPicked] = useState<Quote | null>(null);
+
+  if (asked !== given) {
+    setGiven(asked);
+    if (asked) setSelectedId(asked);
+  }
 
   useSignal('comment', (id) => {
     if (id === postId) revalidate();
@@ -62,6 +73,8 @@ export function useComments(
     drafts,
     selectedId,
     select: setSelectedId,
+    asked,
+    answer: () => replaceSearchParams({ [THREAD_PARAM]: null }),
     picked,
     pick: setPicked,
     markIn,

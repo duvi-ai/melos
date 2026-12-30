@@ -1,0 +1,51 @@
+import Link from 'next/link';
+
+import type { BellEntry } from '@/entities/bell';
+import { withSearchParams } from '@/shared/lib/search-param';
+import { Avatar } from '@/shared/ui/data/Avatar';
+import { DateTime } from '@/shared/ui/data/DateTime';
+import styles from './Bell.module.css';
+
+export function BellEntryLink({
+  entry,
+  isNew,
+  onOpen,
+}: {
+  entry: BellEntry;
+  isNew: boolean;
+  onOpen: () => void;
+}) {
+  const { author, post } = entry;
+
+  return (
+    <Link
+      className={styles.entry}
+      href={withSearchParams('/write', {
+        who: post.is_own ? null : 'everyone',
+        post: post.id,
+        tab: 'comments',
+        comment: entry.thread_id,
+      })}
+      prefetch={false}
+      scroll={false}
+      data-new={isNew || undefined}
+      onClick={onOpen}
+    >
+      <Avatar id={author.id} name={author.name} />
+      <span className={styles.body}>
+        <span className={styles.top}>
+          <span className={styles.who}>
+            <strong>{author.name}</strong>{' '}
+            {entry.is_reply ? 'replied' : 'commented'}
+          </span>
+          <span className={styles.when}>
+            <DateTime value={entry.created_at} recent />
+          </span>
+        </span>
+        <span className={styles.text}>{entry.text}</span>
+        <span className={styles.topic}>{post.topic || 'No topic yet'}</span>
+      </span>
+      {isNew && <span className={styles.dot} role="img" aria-label="New" />}
+    </Link>
+  );
+}

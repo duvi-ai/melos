@@ -6,6 +6,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 
 import { Avatar } from '@/shared/ui/data/Avatar';
 import styles from './AppShell.module.css';
+import { Bell } from './Bell';
 import { PrimaryNav } from './PrimaryNav';
 import { SidebarTrigger } from './SidebarTrigger';
 import { NARROW, useSidebar } from './sidebar-context';
@@ -92,6 +93,7 @@ export function Sidebar({
       >
         <div className={styles.brandRow}>
           {brand}
+          <Bell place="sidebar" />
           <SidebarTrigger rail />
           <button
             className={styles.mobileClose}

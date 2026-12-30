@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { commentsPath, type Thread } from '@/entities/comment';
 import { apiFetch } from '@/shared/api/browser';
@@ -29,20 +29,32 @@ export function CommentList({
   onSelect: (threadId: string) => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
-  const addedId = useRef<string | null>(null);
+  const sought = useRef<{ id: string; takesFocus: boolean } | null>(null);
   const { pending, error, run } = useRequest();
-  const { threads, picked, drafts } = comments;
+  const { threads, picked, drafts, asked, answer, more, loadMore } = comments;
   const quote = versionNumber === null ? null : picked;
   const done = threads.filter(({ done_at }) => done_at);
   const open = threads.filter(({ done_at }) => !done_at);
 
-  useEffect(() => {
-    if (!addedId.current) return;
-    list.current
-      ?.querySelector(`[data-thread="${addedId.current}"]`)
-      ?.scrollIntoView({ block: 'nearest' });
-    addedId.current = null;
-  }, [threads]);
+  const seek = useEffectEvent(() => {
+    if (asked) {
+      sought.current = { id: asked, takesFocus: true };
+      answer();
+    }
+    if (!sought.current) return;
+    const { id, takesFocus } = sought.current;
+    const card = list.current?.querySelector<HTMLElement>(
+      `[data-thread="${id}"]`,
+    );
+    if (!card && more) {
+      void loadMore();
+      return;
+    }
+    sought.current = null;
+    card?.scrollIntoView({ block: 'nearest' });
+    if (takesFocus) card?.focus({ preventScroll: true });
+  });
+  useEffect(() => seek(), [threads, asked]);
 
   async function add(content: string) {
     const result = await run(
@@ -64,7 +76,7 @@ export function CommentList({
       'Unable to send your comment. Try again.',
     );
     if (!result.ok) return false;
-    addedId.current = result.value.id;
+    sought.current = { id: result.value.id, takesFocus: false };
     comments.receive(result.value);
     comments.pick(null);
     return true;
@@ -87,10 +99,10 @@ export function CommentList({
       <ThreadScroll
         className={styles.scroll}
         label="older comments"
-        more={comments.more}
+        more={more}
         pending={comments.pending}
         error={comments.error}
-        onMore={() => void comments.loadMore()}
+        onMore={() => void loadMore()}
       >
         <div
           ref={list}

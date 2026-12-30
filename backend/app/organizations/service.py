@@ -203,6 +203,10 @@ async def update_member(
     return updated
 
 
+async def open_bell(session: AsyncSession, organization_id: UUID, user_id: UUID) -> None:
+    await orgs_repo.mark_bell_opened(session, organization_id, user_id)
+
+
 async def remove_member(
     session: AsyncSession,
     organization_id: UUID,

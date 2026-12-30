@@ -120,6 +120,8 @@ Hover and press change the colour, never the size or place.
 - **Delete post** is under "More" beside the topic, never a button on the page.
 - History underlines added words and strikes out removed ones, so it works without colour.
 
+**The bell** opens a short list under itself: who, the first two lines of what they said, and the post. A blue dot marks what is new. Pressing a line opens that comment. No tabs, filters, "Mark as read" or archive, because a line leaves when it is dealt with.
+
 **Comments** are one card for each, with its replies inside. Modelled on [Linear](https://linear.app/docs/comment-on-issues) and [Vercel](https://vercel.com/docs/comments/using-comments).
 
 - Name and time on one line, the words under them. Nothing else, until you point at it.

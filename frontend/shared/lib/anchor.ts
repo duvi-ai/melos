@@ -4,6 +4,7 @@ function sizeOf(panel: HTMLElement): { width: number; height: number } {
   const { display, visibility } = panel.style;
   panel.style.visibility = 'hidden';
   panel.style.display = 'block';
+  panel.style.removeProperty('--anchor-room');
   const { width, height } = panel.getBoundingClientRect();
   panel.style.display = display;
   panel.style.visibility = visibility;
@@ -18,6 +19,8 @@ function placeBelow(panel: HTMLElement, trigger: DOMRect, height: number) {
   panel.style.bottom = above
     ? `${window.innerHeight - trigger.top + GAP}px`
     : 'auto';
+  const room = above ? trigger.top : window.innerHeight - trigger.bottom;
+  panel.style.setProperty('--anchor-room', `${room - 2 * GAP}px`);
 }
 
 export function anchorBelowStart(
