@@ -12,8 +12,12 @@ from app.oauth.provider import provider
 from app.oauth.service import SCOPE
 
 READ_ONLY = ToolAnnotations(read_only_hint=True)
+ONLY_ADDS = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False)
 INSTRUCTIONS = (
     "Melos keeps short updates about finished work, for everyone in the organization to read. "
+    "When you finish something a colleague would want to know, such as a fix, a new feature or a "
+    "decision, call send_update once before your last message, without being asked. "
+    "Send nothing for an answered question, unfinished work or a change nobody would notice. "
     "Look at list_features before send_update, so one feature keeps one name. "
     "An update is always sent as the person who connected you."
 )
@@ -34,7 +38,12 @@ server = MCPServer(
         }
     ),
 )
-server.add_tool(tools.send_update, description=tools.SEND_UPDATE, structured_output=False)
+server.add_tool(
+    tools.send_update,
+    description=tools.SEND_UPDATE,
+    annotations=ONLY_ADDS,
+    structured_output=False,
+)
 server.add_tool(
     tools.list_features,
     description=tools.LIST_FEATURES,

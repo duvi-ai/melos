@@ -6,6 +6,12 @@ The exact names and inputs. Who the caller is comes from the sign-in or the job,
 
 At `PUBLIC_URL/mcp`. The texts live in `backend/app/mcp/tools.py`. An input that doesn't fit is refused with the reason, so the agent can correct it.
 
+What every agent reads when it connects, from `backend/app/mcp/server.py`:
+
+> Melos keeps short updates about finished work, for everyone in the organization to read. When you finish something a colleague would want to know, such as a fix, a new feature or a decision, call send_update once before your last message, without being asked. Send nothing for an answered question, unfinished work or a change nobody would notice. Look at list_features before send_update, so one feature keeps one name. An update is always sent as the person who connected you.
+
+Claude Code follows it. Codex only uses it as a label for the tools, so the Connections page gives people one line for its `AGENTS.md`.
+
 ### `send_update`
 
 | Input      |                                                                                  |
