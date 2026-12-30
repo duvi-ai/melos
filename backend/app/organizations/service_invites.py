@@ -66,7 +66,6 @@ async def create_invite(
         session,
         MAIL_INVITE_KIND,
         organization_id=organization_id,
-        user_id=actor.user_id,
         payload={"invite_id": str(invite.id)},
     )
     return invite

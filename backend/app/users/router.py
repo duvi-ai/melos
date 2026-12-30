@@ -1,5 +1,3 @@
-from typing import Literal, cast
-
 from fastapi import APIRouter
 
 from app.auth.dependencies import CurrentUser
@@ -13,12 +11,7 @@ from app.users.schemas import MePatchIn
 router = APIRouter(tags=["users"])
 
 
-def _role_literal(value: str) -> Literal["member", "lead", "admin", "owner"]:
-    return cast(Literal["member", "lead", "admin", "owner"], value)
-
-
-@router.get("/me")
-async def get_me(session: Session, user: CurrentUser) -> Data[MeOut]:
+async def _me(session: Session, user: CurrentUser) -> Data[MeOut]:
     rows = await orgs.list_for_user(session, user.id)
     return Data(
         data=MeOut(
@@ -31,13 +24,18 @@ async def get_me(session: Session, user: CurrentUser) -> Data[MeOut]:
                     id=org.id,
                     name=org.name,
                     time_zone=org.time_zone,
-                    role=_role_literal(membership.role),
+                    role=membership.role,
                     job_title=membership.job_title,
                 )
                 for org, membership in rows
             ],
         )
     )
+
+
+@router.get("/me")
+async def get_me(session: Session, user: CurrentUser) -> Data[MeOut]:
+    return await _me(session, user)
 
 
 @router.patch("/me")
@@ -49,22 +47,4 @@ async def patch_me(session: Session, user: CurrentUser, body: MePatchIn) -> Data
         name=changes.get("name"),
         time_zone=changes.get("time_zone"),
     )
-    rows = await orgs.list_for_user(session, updated.id)
-    return Data(
-        data=MeOut(
-            id=updated.id,
-            email=updated.email,
-            name=updated.name,
-            time_zone=updated.time_zone,
-            organizations=[
-                MyOrganizationOut(
-                    id=org.id,
-                    name=org.name,
-                    time_zone=org.time_zone,
-                    role=_role_literal(membership.role),
-                    job_title=membership.job_title,
-                )
-                for org, membership in rows
-            ],
-        )
-    )
+    return await _me(session, updated)

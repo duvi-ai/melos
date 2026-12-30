@@ -1,4 +1,4 @@
-from typing import Annotated, Literal, cast
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Response
@@ -27,14 +27,37 @@ from app.organizations.schemas import (
     TeamListOut,
     TeamOut,
 )
-from app.schemas import Data
+from app.schemas import Data, Text
 from app.users.schemas import UserOut
 
 router = APIRouter(tags=["organizations"])
 
 
-def _role_literal(value: str) -> Literal["member", "lead", "admin", "owner"]:
-    return cast(Literal["member", "lead", "admin", "owner"], value)
+async def _organization(session: Session, member: CurrentMember) -> Data[OrganizationOut]:
+    org = await orgs.get_organization(session, member.organization_id)
+    return Data(
+        data=OrganizationOut(
+            id=org.id,
+            name=org.name,
+            time_zone=org.time_zone,
+            writing_rules=org.writing_rules,
+            private_words=org.private_words,
+            role=member.role,
+            created_at=org.created_at,
+        )
+    )
+
+
+def _member(member: CurrentMember, user: CurrentUser) -> MemberOut:
+    return MemberOut(
+        user_id=user.id,
+        email=user.email,
+        name=user.name,
+        role=member.role,
+        team_id=member.team_id,
+        job_title=member.job_title,
+        created_at=member.created_at,
+    )
 
 
 @router.post("/organizations", status_code=201)
@@ -43,23 +66,13 @@ async def create_organization(
     user: CurrentUser,
     body: OrganizationCreateIn,
 ) -> Data[OrganizationOut]:
-    org, membership = await orgs.create_organization(
+    _, membership = await orgs.create_organization(
         session,
         user,
         name=body.name,
         time_zone=body.time_zone,
     )
-    return Data(
-        data=OrganizationOut(
-            id=org.id,
-            name=org.name,
-            time_zone=org.time_zone,
-            writing_rules=org.writing_rules,
-            private_words=org.private_words,
-            role=_role_literal(membership.role),
-            created_at=org.created_at,
-        )
-    )
+    return await _organization(session, membership)
 
 
 @router.post("/invites/look")
@@ -70,7 +83,7 @@ async def look_up_invite(session: Session, body: InviteTokenIn) -> Data[InviteLo
             organization_name=org.name,
             invited_by_name=inviter.name if inviter is not None else None,
             email=invite.email,
-            role=_role_literal(invite.role),
+            role=invite.role,
         )
     )
 
@@ -87,7 +100,7 @@ async def accept_invite(session: Session, body: InviteTokenIn) -> Data[InviteAcc
                 id=org.id,
                 name=org.name,
                 time_zone=org.time_zone,
-                role=_role_literal(membership.role),
+                role=membership.role,
                 job_title=membership.job_title,
             ),
         )
@@ -96,18 +109,7 @@ async def accept_invite(session: Session, body: InviteTokenIn) -> Data[InviteAcc
 
 @router.get("/organizations/{organization_id}")
 async def get_organization(session: Session, member: CurrentMember) -> Data[OrganizationOut]:
-    org = await orgs.get_organization(session, member.organization_id)
-    return Data(
-        data=OrganizationOut(
-            id=org.id,
-            name=org.name,
-            time_zone=org.time_zone,
-            writing_rules=org.writing_rules,
-            private_words=org.private_words,
-            role=_role_literal(member.role),
-            created_at=org.created_at,
-        )
-    )
+    return await _organization(session, member)
 
 
 @router.patch("/organizations/{organization_id}")
@@ -117,22 +119,12 @@ async def patch_organization(
     _admin: AdminMember,
     body: OrganizationPatchIn,
 ) -> Data[OrganizationOut]:
-    org = await orgs.update_organization(
+    await orgs.update_organization(
         session,
         member.organization_id,
         changes=body.model_dump(exclude_unset=True),
     )
-    return Data(
-        data=OrganizationOut(
-            id=org.id,
-            name=org.name,
-            time_zone=org.time_zone,
-            writing_rules=org.writing_rules,
-            private_words=org.private_words,
-            role=_role_literal(member.role),
-            created_at=org.created_at,
-        )
-    )
+    return await _organization(session, member)
 
 
 @router.delete("/organizations/{organization_id}", status_code=204)
@@ -150,7 +142,7 @@ async def delete_organization(
 async def list_members(
     session: Session,
     member: CurrentMember,
-    query: Annotated[str | None, Query(max_length=80)] = None,
+    query: Annotated[Text | None, Query(max_length=80)] = None,
     team_id: UUID | None = None,
     offset_id: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
@@ -165,18 +157,7 @@ async def list_members(
     )
     return Data(
         data=MemberListOut(
-            members=[
-                MemberOut(
-                    user_id=user.id,
-                    email=user.email,
-                    name=user.name,
-                    role=_role_literal(m.role),
-                    team_id=m.team_id,
-                    job_title=m.job_title,
-                    created_at=m.created_at,
-                )
-                for m, user in rows
-            ],
+            members=[_member(row, user) for row, user in rows],
             has_more=has_more,
             next_offset_id=next_offset_id,
         )
@@ -197,17 +178,7 @@ async def patch_member(
         target_user_id=user_id,
         changes=body.model_dump(exclude_unset=True),
     )
-    return Data(
-        data=MemberOut(
-            user_id=user.id,
-            email=user.email,
-            name=user.name,
-            role=_role_literal(updated.role),
-            team_id=updated.team_id,
-            job_title=updated.job_title,
-            created_at=updated.created_at,
-        )
-    )
+    return Data(data=_member(updated, user))
 
 
 @router.delete("/organizations/{organization_id}/members/{user_id}", status_code=204)

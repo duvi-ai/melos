@@ -2,39 +2,18 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, field_validator
+from pydantic import Field
 
-from app.schemas import Body, Out
-from app.users.schemas import UserOut
+from app.schemas import Body, Line, Out
+from app.users.schemas import MAX_NAME_LENGTH, MAX_TIME_ZONE_LENGTH, Email, UserOut
 
-MAX_NAME_LENGTH = 80
-MAX_TIME_ZONE_LENGTH = 64
 MAX_WRITING_RULES_LENGTH = 2000
 MAX_PRIVATE_WORDS = 100
 MAX_WORD_LENGTH = 60
-MAX_EMAIL_LENGTH = 254
 MAX_TOKEN_LENGTH = 256
 
 RoleLiteral = Literal["member", "lead", "admin", "owner"]
-
-
-def _check_email(value: str) -> str:
-    cleaned = value.strip().lower()
-    if any(char.isspace() for char in cleaned):
-        raise ValueError("Enter a valid email address")
-    local, sep, domain = cleaned.partition("@")
-    if (
-        not sep
-        or not local
-        or not domain
-        or "@" in domain
-        or "." not in domain
-        or domain.startswith(".")
-        or domain.endswith(".")
-        or ".." in domain
-    ):
-        raise ValueError("Enter a valid email address")
-    return cleaned
+PrivateWord = Annotated[Line, Field(min_length=1, max_length=MAX_WORD_LENGTH)]
 
 
 class MyOrganizationOut(Out):
@@ -54,34 +33,19 @@ class MeOut(Out):
 
 
 class OrganizationCreateIn(Body):
-    name: Annotated[str, Field(min_length=1, max_length=MAX_NAME_LENGTH)]
+    name: Annotated[Line, Field(min_length=1, max_length=MAX_NAME_LENGTH)]
     time_zone: Annotated[str, Field(min_length=1, max_length=MAX_TIME_ZONE_LENGTH)] = "UTC"
 
 
 class OrganizationPatchIn(Body):
-    name: Annotated[str, Field(min_length=1, max_length=MAX_NAME_LENGTH)] | None = None
+    name: Annotated[Line, Field(min_length=1, max_length=MAX_NAME_LENGTH)] | None = None
     time_zone: Annotated[str, Field(min_length=1, max_length=MAX_TIME_ZONE_LENGTH)] | None = None
     writing_rules: Annotated[str, Field(max_length=MAX_WRITING_RULES_LENGTH)] | None = None
-    private_words: Annotated[list[str], Field(max_length=MAX_PRIVATE_WORDS)] | None = None
-
-    @field_validator("private_words")
-    @classmethod
-    def check_private_words(cls, value: list[str] | None) -> list[str] | None:
-        if value is None:
-            return None
-        cleaned: list[str] = []
-        for word in value:
-            trimmed = word.strip()
-            if not trimmed:
-                continue
-            if len(trimmed) > MAX_WORD_LENGTH:
-                raise ValueError(f"Each private word must be at most {MAX_WORD_LENGTH} characters")
-            cleaned.append(trimmed)
-        return cleaned
+    private_words: Annotated[list[PrivateWord], Field(max_length=MAX_PRIVATE_WORDS)] | None = None
 
 
 class OrganizationDeleteIn(Body):
-    name: Annotated[str, Field(min_length=1, max_length=MAX_NAME_LENGTH)]
+    name: Annotated[Line, Field(min_length=1, max_length=MAX_NAME_LENGTH)]
 
 
 class OrganizationOut(Out):
@@ -95,7 +59,7 @@ class OrganizationOut(Out):
 
 
 class TeamIn(Body):
-    name: Annotated[str, Field(min_length=1, max_length=MAX_NAME_LENGTH)]
+    name: Annotated[Line, Field(min_length=1, max_length=MAX_NAME_LENGTH)]
 
 
 class TeamOut(Out):
@@ -111,7 +75,7 @@ class TeamListOut(Out):
 class MemberPatchIn(Body):
     role: RoleLiteral | None = None
     team_id: UUID | None = None
-    job_title: Annotated[str, Field(max_length=MAX_NAME_LENGTH)] | None = None
+    job_title: Annotated[Line, Field(max_length=MAX_NAME_LENGTH)] | None = None
 
 
 class MemberOut(Out):
@@ -131,14 +95,9 @@ class MemberListOut(Out):
 
 
 class InviteCreateIn(Body):
-    email: Annotated[str, Field(min_length=3, max_length=MAX_EMAIL_LENGTH)]
+    email: Email
     role: RoleLiteral = "member"
     team_id: UUID | None = None
-
-    @field_validator("email")
-    @classmethod
-    def validate_email(cls, value: str) -> str:
-        return _check_email(value)
 
 
 class InviteTokenIn(Body):
