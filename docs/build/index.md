@@ -21,7 +21,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 
 - [x] [01 The Job Queue](./01-jobs)
 - [x] [02 Signing In](./02-sign-in)
-- [ ] [03 Organizations and People](./03-organizations)
+- [x] [03 Organizations and People](./03-organizations)
 - [ ] [04 The App Opens](./04-app)
 - [ ] [05 Live Updates](./05-live-updates)
 

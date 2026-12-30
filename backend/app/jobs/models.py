@@ -2,7 +2,17 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, Index, Integer, Text, UniqueConstraint, func, text
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -39,7 +49,10 @@ class Job(Timestamped, Base):
 
     kind: Mapped[str] = mapped_column(Text, nullable=False)
     lane: Mapped[str] = mapped_column(Text, nullable=False)
-    organization_id: Mapped[UUID | None] = mapped_column(nullable=True)
+    organization_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE", name="fk_jobs_organization_id"),
+        nullable=True,
+    )
     user_id: Mapped[UUID | None] = mapped_column(nullable=True)
     payload: Mapped[dict[str, Any]] = mapped_column(
         JSONB,

@@ -58,16 +58,20 @@ async def prepare_link_email(session: AsyncSession, link_id: UUID) -> tuple[str,
     return user.email, build_sign_in_url(token)
 
 
-async def create_owner_link(session: AsyncSession, email: str) -> str:
-    user = await users.create_if_missing(session, email)
+async def create_link_for_user(session: AsyncSession, email: str) -> str:
     token = secrets.token_urlsafe(32)
     await auth_repo.insert_link(
         session,
-        user.email,
+        users.normalize_email(email),
         token_hash=hash_token(token),
         minutes_valid=LINK_MINUTES,
     )
     return build_sign_in_url(token)
+
+
+async def create_owner_link(session: AsyncSession, email: str) -> str:
+    user = await users.create_if_missing(session, email)
+    return await create_link_for_user(session, user.email)
 
 
 async def create_session_from_link(
@@ -101,3 +105,18 @@ async def authenticate(session: AsyncSession, token: str) -> User:
 
 async def sign_out(session: AsyncSession, token: str) -> None:
     await auth_repo.delete_session_by_hash(session, hash_token(token))
+
+
+async def create_session_for_user(session: AsyncSession, user_id: UUID) -> tuple[str, datetime]:
+    session_token = secrets.token_urlsafe(32)
+    user_session = await auth_repo.insert_session(
+        session,
+        user_id=user_id,
+        token_hash=hash_token(session_token),
+        days_valid=SESSION_DAYS,
+    )
+    return session_token, user_session.expires_at
+
+
+async def end_user_sessions(session: AsyncSession, user_id: UUID) -> None:
+    await auth_repo.delete_sessions_for_user(session, user_id)

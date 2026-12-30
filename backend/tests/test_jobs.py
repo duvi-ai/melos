@@ -12,6 +12,7 @@ from app.jobs import service as jobs
 from app.jobs.errors import HoldLost, TryLater
 from app.jobs.models import Job
 from app.jobs.registry import Lane
+from app.organizations import repository as orgs_repo
 
 
 async def _clear_jobs(kind: str) -> None:
@@ -310,8 +311,9 @@ async def test_try_later_keeps_attempts_and_plain_error_stops_after_five(
 
 async def test_one_organization_with_100_jobs_does_not_block_another() -> None:
     kind = f"test.fair.{uuid4().hex[:8]}"
-    org_a = uuid4()
-    org_b = uuid4()
+    async with transaction() as session:
+        org_a = (await orgs_repo.create_organization(session, name="Org A", time_zone="UTC")).id
+        org_b = (await orgs_repo.create_organization(session, name="Org B", time_zone="UTC")).id
     gate = asyncio.Event()
     org_b_started = asyncio.Event()
     org_a_started = 0

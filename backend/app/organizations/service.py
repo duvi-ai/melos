@@ -1,0 +1,254 @@
+from uuid import UUID
+
+from app.auth import service as auth
+from app.database import AsyncSession
+from app.errors import AppError
+from app.jobs import service as jobs
+from app.organizations import repository as orgs_repo
+from app.organizations.models import ROLE_ORDER, Membership, Organization, Role, Team
+from app.users import service as users
+from app.users.models import User
+
+
+def check_role_grant(actor_role: Role, target_role: Role) -> None:
+    if actor_role is Role.OWNER:
+        return
+    if actor_role is Role.ADMIN and target_role in {Role.MEMBER, Role.LEAD}:
+        return
+    raise AppError("FORBIDDEN", "Your role cannot grant that role", 403)
+
+
+def check_can_manage_member(actor_role: Role, existing_role: Role) -> None:
+    if actor_role is Role.OWNER:
+        return
+    if actor_role is Role.ADMIN and existing_role in {Role.MEMBER, Role.LEAD}:
+        return
+    raise AppError("FORBIDDEN", "Your role cannot change this member", 403)
+
+
+async def list_for_user(
+    session: AsyncSession,
+    user_id: UUID,
+) -> list[tuple[Organization, Membership]]:
+    return await orgs_repo.list_for_user(session, user_id)
+
+
+async def get_member(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+) -> Membership:
+    membership = await orgs_repo.get_membership(session, organization_id, user_id)
+    if membership is None:
+        raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
+    return membership
+
+
+async def create_organization(
+    session: AsyncSession,
+    user: User,
+    *,
+    name: str,
+    time_zone: str = "UTC",
+) -> tuple[Organization, Membership]:
+    if not await users.is_valid_time_zone(session, time_zone):
+        raise AppError("VALIDATION_FAILED", "time_zone must be a valid IANA time zone", 422)
+    org = await orgs_repo.create_organization(session, name=name, time_zone=time_zone)
+    membership = await orgs_repo.add_membership(session, org.id, user.id, role=Role.OWNER)
+    return org, membership
+
+
+async def create_owner_with_org(
+    session: AsyncSession,
+    email: str,
+    organization_name: str,
+) -> str:
+    user = await users.create_if_missing(session, email)
+    existing = await orgs_repo.list_for_user(session, user.id)
+    if not any(org.name == organization_name for org, _ in existing):
+        await create_organization(session, user, name=organization_name)
+    return await auth.create_link_for_user(session, user.email)
+
+
+async def get_organization(session: AsyncSession, organization_id: UUID) -> Organization:
+    org = await orgs_repo.get_organization(session, organization_id)
+    if org is None:
+        raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
+    return org
+
+
+async def update_organization(
+    session: AsyncSession,
+    organization_id: UUID,
+    *,
+    changes: dict[str, object],
+) -> Organization:
+    tz = changes.get("time_zone")
+    if isinstance(tz, str) and not await users.is_valid_time_zone(session, tz):
+        raise AppError("VALIDATION_FAILED", "time_zone must be a valid IANA time zone", 422)
+    cleaned = {key: value for key, value in changes.items() if value is not None}
+    org = await orgs_repo.update_organization(session, organization_id, changes=cleaned)
+    if org is None:
+        raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
+    return org
+
+
+async def delete_organization(
+    session: AsyncSession,
+    organization_id: UUID,
+    *,
+    confirm_name: str,
+) -> None:
+    org = await orgs_repo.lock_organization(session, organization_id)
+    if org is None:
+        raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
+    if confirm_name != org.name:
+        raise AppError("FORBIDDEN", "Type the organization name to delete it", 403)
+    await orgs_repo.delete_organization(session, organization_id)
+
+
+async def list_members(
+    session: AsyncSession,
+    organization_id: UUID,
+    *,
+    query: str | None,
+    team_id: UUID | None,
+    offset_id: UUID | None,
+    limit: int,
+) -> tuple[list[tuple[Membership, User]], bool, UUID | None]:
+    rows, has_more, next_offset_id, cursor_missing = await orgs_repo.list_members(
+        session,
+        organization_id,
+        query=query.strip() if query else None,
+        team_id=team_id,
+        offset_id=offset_id,
+        limit=limit,
+    )
+    if cursor_missing:
+        raise AppError("CURSOR_NOT_FOUND", "Page cursor was not found", 404)
+    return rows, has_more, next_offset_id
+
+
+async def update_member(
+    session: AsyncSession,
+    organization_id: UUID,
+    *,
+    actor: Membership,
+    target_user_id: UUID,
+    changes: dict[str, object],
+) -> tuple[Membership, User]:
+    actor_role = Role(actor.role)
+    is_self = actor.user_id == target_user_id
+    wants_role = "role" in changes and changes["role"] is not None
+    wants_team = "team_id" in changes
+
+    if is_self and wants_role:
+        raise AppError("OWN_ROLE", "Nobody changes their own role", 409)
+
+    if not is_self and ROLE_ORDER[actor_role] < ROLE_ORDER[Role.ADMIN]:
+        raise AppError("FORBIDDEN", "Your role cannot change other members", 403)
+
+    if is_self and wants_team and ROLE_ORDER[actor_role] < ROLE_ORDER[Role.ADMIN]:
+        raise AppError("FORBIDDEN", "Your role cannot change your team", 403)
+
+    if wants_role:
+        await orgs_repo.lock_organization(session, organization_id)
+
+    target = await orgs_repo.get_membership(session, organization_id, target_user_id)
+    if target is None:
+        raise AppError("MEMBER_NOT_FOUND", "Member not found", 404)
+
+    existing_role = Role(target.role)
+    if not is_self:
+        check_can_manage_member(actor_role, existing_role)
+
+    update_fields: dict[str, object] = {}
+    if wants_role:
+        new_role = Role(str(changes["role"]))
+        check_role_grant(actor_role, new_role)
+        if existing_role is Role.OWNER and new_role is not Role.OWNER:
+            owners = await orgs_repo.count_owners(session, organization_id)
+            if owners <= 1:
+                raise AppError("LAST_OWNER", "There must always be at least one owner", 409)
+        update_fields["role"] = new_role.value
+
+    if wants_team:
+        team_id = changes["team_id"]
+        if team_id is not None:
+            if not isinstance(team_id, UUID):
+                raise AppError("VALIDATION_FAILED", "team_id must be a UUID", 422)
+            team = await orgs_repo.get_team(session, organization_id, team_id)
+            if team is None:
+                raise AppError("TEAM_NOT_FOUND", "Team not found", 404)
+        update_fields["team_id"] = team_id
+
+    if "job_title" in changes and changes["job_title"] is not None:
+        update_fields["job_title"] = str(changes["job_title"])
+
+    updated = await orgs_repo.update_membership(
+        session,
+        organization_id,
+        target_user_id,
+        changes=update_fields,
+    )
+    if updated is None:
+        raise AppError("MEMBER_NOT_FOUND", "Member not found", 404)
+    return updated
+
+
+async def remove_member(
+    session: AsyncSession,
+    organization_id: UUID,
+    *,
+    actor: Membership,
+    target_user_id: UUID,
+) -> None:
+    actor_role = Role(actor.role)
+    is_self = actor.user_id == target_user_id
+    if not is_self and ROLE_ORDER[actor_role] < ROLE_ORDER[Role.ADMIN]:
+        raise AppError("FORBIDDEN", "Your role cannot remove members", 403)
+
+    await orgs_repo.lock_organization(session, organization_id)
+    target = await orgs_repo.get_membership(session, organization_id, target_user_id)
+    if target is None:
+        raise AppError("MEMBER_NOT_FOUND", "Member not found", 404)
+
+    existing_role = Role(target.role)
+    if not is_self:
+        check_can_manage_member(actor_role, existing_role)
+
+    if existing_role is Role.OWNER:
+        owners = await orgs_repo.count_owners(session, organization_id)
+        if owners <= 1:
+            raise AppError("LAST_OWNER", "There must always be at least one owner", 409)
+
+    await orgs_repo.delete_membership(session, organization_id, target_user_id)
+    await jobs.delete_waiting_for_member(session, organization_id, target_user_id)
+    if await orgs_repo.count_memberships_for_user(session, target_user_id) == 0:
+        await auth.end_user_sessions(session, target_user_id)
+
+
+async def list_teams(session: AsyncSession, organization_id: UUID) -> list[Team]:
+    return await orgs_repo.list_teams(session, organization_id)
+
+
+async def create_team(session: AsyncSession, organization_id: UUID, name: str) -> Team:
+    return await orgs_repo.create_team(session, organization_id, name)
+
+
+async def update_team(
+    session: AsyncSession,
+    organization_id: UUID,
+    team_id: UUID,
+    name: str,
+) -> Team:
+    team = await orgs_repo.update_team(session, organization_id, team_id, name)
+    if team is None:
+        raise AppError("TEAM_NOT_FOUND", "Team not found", 404)
+    return team
+
+
+async def delete_team(session: AsyncSession, organization_id: UUID, team_id: UUID) -> None:
+    deleted = await orgs_repo.delete_team(session, organization_id, team_id)
+    if not deleted:
+        raise AppError("TEAM_NOT_FOUND", "Team not found", 404)

@@ -141,3 +141,7 @@ async def touch_session(session: AsyncSession, session_id: UUID) -> None:
 
 async def delete_session_by_hash(session: AsyncSession, token_hash: str) -> None:
     await session.execute(delete(UserSession).where(UserSession.token_hash == token_hash))
+
+
+async def delete_sessions_for_user(session: AsyncSession, user_id: UUID) -> None:
+    await session.execute(delete(UserSession).where(UserSession.user_id == user_id))
