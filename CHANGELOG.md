@@ -2,7 +2,9 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
-## Unreleased
+## 0.1.0
+
+The first release, and an early one. It is for trying Melos with your own team.
 
 - **New settings to fill in:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM`, because signing in and invites go by email. `.env.example` says what each one is.
 - Search finds an update that says the same thing in other words, best first. It runs on your own server and needs no key. `EMBEDDING_MODEL`, `EMBEDDING_API_KEY` and `EMBEDDING_BASE_URL` are new and can stay empty, or point to OpenAI, Ollama or another server that speaks like OpenAI. After changing the model, run `python -m app.cli reembed`.

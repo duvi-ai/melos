@@ -66,7 +66,7 @@ Every task for version 1, in order. Each stands on the ones before it, and ends 
 - [ ] [24 Graphics](./24-graphics)
 - [ ] [25 Launches](./25-launches)
 - [ ] [26 The Claude Code Plugin](./26-plugin)
-- [ ] [27 The First Release](./27-release)
+- [ ] [27 Version 1](./27-release)
 
 ## Not in version 1
 

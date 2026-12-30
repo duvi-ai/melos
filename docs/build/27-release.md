@@ -1,4 +1,4 @@
-# 27 The First Release
+# 27 Version 1
 
 **Goal:** a stranger can host Melos from the docs alone, and we can put out a version without holding our breath.
 
@@ -15,8 +15,8 @@
 4. **`python -m app.cli check`:** looks at the settings, the database, Redis, email, the model and the public address, and says in plain words what is wrong.
 5. **The size of it:** how much memory and disk it uses with 10 and with 100 people. Correct the numbers in Self-hosting.
 6. **The pages that still say "planned"** now say what is.
-7. **The [open questions](/architecture/open-questions)** marked "The first release" are answered.
-8. **`CHANGELOG.md`** and the tag `v0.1.0`. A maintainer does this.
+7. **The [open questions](/architecture/open-questions)** marked "Version 1" are answered.
+8. **`CHANGELOG.md`** and the tag `v1.0.0`. A maintainer does this.
 
 ## Traps
 
