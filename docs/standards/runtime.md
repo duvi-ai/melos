@@ -16,7 +16,7 @@ Everything must work with two copies of each container running.
 | Keep anything in a module variable between requests        | PostgreSQL                                         |
 | Start work with `asyncio.create_task` or `BackgroundTasks` | A [job](/architecture/jobs). It survives a restart |
 | Run something on a timer in the API                        | A job by the clock                                 |
-| Write a file next to the code                              | `clients/storage.py`                               |
+| Write a file next to the code                              | `clients/storage/`                                 |
 
 What is made once and only read, such as the database engine or an HTTP client, may live in a module.
 

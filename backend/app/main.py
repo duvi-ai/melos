@@ -6,9 +6,9 @@ from fastapi import FastAPI
 from starlette.routing import Route
 
 from app.auth.router import router as auth_router
+from app.clients import redis
 from app.database import engine
 from app.errors import install_error_handlers
-from app.events import service as events
 from app.events.router import router as events_router
 from app.features.router import router as features_router
 from app.health.router import router as health_router
@@ -30,7 +30,7 @@ registry.load_handlers()
 async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     async with mcp_server.session_manager.run():
         yield
-    await events.close()
+    await redis.close()
     await engine.dispose()
 
 

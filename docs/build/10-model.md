@@ -1,6 +1,6 @@
 # 10 Calling a Model
 
-**Goal:** one file that can call any provider, says clearly what went wrong, and records what it cost. Nothing uses it yet.
+**Goal:** one place that can call any provider, says clearly what went wrong, and records what it cost. Nothing uses it yet.
 
 ## Read first
 
@@ -13,7 +13,7 @@ Add `langchain` and the packages for Anthropic, OpenAI, Google, OpenRouter and O
 ## Build
 
 1. **Settings** `MODEL`, `MODEL_API_KEY`, `MODEL_BASE_URL`. A wrong `MODEL` stops the start, and says what is right. No `MODEL` is fine: the agent is off.
-2. **`clients/model.py`,** with our own types:
+2. **`clients/model/`,** with our own types and [one file for each provider](/standards/structure#a-client): `anthropic.py`, `openai.py`, `google.py`, `openrouter.py` and `ollama.py`. Its `__init__.py` picks one from `MODEL`:
 
    | Function                            | For                                                      |
    | ----------------------------------- | -------------------------------------------------------- |
@@ -22,7 +22,7 @@ Add `langchain` and the packages for Anthropic, OpenAI, Google, OpenRouter and O
 
 3. **The errors** from `jobs/errors.py`.
 4. **Migration `0008_model_calls`** in `agent/`, and `agent/service.py`, which wraps the two functions and saves one row for each call, also for a failed one. `clients/` stays free of the database. Everything calls a model through `agent/service.py`.
-5. **`python -m app.cli check-model`:** makes one small call of each kind, with a tool and with a schema, and says in plain words what works. This is what people run first when nothing answers. It calls `clients/model.py` directly, because it has no organization to save a row for.
+5. **`python -m app.cli check-model`:** makes one small call of each kind, with a tool and with a schema, and says in plain words what works. This is what people run first when nothing answers. It calls `clients/model/` directly, because it has no organization to save a row for.
 6. **`MODEL_BLOCKED` in `problems`** of `GET O`, for admins, and a line for it in Settings. `jobs.clean` also deletes old `model_calls`.
 
 ## Which error means what
@@ -38,7 +38,7 @@ Add `langchain` and the packages for Anthropic, OpenAI, Google, OpenRouter and O
 ## Traps
 
 - **LangChain tries again by itself** unless `max_retries=0`. Ollama's class has no such setting.
-- **The packages for OpenRouter and Ollama don't raise the errors above.** We looked at versions 0.3.1 and 1.2.0. Turn theirs into ours yourself, in this file.
+- **The packages for OpenRouter and Ollama don't raise the errors above.** We looked at versions 0.3.1 and 1.2.0. Turn theirs into ours yourself, in their own files.
 - **An empty account can look like "called too often".** Some providers send 429 for both. Read the provider's own code in the error, such as `insufficient_quota`. Trying again for days doesn't fill an account.
 - **`retry-after`** is on the provider's own error, not on LangChain's. It may be missing, a number, or a date.
 - **The cache marker is only for Claude.** Put it at the end of what doesn't change. Others cache by themselves, or not at all.

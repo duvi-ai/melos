@@ -6,14 +6,14 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 from fastapi.sse import EventSourceResponse, ServerSentEvent
-from redis.asyncio.client import PubSub
-from redis.exceptions import RedisError
 
 from app.auth import service as auth
 from app.auth.dependencies import CurrentToken
+from app.clients.redis import Messages
 from app.database import transaction
 from app.errors import AppError
 from app.events import service as events
+from app.jobs.errors import Outside
 from app.organizations import service as orgs
 
 logger = logging.getLogger(__name__)
@@ -38,24 +38,24 @@ async def _still_allowed(organization_id: UUID, token: str) -> bool:
     return True
 
 
-async def _listen(organization_id: UUID, token: CurrentToken) -> AsyncGenerator[PubSub]:
+async def _listen(organization_id: UUID, token: CurrentToken) -> AsyncGenerator[Messages]:
     user_id = await _check_access(organization_id, token)
-    async with events.listen(organization_id, user_id) as signals:
-        yield signals
+    async with events.listen(organization_id, user_id) as messages:
+        yield messages
 
 
 @router.get("/organizations/{organization_id}/events", response_class=EventSourceResponse)
 async def stream_events(
     organization_id: UUID,
     token: CurrentToken,
-    signals: Annotated[PubSub, Depends(_listen)],
+    messages: Annotated[Messages, Depends(_listen)],
 ) -> AsyncGenerator[ServerSentEvent]:
     yield ServerSentEvent(comment="connected")
     check_at = monotonic() + CHECK_AGAIN_SECONDS
     while True:
         try:
-            signal = await events.next_signal(signals, check_at - monotonic())
-        except RedisError as error:
+            signal = await events.next_signal(messages, check_at - monotonic())
+        except Outside as error:
             logger.warning("stream ended organization=%s error=%s", organization_id, error)
             return
         if signal is not None:

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import aiosmtplib
 
-from app.clients.mail_card import LOGO_CID, Card, as_html, as_text
+from app.clients.mail.card import LOGO_CID, Card, as_html, as_text
 from app.config import get_settings
 from app.jobs.errors import Blocked, Outside
 

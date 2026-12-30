@@ -10,7 +10,7 @@
 
 ## Build
 
-1. **`clients/storage.py`:** `put`, `open`, `delete`, with two ways behind it: a folder, which is the default, and S3 if `S3_URL` is set.
+1. **`clients/storage/`:** `put`, `open`, `delete`, with [one file for each way](/standards/structure#a-client): `folder.py`, which is the default, and `s3.py` if `S3_URL` is set. S3 is a language many services speak, so the address may be any of them.
 2. **A volume** for the folder, shared by the backend and the worker, in both compose files.
 3. **Migration `0010_media`** and `media/`: upload, read, change the description.
 4. **Images** are opened with Pillow, turned the right way up, and written again. That drops everything hidden in them, such as where a photo was taken.

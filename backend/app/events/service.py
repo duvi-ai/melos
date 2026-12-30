@@ -5,33 +5,14 @@ from functools import partial
 from uuid import UUID
 
 from pydantic import BaseModel
-from redis.asyncio import Redis
-from redis.asyncio.client import PubSub
-from redis.asyncio.retry import Retry
-from redis.backoff import NoBackoff
-from redis.exceptions import RedisError
 
-from app.config import get_settings
+from app.clients import redis
+from app.clients.redis import Messages
 from app.database import AsyncSession, after_commit
 from app.errors import AppError
+from app.jobs.errors import Outside
 
 logger = logging.getLogger(__name__)
-
-ANSWER_SECONDS = 2
-MOST_OPEN_TABS = 5000
-
-_sender = Redis.from_url(
-    get_settings().redis_url,
-    socket_connect_timeout=ANSWER_SECONDS,
-    socket_timeout=ANSWER_SECONDS,
-    retry=Retry(NoBackoff(), 1),
-)
-_listener = Redis.from_url(
-    get_settings().redis_url,
-    socket_connect_timeout=ANSWER_SECONDS,
-    retry=Retry(NoBackoff(), 0),
-    max_connections=MOST_OPEN_TABS,
-)
 
 
 class Signal(BaseModel):
@@ -49,8 +30,8 @@ def _person_channel(organization_id: UUID, user_id: UUID) -> str:
 
 async def _send(channel: str, signal: Signal) -> None:
     try:
-        await _sender.publish(channel, signal.model_dump_json())
-    except RedisError as error:
+        await redis.publish(channel, signal.model_dump_json())
+    except Outside as error:
         logger.warning("signal lost kind=%s error=%s", signal.kind, error)
 
 
@@ -69,24 +50,15 @@ def tell_person(
 
 
 @asynccontextmanager
-async def listen(organization_id: UUID, user_id: UUID) -> AsyncGenerator[PubSub]:
-    async with _listener.pubsub(ignore_subscribe_messages=True) as signals:
-        try:
-            await signals.subscribe(
-                _organization_channel(organization_id),
-                _person_channel(organization_id, user_id),
-            )
-            await signals.get_message(timeout=ANSWER_SECONDS)
-        except RedisError as error:
-            raise AppError("NOT_READY", "Live updates aren't available right now", 503) from error
-        yield signals
+async def listen(organization_id: UUID, user_id: UUID) -> AsyncGenerator[Messages]:
+    channels = _organization_channel(organization_id), _person_channel(organization_id, user_id)
+    try:
+        async with redis.subscribe(*channels) as messages:
+            yield messages
+    except Outside as error:
+        raise AppError("NOT_READY", "Live updates aren't available right now", 503) from error
 
 
-async def next_signal(signals: PubSub, wait_seconds: float) -> Signal | None:
-    message = await signals.get_message(timeout=max(wait_seconds, 0))
-    return Signal.model_validate_json(message["data"]) if message else None
-
-
-async def close() -> None:
-    await _sender.aclose()
-    await _listener.aclose()
+async def next_signal(messages: Messages, wait_seconds: float) -> Signal | None:
+    message = await messages.next(wait_seconds)
+    return Signal.model_validate_json(message) if message else None

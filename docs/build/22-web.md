@@ -14,7 +14,7 @@ Which search service we use is an [open question](/architecture/open-questions).
 
 ## Build
 
-1. **`clients/web.py`** from task 08 gets `search(query)` and `read(url)`, which gives the page as plain text.
+1. **`clients/web.py`** from task 08 gets `read_text(url)`, which gives the page as plain text. **`clients/web_search/`** gets `search(query)`, with [one file for each service](/standards/structure#a-client).
 2. **`search_web`:** title, address and two lines for each result. Offered only when search is set up.
 3. **`read_page`:** opens the page and asks the page reader the question. The agent sees only the answer, never the page.
 4. **The setting** that was agreed.
