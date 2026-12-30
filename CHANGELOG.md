@@ -5,6 +5,7 @@ What changed in each release, for people who run Melos. A new major version mean
 ## Unreleased
 
 - **New settings to fill in:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM`, because signing in and invites go by email. `.env.example` says what each one is.
+- Someone who is already signed in goes straight into Melos instead of seeing the sign-in page.
 - The m comes to life while you sign in and set up. With Reduce Motion on it stands still.
 - Emails have the Melos look: a card with the logo and one button.
 - **A new service to run:** `worker`. It sends the emails and does everything else that takes time. `python -m app.cli jobs` shows what is waiting and what failed.

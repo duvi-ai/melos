@@ -40,7 +40,7 @@ flowchart TD
 
 - **The raw token mustn't be saved,** but the email job needs it, and payloads hold ids only. So the job makes the token: it creates it, saves its hash on the row, and sends it. The job also sets `expires_at`, so an email that was late still has its 15 minutes. If it runs twice, the newer link wins.
 - **Opening the link must not sign in.** Email scanners open every link. The page shows a button, and the button sends the `POST`.
-- **Put the token after a `#`** in the link: `PUBLIC_URL/sign-in#token=...`. What comes after `#` never reaches a server, so it is in no log.
+- **Put the token after a `#`** in the link: `PUBLIC_URL/sign-in/link#token=...`. What comes after `#` never reaches a server, so it is in no log.
 - **Use it in one statement:** `UPDATE login_links SET used_at = now() WHERE token_hash = :h AND used_at IS NULL AND expires_at > now() RETURNING email`.
 - **The answer for an unknown address must be the same,** also in how long it takes. Do the same writes: the job is added either way, and it looks up the address.
 - **Email addresses** are compared in lower case and trimmed. Don't remove dots or `+` parts.
