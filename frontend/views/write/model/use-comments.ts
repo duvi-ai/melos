@@ -84,6 +84,7 @@ export function useComments(
           ? threads.map((one) => (one.id === thread.id ? thread : one))
           : [thread, ...threads],
       ),
+    refresh: revalidate,
     forget: (commentId: string) =>
       update((threads) =>
         threads

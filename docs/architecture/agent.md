@@ -24,6 +24,7 @@ flowchart LR
 | Wake                                                                         | When                                                                               | Uses a model                       |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------- |
 | The person writes                                                            | At once                                                                            | Yes                                |
+| The person writes `@melos` in a comment                                      | At once                                                                            | Yes                                |
 | New updates                                                                  | 30 minutes after the last one, so ten updates are one wake                         | Yes                                |
 | A teammate books or moves a post on the same feature within 2 days of theirs | At once, and once for each pair                                                    | Yes                                |
 | Morning check                                                                | 08:00 in the person's time zone. Looks at today and tomorrow: is everything ready? | Only if something is off           |
@@ -139,6 +140,10 @@ Code checks every draft in `agent/checks.py`:
 | Private words | The organization's list                                                                                          |
 | Too close     | Not nearly the same as a teammate's post from the last 30 days, by the measure in [Search](/architecture/search) |
 | Sources       | Every update it names is real and in this organization                                                           |
+
+## A request in a comment
+
+When the author writes `@melos` in a comment, `agent/mentions.py` does it on a clean page, with the `editing` guide, the post and its open comments. It has the usual tools without `open_skill`, and `answer`, which exists only here and ends the run with a sentence for the comment. `edit` works once in a run, so that one Undo takes everything back. [Posts](/architecture/posts#asking-melos-in-a-comment) says what the people see.
 
 ## The fresh reader
 

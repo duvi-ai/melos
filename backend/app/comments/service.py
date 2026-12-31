@@ -4,7 +4,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
+from app.chat import service_actions as actions
+from app.chat.models import AgentAction
 from app.comments import repository as comments_repo
+from app.comments import service_requests as requests
 from app.comments.models import Comment, ReactionKind
 from app.comments.repository import CommentRow
 from app.database import AsyncSession
@@ -29,6 +32,7 @@ class Said:
     comment: Comment
     author: User
     reactions: list[Reaction]
+    change: AgentAction | None
 
 
 @dataclass(frozen=True)
@@ -56,9 +60,26 @@ async def _get_own(
     return comment
 
 
-async def _with_reactions(
-    session: AsyncSession, organization_id: UUID, rows: Sequence[CommentRow]
+async def _list_changes(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, rows: Sequence[CommentRow]
+) -> dict[UUID, AgentAction]:
+    numbers = {
+        comment.id: comment.version_number
+        for comment, _ in rows
+        if comment.made_by == "melos" and comment.version_number is not None
+    }
+    if not numbers:
+        return {}
+    changes = await actions.list_changes(
+        session, organization_id, user_id, rows[0][0].post_id, list(numbers.values())
+    )
+    return {id: changes[number] for id, number in numbers.items() if number in changes}
+
+
+async def _describe(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, rows: Sequence[CommentRow]
 ) -> list[Said]:
+    changes = await _list_changes(session, organization_id, user_id, rows)
     people: defaultdict[UUID, defaultdict[ReactionKind, list[User]]] = defaultdict(
         lambda: defaultdict(list)
     )
@@ -71,18 +92,19 @@ async def _with_reactions(
             comment,
             author,
             [Reaction(kind, reacted) for kind, reacted in people[comment.id].items()],
+            changes.get(comment.id),
         )
         for comment, author in rows
     ]
 
 
 async def _read_threads(
-    session: AsyncSession, organization_id: UUID, firsts: Sequence[CommentRow]
+    session: AsyncSession, organization_id: UUID, user_id: UUID, firsts: Sequence[CommentRow]
 ) -> list[Thread]:
     replies = await comments_repo.list_replies(
         session, organization_id, [comment.id for comment, _ in firsts]
     )
-    said = await _with_reactions(session, organization_id, [*firsts, *replies])
+    said = await _describe(session, organization_id, user_id, [*firsts, *replies])
     by_thread: defaultdict[UUID | None, list[Said]] = defaultdict(list)
     for reply in said[len(firsts) :]:
         by_thread[reply.comment.parent_id].append(reply)
@@ -94,7 +116,7 @@ async def _read_thread(
 ) -> Thread:
     comment, _ = await _get(session, organization_id, user_id, comment_id)
     first = await _get(session, organization_id, user_id, comment.parent_id or comment.id)
-    return (await _read_threads(session, organization_id, [first]))[0]
+    return (await _read_threads(session, organization_id, user_id, [first]))[0]
 
 
 async def add(
@@ -121,6 +143,15 @@ async def add(
         quote=quote,
         quote_start=quote_start,
     )
+    await requests.ask(
+        session,
+        organization_id,
+        user_id,
+        post_id,
+        thread_id=comment_id,
+        comment_id=comment_id,
+        text=text,
+    )
     events.tell_organization(session, organization_id, "comment", post_id)
     return await _read_thread(session, organization_id, user_id, comment_id)
 
@@ -136,8 +167,17 @@ async def reply(
         raise AppError(
             "TOO_MANY_REPLIES", f"A comment takes {MOST_REPLIES} replies. Start a new one", 409
         )
-    await comments_repo.add_comment(
+    reply_id = await comments_repo.add_comment(
         session, organization_id, comment.post_id, user_id, parent_id=thread_id, text=text
+    )
+    await requests.ask(
+        session,
+        organization_id,
+        user_id,
+        comment.post_id,
+        thread_id=thread_id,
+        comment_id=reply_id,
+        text=text,
     )
     first, _ = await _get(session, organization_id, user_id, thread_id)
     if first.done_at is not None:
@@ -152,6 +192,8 @@ async def change_text(
     session: AsyncSession, organization_id: UUID, user_id: UUID, comment_id: UUID, *, text: str
 ) -> Thread:
     comment = await _get_own(session, organization_id, user_id, comment_id)
+    if comment.made_by == "melos":
+        raise AppError("FORBIDDEN", "Nobody can change what Melos said", 403)
     if comment.text != text:
         await comments_repo.set_text(
             session, organization_id, comment_id, text=text, edited_at=datetime.now(UTC)
@@ -207,7 +249,7 @@ async def list_page(
         session, organization_id, post_id, cursor=cursor, limit=limit
     )
     rows, has_more, next_offset_id = cut_page(found, limit, lambda row: row[0].id)
-    threads = await _read_threads(session, organization_id, rows)
+    threads = await _read_threads(session, organization_id, user_id, rows)
     return threads, has_more, next_offset_id
 
 

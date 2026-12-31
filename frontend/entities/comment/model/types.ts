@@ -6,10 +6,16 @@ type Person = { id: string; name: string };
 
 export type Reaction = { kind: ReactionKind; people: Person[] };
 
+export type RequestState =
+  'seen' | 'working' | 'changed' | 'answered' | 'question' | 'failed';
+
 export type Comment = {
   id: string;
   author: Person;
+  made_by: 'person' | 'melos';
   text: string;
+  request_state: RequestState | null;
+  change: { action_id: string; undone_at: string | null } | null;
   reactions: Reaction[];
   edited_at: string | null;
   created_at: string;
@@ -36,6 +42,15 @@ export const REACTIONS: readonly {
   { kind: 'party', emoji: '🎉', label: 'Party' },
   { kind: 'eyes', emoji: '👀', label: 'Eyes' },
 ];
+
+export const REQUEST_LABELS: Record<RequestState, string | null> = {
+  seen: 'Seen by Melos',
+  working: 'Melos is working on it',
+  changed: 'Changed',
+  answered: null,
+  question: 'Needs your answer',
+  failed: 'Couldn’t do it',
+};
 
 export const MOST_COMMENT_CHARACTERS = 400;
 export const MOST_QUOTE_CHARACTERS = 160;

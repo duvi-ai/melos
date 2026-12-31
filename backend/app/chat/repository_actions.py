@@ -2,11 +2,12 @@ from collections.abc import Sequence
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import Text, cast, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.chat.models import ActionKind, AgentAction
+from app.posts.models import PostVersion
 
 
 async def add_action(
@@ -71,6 +72,29 @@ async def get_last_action(
         .order_by(AgentAction.id.desc())
         .limit(1)
     )
+
+
+async def list_changes(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+    post_id: UUID,
+    numbers: Sequence[int],
+) -> dict[int, AgentAction]:
+    result = await session.execute(
+        select(PostVersion.number, AgentAction)
+        .join(PostVersion, cast(PostVersion.id, Text) == AgentAction.after["version_id"].astext)
+        .where(
+            AgentAction.organization_id == organization_id,
+            AgentAction.user_id == user_id,
+            AgentAction.kind == "post_changed",
+            AgentAction.target_id == post_id,
+            PostVersion.organization_id == organization_id,
+            PostVersion.post_id == post_id,
+            PostVersion.number.in_(numbers),
+        )
+    )
+    return {number: action for number, action in result.all()}
 
 
 async def update_action(

@@ -114,6 +114,75 @@
   color: var(--color-text-subtle);
 }
 
+.state {
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-meta);
+  color: var(--color-text-subtle);
+}
+
+.state[data-state='question'] {
+  color: var(--color-accent-text);
+}
+
+.state[data-state='failed'] {
+  color: var(--color-danger-text);
+}
+
+.undo {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-meta);
+  cursor: pointer;
+}
+
+.undo:hover {
+  color: var(--color-text-primary);
+}
+
+.undo svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.offer {
+  composes: panel from '../../../shared/ui/overlay/anchored.module.css';
+  padding: var(--space-1);
+}
+
+.offer button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--layout-control-height-compact);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: var(--color-state-hover);
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.offer strong {
+  font-weight: var(--font-weight-medium);
+}
+
+.offer span {
+  color: var(--color-text-subtle);
+}
+
 .tools {
   position: absolute;
   top: var(--space-1);
@@ -229,7 +298,7 @@
   opacity: 1;
 }
 
-.field button {
+.field .send {
   position: absolute;
   right: var(--space-1);
   bottom: var(--space-1);
@@ -244,13 +313,13 @@
   cursor: pointer;
 }
 
-.field button:disabled {
+.field .send:disabled {
   background: var(--color-state-hover);
   color: var(--color-text-subtle);
   cursor: default;
 }
 
-.field button svg {
+.field .send svg {
   width: 1rem;
   height: 1rem;
 }
@@ -280,7 +349,26 @@
 }
 
 @media (hover: none) {
-  .tools {
+  .said {
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  }
+
+  .said > * {
+    grid-column: 2 / -1;
+  }
+
+  .said > .meta {
+    grid-column: 2;
+  }
+
+  .said > .tools {
+    position: static;
+    grid-column: 3;
+    grid-row: 1;
+    align-items: center;
+    height: 1.25rem;
+    margin-right: calc(var(--space-2) * -1);
+    background: none;
     opacity: 1;
   }
 }
@@ -290,7 +378,7 @@
     min-height: 1.875rem;
   }
 
-  .field button {
+  .field .send {
     width: 2.25rem;
     height: 2.25rem;
   }

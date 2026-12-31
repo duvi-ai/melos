@@ -78,6 +78,10 @@ def test_edits_find_exact_words_once() -> None:
             edits.apply(text, changes)
 
 
+def test_an_edit_leaves_no_empty_lines_at_the_end() -> None:
+    assert edits.apply("One.\n\nTwo.", [Change(find="Two.", replace="")]) == "One."
+
+
 def test_checks_match_whole_words() -> None:
     assert not checks.check_private("The program ran.", ["Ram"])
     assert checks.check_private("We asked RAM about it.", ["Ram"])

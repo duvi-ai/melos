@@ -18,7 +18,11 @@ export function BellEntryLink({
   onOpen: () => void;
 }) {
   const { author, post } = entry;
-  const did = entry.is_reply ? 'replied' : 'commented';
+  const did = entry.is_question
+    ? 'has a question'
+    : entry.is_reply
+      ? 'replied'
+      : 'commented';
 
   return (
     <Link
@@ -36,7 +40,7 @@ export function BellEntryLink({
       <span className={styles.body}>
         <span className={styles.top}>
           <span className={styles.who}>
-            <strong>{author?.name ?? 'Melos'}</strong> {author ? did : 'asked'}
+            <strong>{author?.name ?? 'Melos'}</strong> {did}
           </span>
           <span className={styles.when}>
             <DateTime value={entry.created_at} recent />

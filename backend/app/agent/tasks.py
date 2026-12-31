@@ -1,10 +1,11 @@
 import logging
 from uuid import UUID
 
-from app.agent import drafts, reply, summary, wakes
+from app.agent import drafts, mentions, reply, summary, wakes
 from app.agent import service as agent
 from app.agent.tools import Work
 from app.chat import service as chat
+from app.comments.service_requests import ASK_KIND
 from app.database import AsyncSession, transaction
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles
@@ -26,6 +27,20 @@ async def reply_in_chat(job: Job) -> None:
         return
     work = Work(job.organization_id, job.user_id, job.id)
     await reply.answer(work, UUID(str(job.payload["message_id"])), job.held_by)
+
+
+async def _tell_not_done(session: AsyncSession, job: Job) -> None:
+    if job.organization_id is not None and job.user_id is not None:
+        work = Work(job.organization_id, job.user_id, job.id)
+        await mentions.give_up(session, work, UUID(job.payload["comment_id"]))
+
+
+@handles(ASK_KIND, lane=Lane.NOW, on_stop=_tell_not_done)
+async def answer_comment(job: Job) -> None:
+    if job.organization_id is None or job.user_id is None or job.held_by is None:
+        return
+    work = Work(job.organization_id, job.user_id, job.id)
+    await mentions.answer(work, UUID(job.payload["comment_id"]), job.held_by)
 
 
 async def _tell_not_written(session: AsyncSession, job: Job) -> None:

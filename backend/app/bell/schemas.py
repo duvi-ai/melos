@@ -17,6 +17,7 @@ class BellEntryOut(Out):
     author: PersonOut | None
     text: str
     is_reply: bool
+    is_question: bool
     created_at: datetime
     post: BellPostOut
 

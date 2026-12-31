@@ -51,7 +51,7 @@ async def _edit(work: Work, given: Edit) -> str:
 
     before = opened.version.text
     text = edits.apply(before, given.changes)
-    if text == before:
+    if text == before.strip():
         return "The post already says exactly this."
     known = await checks.check(*owner, before)
     problems = [problem for problem in await checks.check(*owner, text) if problem not in known]

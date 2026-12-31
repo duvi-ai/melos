@@ -33,6 +33,7 @@ async def read_bell(
                     author=PersonOut.model_validate(row.author) if row.author else None,
                     text=row.text,
                     is_reply=row.is_reply,
+                    is_question=row.is_question,
                     created_at=row.created_at,
                     post=BellPostOut(
                         id=row.post.id,

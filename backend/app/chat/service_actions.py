@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
@@ -23,6 +24,16 @@ async def get_last(
     return await actions_repo.get_last_action(
         session, organization_id, user_id, kind=kind, target_id=target_id
     )
+
+
+async def list_changes(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+    post_id: UUID,
+    numbers: Sequence[int],
+) -> dict[int, AgentAction]:
+    return await actions_repo.list_changes(session, organization_id, user_id, post_id, numbers)
 
 
 async def finish(

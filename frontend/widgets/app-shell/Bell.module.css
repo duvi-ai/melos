@@ -71,6 +71,11 @@
   line-height: var(--line-height-small);
 }
 
+.entry > svg {
+  width: 2rem;
+  height: 2rem;
+}
+
 .entry:hover,
 .entry:focus-visible {
   background: var(--color-state-hover);
