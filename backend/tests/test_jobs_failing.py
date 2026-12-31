@@ -115,7 +115,6 @@ async def test_a_failing_now_job_gets_one_quick_retry_and_can_be_started_again(
     monkeypatch.setattr(runner, "POLL_SECONDS", 0.05)
     kind = f"test.now.{uuid4().hex[:8]}"
     told: list[UUID] = []
-    told_twice = asyncio.Event()
     errors: list[Exception | None] = [
         TryLater(timedelta(hours=1)),
         Outside("timeout"),
@@ -125,8 +124,6 @@ async def test_a_failing_now_job_gets_one_quick_retry_and_can_be_started_again(
 
     async def tell(_: AsyncSession, job: Job) -> None:
         told.append(job.id)
-        if len(told) == 2:
-            told_twice.set()
 
     @registry.handles(kind, lane=Lane.NOW, on_stop=tell)
     async def handle(job: Job) -> None:
@@ -154,8 +151,7 @@ async def test_a_failing_now_job_gets_one_quick_retry_and_can_be_started_again(
             assert await jobs.list_stopped(session, uuid4(), [kind]) == set()
 
         assert await start_again()
-        await asyncio.wait_for(told_twice.wait(), 5)
-        assert (await _get_job(job.id)).attempts == 1
+        assert (await _wait_for_state(job.id, "stopped")).attempts == 1
 
         assert await start_again()
         await _wait_for_state(job.id, "done")
