@@ -85,7 +85,7 @@ function RequestLink({ nextPath }: { nextPath: string | null }) {
       <AuthShell
         badge={melos}
         title="Check your email"
-        lede={`If ${email} has an account, a sign-in link is on its way. It works once, for 15 minutes.`}
+        lede={`If ${email} has an account, a sign-in link is on its way. It works once, for 15 minutes.\nNo email? Melos is by invitation, so ask someone on your team to invite you.`}
         alt={
           <Button variant="quiet" size="small" onClick={() => setStep('mail')}>
             Use another email

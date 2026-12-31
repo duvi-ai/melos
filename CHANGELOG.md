@@ -2,10 +2,12 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
-## Unreleased
+## 0.1.5
 
 - Open menus stay with their button when the page scrolls or changes width.
 - People shows all of someone's coding agents in the row. The card that covered it is gone.
+- After you ask for a sign-in link, the page says that Melos is by invitation, in case no email comes. It says the same for every address.
+- The docs are at https://docs.melos.duvi.ai, with guides for using Melos, running it and contributing.
 
 ## 0.1.4
 
