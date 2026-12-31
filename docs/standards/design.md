@@ -107,7 +107,7 @@ Hover and press change the colour, never the size or place.
 
 **Lists** have one row shape: who, what, status. The whole row is the button. More loads as you scroll, with no "Show more".
 
-**The list on Write** shows last week and the five after it, by week. Search and one filter button stand on top of it: planned, all or deleted posts, and yours or everyone's. One line runs under the tops of all three columns, and their texts start where the page's title starts. An empty list says so once. On a narrow screen the list and the post are two pages, with back in the header.
+**The list on Write** shows last week and the five after it, by week. Search and one filter button stand on top of it: planned, all or deleted posts, and yours or everyone's. A row is the topic with its day at the end of the line, and the state under it. A long topic is cut, never wrapped, so every row has the same height. One line runs under the tops of all three columns, and their texts start where the page's title starts. An empty list says so once. On a narrow screen the list and the post are two pages, with back in the header.
 
 **Settings pages** (Profile, Connections, People, Settings) are one centred column, 768 wide. A group is a heading, at most one line under it, and one card. Adding something is the card's last row.
 

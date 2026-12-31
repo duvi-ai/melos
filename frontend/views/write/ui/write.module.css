@@ -31,7 +31,7 @@
 }
 
 .tags {
-  padding: var(--space-3) var(--space-3) 0;
+  padding: var(--space-3) var(--space-3) var(--space-2);
 }
 
 .none {
@@ -121,9 +121,7 @@
 }
 
 .row {
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  gap: var(--space-3);
+  display: block;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-control);
   color: inherit;
@@ -143,42 +141,39 @@
   outline-offset: calc(var(--border-emphasis-width) * -1);
 }
 
-.date {
-  font-size: var(--font-size-meta);
-  line-height: calc(var(--font-size-small) * var(--line-height-small));
-  color: var(--color-text-subtle);
-}
-
-.dayNumber {
-  display: block;
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
-}
-
-.rowMain {
-  min-width: 0;
+.rowTop {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
 }
 
 .rowTopic {
-  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-small);
   line-height: var(--line-height-small);
   font-weight: var(--font-weight-medium);
+}
+
+.rowDay {
+  flex: none;
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
 }
 
 .rowState {
   display: block;
+  margin-top: 0.125rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--font-size-meta);
-  line-height: calc(var(--font-size-small) * var(--line-height-small));
+  line-height: var(--line-height-meta);
   color: var(--color-text-subtle);
 }
 

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import { isApiError } from '@/shared/api/api-error';
+import { reloadIfUpdated } from '@/shared/api/reload-if-updated';
 
 export type RequestResult<T> = { ok: true; value: T } | { ok: false };
 
@@ -26,6 +27,7 @@ export function useRequest() {
     try {
       return { ok: true, value: await call() };
     } catch (err) {
+      reloadIfUpdated(err);
       setError(
         isApiError(err) ? (messages?.[err.code] ?? err.message) : fallbackError,
       );

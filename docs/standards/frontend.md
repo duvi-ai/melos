@@ -52,6 +52,8 @@ export async function UpdatesPage() {
 
 The page and the layout both call `readCurrent()` for the person and their organization. It asks the backend once per request.
 
+Every page has a `loading.tsx` with its real title and layout. The browser has it before the press, so the page opens at once and fills in after. Without one, the old page stays until the server answers. A page that reads nothing exports itself there.
+
 The list then keeps going in the browser with `useCursorPage`, and `ListMore` loads the next page when it scrolls into view.
 
 ## Opening something inside a page
@@ -80,6 +82,7 @@ await run(
 - The error stays beside the button that failed. Give a message of its own to a code people can do something about, such as `POST_CHANGED`.
 - A field that saves by itself is a `SavedInput`, `SavedTextarea` or `SavedWords`. They save in order, keep the text when it fails, and never replace what someone is typing.
 - Never show something as saved before it is.
+- Server Actions get new ids in every build, so a tab from before an update can't call them. `useRequest` loads the new version when that happens. Call an action through it, or pass what it throws to `reloadIfUpdated`.
 
 ## The browser and the token
 

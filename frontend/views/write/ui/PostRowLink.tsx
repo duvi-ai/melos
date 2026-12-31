@@ -1,5 +1,5 @@
 import { POST_STATE_LABELS, topicOf, type PostRow } from '@/entities/post';
-import { dateLabel, zonedTime } from '@/shared/lib/calendar';
+import { dayLabel, zonedTime } from '@/shared/lib/calendar';
 import { dateOfKey } from '@/shared/lib/date-range';
 import { InPageLink } from '@/shared/ui/action/InPageLink';
 import styles from './write.module.css';
@@ -13,15 +13,14 @@ function PostDay({
   today: string;
   inWeek: boolean;
 }) {
-  if (!day) return <span className={styles.date}>No day</span>;
+  if (!day) return <span className={styles.rowDay}>No day</span>;
 
   const time = zonedTime(dateOfKey(day), 'UTC');
-  const [number, month] = dateLabel(time).split(' ');
-  const near = day === today ? 'Today' : time.weekday;
   return (
-    <time className={styles.date} dateTime={day}>
-      {inWeek ? near : month}
-      <span className={styles.dayNumber}>{number}</span>
+    <time className={styles.rowDay} dateTime={day}>
+      {inWeek && day !== today
+        ? `${time.weekday} ${time.day}`
+        : dayLabel(time, zonedTime(dateOfKey(today), 'UTC'))}
     </time>
   );
 }
@@ -52,13 +51,13 @@ export function PostRowLink({
       aria-current={open || undefined}
       data-post={post.id}
     >
-      <PostDay day={post.day} today={today} inWeek={inWeek} />
-      <span className={styles.rowMain}>
+      <span className={styles.rowTop}>
         <span className={styles.rowTopic}>{topicOf(post)}</span>
-        <span className={styles.rowState} data-state={post.state}>
-          {author && `${author}, `}
-          {POST_STATE_LABELS[post.state]}
-        </span>
+        <PostDay day={post.day} today={today} inWeek={inWeek} />
+      </span>
+      <span className={styles.rowState} data-state={post.state}>
+        {author && `${author}, `}
+        {POST_STATE_LABELS[post.state]}
       </span>
     </InPageLink>
   );

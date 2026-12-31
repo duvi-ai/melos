@@ -50,12 +50,15 @@ export function WriteSkeleton() {
               </div>
               {Array.from({ length: ROWS }, (_, index) => (
                 <div key={index} className={styles.row}>
-                  <div>
-                    <SkeletonText width="1.75rem" size="meta" />
-                    <SkeletonText width="1.25rem" />
+                  <div className={styles.rowTop}>
+                    <div className={styles.rowTopic}>
+                      <SkeletonText width="9rem" size="small" />
+                    </div>
+                    <div className={styles.rowDay}>
+                      <SkeletonText width="2rem" size="meta" />
+                    </div>
                   </div>
-                  <div className={styles.rowMain}>
-                    <SkeletonText width="9rem" size="small" />
+                  <div className={styles.rowState}>
                     <SkeletonText width="4rem" size="meta" />
                   </div>
                 </div>
