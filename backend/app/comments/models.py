@@ -14,8 +14,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base, Timestamped, link_in_organization, unique_in_organization
+from app.posts.models import Maker
 
 ReactionKind = Literal["thumbs_up", "heart", "laugh", "party", "eyes"]
+RequestState = Literal["seen", "working", "changed", "answered", "question", "failed"]
 
 
 class Comment(Timestamped, Base):
@@ -24,6 +26,11 @@ class Comment(Timestamped, Base):
         unique_in_organization("comments"),
         link_in_organization("comments", "post_id", "posts", ondelete="CASCADE"),
         link_in_organization("comments", "parent_id", "comments", ondelete="CASCADE"),
+        CheckConstraint("made_by IN ('person', 'melos')", name="ck_comments_made_by"),
+        CheckConstraint(
+            "request_state IN ('seen', 'working', 'changed', 'answered', 'question', 'failed')",
+            name="ck_comments_request_state",
+        ),
         Index(
             "ix_comments_post_org_created_id",
             "post_id",
@@ -53,6 +60,8 @@ class Comment(Timestamped, Base):
     )
     parent_id: Mapped[UUID | None]
     text: Mapped[str] = mapped_column(Text, nullable=False)
+    made_by: Mapped[Maker] = mapped_column(Text, server_default="person", nullable=False)
+    request_state: Mapped[RequestState | None] = mapped_column(Text)
     quote: Mapped[str | None] = mapped_column(Text)
     quote_start: Mapped[int | None]
     version_number: Mapped[int | None]

@@ -3,11 +3,11 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, delete, func, select, tuple_, update
+from sqlalchemy import ColumnElement, Select, delete, func, or_, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.comments.models import Comment, CommentReaction, ReactionKind
+from app.comments.models import Comment, CommentReaction, ReactionKind, RequestState
 from app.users.models import User
 
 type CommentRow = tuple[Comment, User]
@@ -178,6 +178,50 @@ async def set_text(
         .values(text=text, edited_at=edited_at)
         .execution_options(synchronize_session=False)
     )
+
+
+async def get_request(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, comment_id: UUID
+) -> Comment | None:
+    return await session.scalar(
+        select(Comment)
+        .where(
+            Comment.organization_id == organization_id,
+            Comment.user_id == user_id,
+            Comment.id == comment_id,
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+
+
+async def set_request_state(
+    session: AsyncSession, organization_id: UUID, comment_id: UUID, state: RequestState
+) -> None:
+    await session.execute(
+        update(Comment)
+        .where(Comment.organization_id == organization_id, Comment.id == comment_id)
+        .values(request_state=state)
+        .execution_options(synchronize_session=False)
+    )
+
+
+async def close_question(
+    session: AsyncSession, organization_id: UUID, thread_id: UUID, user_id: UUID
+) -> bool:
+    closed = await session.scalars(
+        update(Comment)
+        .where(
+            Comment.organization_id == organization_id,
+            or_(Comment.id == thread_id, Comment.parent_id == thread_id),
+            Comment.user_id == user_id,
+            Comment.request_state == "question",
+        )
+        .values(request_state="answered")
+        .returning(Comment.id)
+        .execution_options(synchronize_session=False)
+    )
+    return bool(closed.all())
 
 
 async def set_done(

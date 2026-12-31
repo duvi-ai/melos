@@ -185,6 +185,13 @@ async def check_exists(
         raise AppError("VERSION_NOT_FOUND", "Version not found", 404)
 
 
+async def get_number(
+    session: AsyncSession, organization_id: UUID, post_id: UUID, version_id: UUID
+) -> int | None:
+    version = await versions_repo.get_version(session, organization_id, post_id, version_id)
+    return version.number if version else None
+
+
 async def has_text_of(session: AsyncSession, post: Post, version_id: UUID) -> bool:
     current = await posts.get_version(session, post.organization_id, post)
     version = await versions_repo.get_version(session, post.organization_id, post.id, version_id)

@@ -129,6 +129,7 @@ export function CommentList({
           label="Comment"
           first={drafts.get(NEW) ?? ''}
           quote={quote?.text}
+          asksMelos={own}
           pending={pending}
           onType={(draft) => drafts.set(NEW, draft)}
           onSend={add}

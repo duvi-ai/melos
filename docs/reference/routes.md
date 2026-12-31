@@ -57,23 +57,23 @@ Every route of the API. The browser reaches them at `/api/backend/...`.
 
 Only the author changes a post. Everyone in the organization reads it and comments.
 
-| Route                                                                 | Does                                                                                                                                |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `GET O/posts?from=&to=&user_id=&team_id=`                             | Everything planned in those days, at most 6 weeks, all at once, each with its open `comment_count`. For Write and Calendar          |
-| `GET O/posts?query=&user_id=&state=`                                  | The list of all posts, newest first by `created_at`, in pages. With `query`, the best 20. `state=deleted` for your own deleted ones |
-| `POST O/posts`                                                        | An empty one, or one with a topic, a day and up to 25 `update_ids` it is written from                                               |
-| `GET O/posts/{post_id}`, `PATCH`, `DELETE`                            | `PATCH` changes the topic or the day                                                                                                |
-| `PUT O/posts/{post_id}/text`                                          | Saves the text. `based_on` is the `version_id` and `updated_at` the page last saw, or `null` before the first text.                 |
-| `POST O/posts/{post_id}/copied`, `/posted`, `/not-posted`, `/recover` |                                                                                                                                     |
-| `GET O/posts/{post_id}/history`                                       | The author only. Versions and what happened to the post in one list, newest first, in pages                                         |
-| `POST O/posts/{post_id}/versions/{version_id}/restore`                |                                                                                                                                     |
-| `GET O/posts/{post_id}/comments`, `POST`                              | The first comments, newest first, in pages. Each brings all its replies, oldest first, and the reactions with who made them         |
-| `POST O/comments/{comment_id}/replies`                                | Also opens it again                                                                                                                 |
-| `PATCH O/comments/{comment_id}`, `DELETE`                             | Only your own                                                                                                                       |
-| `PUT O/comments/{comment_id}/reactions/{kind}`, `DELETE`              | Your own reaction. Twice is the same as once                                                                                        |
-| `POST O/comments/{comment_id}/done`, `/reopen`                        | The author of the post, on a first comment                                                                                          |
-| `GET O/bell`                                                          | What waits for you, newest first, in pages, and `opened_at`                                                                         |
-| `POST O/bell/opened`                                                  | Clears the count                                                                                                                    |
+| Route                                                                 | Does                                                                                                                                                                         |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET O/posts?from=&to=&user_id=&team_id=`                             | Everything planned in those days, at most 6 weeks, all at once, each with its open `comment_count`. For Write and Calendar                                                   |
+| `GET O/posts?query=&user_id=&state=`                                  | The list of all posts, newest first by `created_at`, in pages. With `query`, the best 20. `state=deleted` for your own deleted ones                                          |
+| `POST O/posts`                                                        | An empty one, or one with a topic, a day and up to 25 `update_ids` it is written from                                                                                        |
+| `GET O/posts/{post_id}`, `PATCH`, `DELETE`                            | `PATCH` changes the topic or the day                                                                                                                                         |
+| `PUT O/posts/{post_id}/text`                                          | Saves the text. `based_on` is the `version_id` and `updated_at` the page last saw, or `null` before the first text.                                                          |
+| `POST O/posts/{post_id}/copied`, `/posted`, `/not-posted`, `/recover` |                                                                                                                                                                              |
+| `GET O/posts/{post_id}/history`                                       | The author only. Versions and what happened to the post in one list, newest first, in pages                                                                                  |
+| `POST O/posts/{post_id}/versions/{version_id}/restore`                |                                                                                                                                                                              |
+| `GET O/posts/{post_id}/comments`, `POST`                              | The first comments, newest first, in pages. Each brings all its replies, oldest first, and the reactions with who made them. `@melos` in the author's own comment asks Melos |
+| `POST O/comments/{comment_id}/replies`                                | Also opens it again                                                                                                                                                          |
+| `PATCH O/comments/{comment_id}`, `DELETE`                             | Only your own                                                                                                                                                                |
+| `PUT O/comments/{comment_id}/reactions/{kind}`, `DELETE`              | Your own reaction. Twice is the same as once                                                                                                                                 |
+| `POST O/comments/{comment_id}/done`, `/reopen`                        | The author of the post, on a first comment                                                                                                                                   |
+| `GET O/bell`                                                          | What waits for you, newest first, in pages, and `opened_at`                                                                                                                  |
+| `POST O/bell/opened`                                                  | Clears the count                                                                                                                                                             |
 
 ## You and your agent
 

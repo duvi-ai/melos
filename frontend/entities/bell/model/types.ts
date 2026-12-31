@@ -6,6 +6,7 @@ export type BellEntry = {
   author: { id: string; name: string } | null;
   text: string;
   is_reply: boolean;
+  is_question: boolean;
   created_at: string;
   post: { id: string; topic: string; is_own: boolean };
 };

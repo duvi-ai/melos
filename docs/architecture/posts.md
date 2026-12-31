@@ -99,7 +99,27 @@ Advice for the author. A comment never changes the post by itself, and never sen
 
 Nothing about the comment is rewritten, so restoring an older version finds the words again.
 
-A comment is between people. The agent still sees the open comments of the open post, with names, so "do what Kabir said" in the chat works because the author asked.
+A comment is between people, until the author writes `@melos` in one. The agent also sees the open comments of the open post, with names, so "do what Kabir said" in the chat works because the author asked.
+
+### Asking Melos in a comment
+
+The author writes `@melos` and what they want, and the answer comes as a reply in the same place. Only the author's words start anything. When a colleague writes `@melos`, it is an ordinary comment, and the author can answer "@melos yes, do that".
+
+| `request_state` | What the screen says   |
+| --------------- | ---------------------- |
+| `seen`          | Seen by Melos          |
+| `working`       | Melos is working on it |
+| `changed`       | Changed                |
+| `answered`      | Nothing more           |
+| `question`      | Needs your answer      |
+| `failed`        | Couldn't do it         |
+
+- **The comment and its job are saved together,** so "Seen by Melos" is never an empty promise.
+- **After a question, the author just answers.** Their next reply under that comment goes on without a second `@melos`.
+- **One request makes one change,** and one Undo takes all of it back. "@melos handle all of these" changes the post once and leaves a sentence under each comment it dealt with.
+- **It works on a clean page without the private chat,** because everyone reads its replies. A `look_up` of the chat is refused in code, and the rules tell it to keep the person's notes to itself.
+- **Several requests of one person** are done one after another, in the same line as their chat, so two changes never meet.
+- **A worker that dies** leaves the request to the next one. If the post was already changed by then, the reply says so and nothing is changed twice.
 
 ## What it learns from
 

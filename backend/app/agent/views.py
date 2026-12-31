@@ -1,8 +1,10 @@
+from collections.abc import Sequence
 from datetime import date
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from app.comments import service as comments
+from app.comments.service import Said, Thread
 from app.database import AsyncSession
 from app.posts import service as posts
 from app.updates.service import UpdateRow
@@ -23,7 +25,7 @@ def describe_update(row: UpdateRow, zone: ZoneInfo) -> str:
     )
 
 
-async def describe_open_post(
+async def describe_post(
     session: AsyncSession, organization_id: UUID, user_id: UUID, post_id: UUID
 ) -> str:
     opened = await posts.get(session, organization_id, user_id, post_id)
@@ -41,15 +43,37 @@ async def describe_open_post(
         f"Text, {posts.count_characters(text)} characters:" if text else "Text: nothing yet",
         text,
     ]
+    return "\n".join(line for line in lines if line)
+
+
+async def list_open_threads(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, post_id: UUID
+) -> list[Thread]:
     threads, _, _ = await comments.list_page(
         session, organization_id, user_id, post_id, limit=MOST_THREADS
     )
+    return [thread for thread in threads if thread.first.comment.done_at is None]
+
+
+def _name(said: Said) -> str:
+    return "You, Melos" if said.comment.made_by == "melos" else said.author.name
+
+
+def describe_threads(threads: Sequence[Thread], *, with_ids: bool = False) -> list[str]:
+    lines: list[str] = []
     for thread in threads:
-        if thread.first.comment.done_at is None:
-            quote = thread.first.comment.quote
-            about = f' on "{quote}"' if quote else ""
-            lines.append(
-                f"Open comment by {thread.first.author.name}{about}: {thread.first.comment.text}"
-            )
-            lines += [f"  {said.author.name}: {said.comment.text}" for said in thread.replies]
-    return "\n".join(line for line in lines if line)
+        first = thread.first
+        about = f' on "{first.comment.quote}"' if first.comment.quote else ""
+        id = f" {first.comment.id}" if with_ids else ""
+        lines.append(f"Open comment{id} by {_name(first)}{about}: {first.comment.text}")
+        lines += [f"  {_name(said)}: {said.comment.text}" for said in thread.replies]
+    return lines
+
+
+async def describe_open_post(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, post_id: UUID
+) -> str:
+    owner = organization_id, user_id
+    post = await describe_post(session, *owner, post_id)
+    threads = await list_open_threads(session, *owner, post_id)
+    return "\n".join([post, *describe_threads(threads)])

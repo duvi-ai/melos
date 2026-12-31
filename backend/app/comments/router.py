@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query, Response
 
 from app.comments import service as comments
 from app.comments.schemas import (
+    ChangeOut,
     CommentIn,
     CommentOut,
     CommentTextIn,
@@ -23,7 +24,12 @@ def _comment(said: comments.Said) -> dict[str, Any]:
     return {
         "id": said.comment.id,
         "author": said.author,
+        "made_by": said.comment.made_by,
         "text": said.comment.text,
+        "request_state": said.comment.request_state,
+        "change": ChangeOut(action_id=said.change.id, undone_at=said.change.undone_at)
+        if said.change
+        else None,
         "reactions": said.reactions,
         "edited_at": said.comment.edited_at,
         "created_at": said.comment.created_at,

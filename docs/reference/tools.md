@@ -68,4 +68,4 @@ Each line has the day, person, feature, headline and detail. Read only.
 
 `chat` searches only the person's own. Their notes are always in front of the agent, so there is nothing to look up. `look_up` explains an empty result: which limits were on, and what to try next.
 
-The draft run has `look_up` and `save_draft`, with either `text` and `update_ids`, or `question`. A [wake](/architecture/agent#what-wakes-it) has `look_up`, `plan` and `finish`, with an optional `message`.
+The draft run has `look_up` and `save_draft`, with either `text` and `update_ids`, or `question`. A [wake](/architecture/agent#what-wakes-it) has `look_up`, `plan` and `finish`, with an optional `message`. A [request in a comment](/architecture/agent#a-request-in-a-comment) has all but `open_skill`, and `answer`: `text`, optional `is_question`, and `others`, one `text` for each other `comment_id` it dealt with.

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import exists, func, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -20,6 +20,7 @@ class BellRow:
     author: User | None = None
     thread_id: UUID | None = None
     is_reply: bool = False
+    is_question: bool = False
 
 
 type Cursor = tuple[datetime, UUID]
@@ -61,7 +62,13 @@ async def list_questions(
     if cursor is not None:
         statement = statement.where(tuple_(Post.asked_at, Post.id) < tuple_(*cursor))
     return [
-        BellRow(id=post.id, created_at=moment, text=post.question or "", post=post)
+        BellRow(
+            id=post.id,
+            created_at=moment,
+            text=post.question or "",
+            post=post,
+            is_question=True,
+        )
         for post, moment in (await session.execute(statement)).all()
         if moment is not None
     ]
@@ -97,8 +104,18 @@ async def list_comments(
         .limit(1)
         .lateral()
     )
+    asked = aliased(Comment)
+    is_question = (
+        exists()
+        .where(
+            asked.organization_id == organization_id,
+            or_(asked.id == thread.id, asked.parent_id == thread.id),
+            asked.request_state == "question",
+        )
+        .correlate(thread)
+    )
     statement = (
-        select(Comment, User, Post)
+        select(Comment, User, Post, is_question)
         .select_from(thread)
         .join(Post, Post.id == thread.post_id)
         .outerjoin(last_reply, last_reply.c.id.is_not(None))
@@ -109,7 +126,7 @@ async def list_comments(
             thread.id.in_(on_own_posts.union(taken_part_in)),
             thread.done_at.is_(None),
             Post.deleted_at.is_(None),
-            Comment.user_id != user_id,
+            or_(Comment.user_id != user_id, Comment.made_by == "melos"),
         )
         .order_by(Comment.created_at.desc(), Comment.id.desc())
         .limit(limit + 1)
@@ -122,9 +139,10 @@ async def list_comments(
             created_at=comment.created_at,
             text=comment.text,
             post=post,
-            author=author,
+            author=None if comment.made_by == "melos" else author,
             thread_id=comment.parent_id or comment.id,
             is_reply=comment.parent_id is not None,
+            is_question=comment.made_by == "melos" and has_question,
         )
-        for comment, author, post in (await session.execute(statement)).all()
+        for comment, author, post, has_question in (await session.execute(statement)).all()
     ]

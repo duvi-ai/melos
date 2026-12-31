@@ -1,19 +1,22 @@
 'use client';
 
-import { Check, RotateCcw, SmilePlus } from 'lucide-react';
+import { Check, RotateCcw, SmilePlus, Undo2 } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 
 import {
   commentPath,
+  REQUEST_LABELS,
   type Comment,
   type ReactionKind,
   type Thread,
 } from '@/entities/comment';
+import { undoPath } from '@/entities/message';
 import { apiFetch } from '@/shared/api/browser';
 import { counted } from '@/shared/lib/format';
 import { useRequest } from '@/shared/lib/use-request';
 import { IconButton } from '@/shared/ui/action/IconButton';
 import { RowMenu, type RowMenuItem } from '@/shared/ui/action/RowMenu';
+import { MelosFace } from '@/shared/ui/brand/MelosFace';
 import { Avatar } from '@/shared/ui/data/Avatar';
 import { DateTime } from '@/shared/ui/data/DateTime';
 import type { Comments } from '../model/use-comments';
@@ -45,6 +48,8 @@ export function CommentText({
   const [changing, setChanging] = useState(false);
   const { pending, error, run } = useRequest();
   const path = commentPath(comments.organizationId, comment.id);
+  const byMelos = comment.made_by === 'melos';
+  const state = comment.request_state && REQUEST_LABELS[comment.request_state];
   const isFirst = comment.id === thread.id;
   const settles = isFirst && canSettle;
   const done = thread.done_at !== null;
@@ -90,9 +95,22 @@ export function CommentText({
     comments.forget(comment.id);
   }
 
+  async function undo({ action_id }: { action_id: string }) {
+    const result = await run(
+      () =>
+        apiFetch(undoPath(comments.organizationId, action_id), {
+          method: 'POST',
+        }),
+      'Unable to undo. Try again.',
+    );
+    if (result.ok) comments.refresh();
+  }
+
   const replies = isFirst ? thread.replies.length : 0;
   const menu: RowMenuItem[] = [
-    { label: 'Change', onSelect: () => setChanging(true) },
+    ...(byMelos
+      ? []
+      : [{ label: 'Change', onSelect: () => setChanging(true) }]),
     replies > 0
       ? {
           label: 'Delete',
@@ -112,7 +130,15 @@ export function CommentText({
 
   return (
     <div className={styles.said}>
-      <Avatar id={comment.author.id} name={comment.author.name} size="small" />
+      {byMelos ? (
+        <MelosFace />
+      ) : (
+        <Avatar
+          id={comment.author.id}
+          name={comment.author.name}
+          size="small"
+        />
+      )}
       <p className={styles.meta}>
         <button
           type="button"
@@ -122,7 +148,7 @@ export function CommentText({
           }
           onClick={onOpen}
         >
-          {comment.author.name}
+          {byMelos ? 'Melos' : comment.author.name}
         </button>
         <small>
           <DateTime value={comment.created_at} recent />
@@ -180,6 +206,25 @@ export function CommentText({
         />
       ) : (
         <p className={styles.words}>{comment.text}</p>
+      )}
+      {state && (
+        <small className={styles.state} data-state={comment.request_state}>
+          {state}
+        </small>
+      )}
+      {comment.change?.undone_at && (
+        <small className={styles.state}>Undone</small>
+      )}
+      {comment.change && !comment.change.undone_at && (
+        <button
+          type="button"
+          className={styles.undo}
+          disabled={pending}
+          onClick={() => comment.change && void undo(comment.change)}
+        >
+          <Undo2 aria-hidden="true" />
+          Undo
+        </button>
       )}
       <ReactionPill
         personId={personId}

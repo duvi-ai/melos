@@ -47,6 +47,7 @@ def apply(text: str, changes: Sequence[Change]) -> str:
         raise _refuse("Two of the changes touch the same words. Make them one change.")
     for start, end, words in reversed(places):
         text = text[:start] + words + text[end:]
-    if not text.strip():
+    text = text.strip()
+    if not text:
         raise _refuse("That would leave the post empty.")
     return text

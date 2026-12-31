@@ -35,10 +35,18 @@ class ReactionOut(Out):
     people: list[PersonOut]
 
 
+class ChangeOut(Out):
+    action_id: UUID
+    undone_at: datetime | None
+
+
 class CommentOut(Out):
     id: UUID
     author: PersonOut
+    made_by: Literal["person", "melos"]
     text: str
+    request_state: Literal["seen", "working", "changed", "answered", "question", "failed"] | None
+    change: ChangeOut | None
     reactions: list[ReactionOut]
     edited_at: datetime | None
     created_at: datetime

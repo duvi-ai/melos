@@ -75,6 +75,7 @@ export function CommentCard({
         <CommentField
           label="Reply"
           first={comments.drafts.get(thread.id) ?? ''}
+          asksMelos={own}
           pending={pending}
           onType={(draft) => comments.drafts.set(thread.id, draft)}
           onSend={reply}

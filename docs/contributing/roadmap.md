@@ -1,17 +1,15 @@
 ---
-description: 'What comes next in Melos: calendar, images, launches and more, each with its open issue.'
+description: 'What comes next in Melos: images, launches and more, each with its open issue.'
 ---
 
 # Roadmap
 
-Today Melos turns updates into drafts, plans them around each other, and keeps comments and history. Next come better ways to plan as a team, and posts that are more than text.
+Today Melos turns updates into drafts, plans them around each other, shows them in a calendar, and keeps comments and history. Next come launches that several people tell together, and posts that are more than text.
 
 The table shows them in the order we expect to build them. Behind each name is an issue with the plan and the questions that are still open. If you would like to build one, or if you need one sooner than the others, please tell us there, because that is how we decide what comes first.
 
 | Next                                                                    | What it brings                                                    |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| [Calendar](https://github.com/duvi-ai/melos/issues/96)                  | A week of everyone's posts. You move your own                     |
-| [@melos in a comment](https://github.com/duvi-ai/melos/issues/95)       | Ask for a change where the discussion already is                  |
 | [Images and video](https://github.com/duvi-ai/melos/issues/94)          | Add pictures or a video to a post                                 |
 | [Reading the web](https://github.com/duvi-ai/melos/issues/97)           | The agent can check a fact or read a link you send                |
 | [Graphics](https://github.com/duvi-ai/melos/issues/98)                  | A simple picture made from the words of a post                    |

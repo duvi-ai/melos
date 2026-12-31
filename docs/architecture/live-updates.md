@@ -43,7 +43,7 @@ Rules:
 
 ## The bell
 
-It lists what waits for this person: a comment on their post, and a reply under a comment they wrote or answered. A reaction is not in it. A question Melos has about one of their posts is in it too, until it is answered.
+It lists what waits for this person: a comment on their post, and a reply under a comment they wrote or answered. A reaction is not in it. A question Melos has about one of their posts is in it too, until it is answered, and so is what Melos replied to an `@melos`.
 
 - **One entry for each open comment,** with the last thing said under it, newest first. It is there while someone else had the last word.
 - **It goes away by itself** when they answer, when the comment is done, or when the post is deleted. So there is nothing to mark as read or to clear.

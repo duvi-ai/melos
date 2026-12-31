@@ -149,7 +149,7 @@ async def _write_open_post(session: AsyncSession, work: Work, post_id: UUID | No
     )
 
 
-def _write_done(done: Sequence[AgentAction]) -> str:
+def write_done(done: Sequence[AgentAction]) -> str:
     if not done:
         return ""
     lines = [f"- {action.kind}: {action.after or action.before}" for action in done]
@@ -226,7 +226,7 @@ async def build(
                 f"It is {describe_day(now.date())}, {now:%H:%M} in {person.time_zone}.",
                 await write_calendar(session, work, now.date()),
                 await _write_open_post(session, work, waiting[-1].post_id),
-                _write_done(done),
+                write_done(done),
                 f"# What they write now\n\n{_write_asked(waiting, zone)}",
             ]
         )
