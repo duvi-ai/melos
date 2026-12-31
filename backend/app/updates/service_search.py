@@ -10,7 +10,7 @@ from app.features.models import Feature
 from app.organizations import service as orgs
 from app.updates import repository as updates_repo
 from app.updates.models import Update
-from app.updates.repository import UpdateFilters, UpdateRow
+from app.updates.repository import NearRow, UpdateFilters
 
 
 @dataclass(frozen=True)
@@ -64,13 +64,13 @@ async def rank_by_meaning(
 async def list_near(
     session: AsyncSession,
     organization_id: UUID,
-    update_id: UUID,
+    update_ids: list[UUID],
     *,
     enough: int,
     limit: int,
-) -> list[tuple[UpdateRow, float, list[str]]]:
+) -> list[NearRow]:
     return await updates_repo.list_near(
-        session, organization_id, update_id, enough=enough, limit=limit
+        session, organization_id, update_ids, enough=enough, limit=limit
     )
 
 

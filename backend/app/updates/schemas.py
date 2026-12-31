@@ -36,6 +36,8 @@ class UpdateListOut(Out):
 class CloseOut(Out):
     update: UpdateOut
     score: Annotated[int, Field(ge=0, le=100)]
+    linked: list[UUID]
+    further: list[UpdateOut]
 
 
 class CloseListOut(Out):

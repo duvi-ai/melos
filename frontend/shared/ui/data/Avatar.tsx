@@ -17,7 +17,7 @@ export function Avatar({
 }: {
   id: string;
   name: string;
-  size?: 'small';
+  size?: 'small' | 'dot';
 }) {
   return (
     <span
@@ -26,7 +26,7 @@ export function Avatar({
       data-size={size}
       aria-hidden="true"
     >
-      {firstLetter(name)}
+      {size !== 'dot' && firstLetter(name)}
     </span>
   );
 }

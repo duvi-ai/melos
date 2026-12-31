@@ -18,6 +18,11 @@
   font-size: 0.625rem;
 }
 
+.avatar[data-size='dot'] {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
 .avatar[data-color='2'] {
   background: var(--color-person-2);
 }

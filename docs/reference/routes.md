@@ -44,14 +44,14 @@ Every route of the API. The browser reaches them at `/api/backend/...`.
 
 ## Work
 
-| Route                                                 | Does                                                                                                                    |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `GET O/features`                                      |                                                                                                                         |
-| `GET O/updates?query=&feature_id=&user_id=&from=&to=` | Newest first, in pages, each with the `posts` it is in. With `query`, the best 20 by words, meaning, feature and sender |
-| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                                                                                              |
-| `GET O/updates/{update_id}/close`                     | The update, and up to eight others that are close, each with a `score` from 0 to 100                                    |
-| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once                                                                 |
-| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                                                                                         |
+| Route                                                 | Does                                                                                                                                                      |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET O/features`                                      |                                                                                                                                                           |
+| `GET O/updates?query=&feature_id=&user_id=&from=&to=` | Newest first, in pages, each with the `posts` it is in. With `query`, the best 20 by words, meaning, feature and sender                                   |
+| `GET O/updates/{update_id}`, `DELETE`                 | Deleting is for the sender                                                                                                                                |
+| `GET O/updates/{update_id}/close`                     | The update, and up to eight others that are close, each with a `score` from 0 to 100, which of the others it is `linked` to, and up to two `further` ones |
+| `GET O/connections`, `POST`                           | Your own. `POST` makes a personal key and shows it once                                                                                                   |
+| `PATCH`, `DELETE O/connections/{connection_id}`       |                                                                                                                                                           |
 
 ## Posts
 
