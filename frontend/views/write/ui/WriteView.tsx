@@ -1,39 +1,41 @@
 'use client';
 
 import { ChevronLeft } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import type { ThreadPage } from '@/entities/comment';
 import {
   postsPath,
-  type HistoryPage,
   type Post,
   type PostFilters,
   type PostPage,
   type PostRow,
 } from '@/entities/post';
 import { useSignal } from '@/features/live-updates';
-import { withSearchParams } from '@/shared/lib/search-param';
+import {
+  pushSearchParams,
+  replaceSearchParams,
+  withSearchParams,
+} from '@/shared/lib/search-param';
 import { useCursorPage } from '@/shared/lib/use-cursor-page';
+import { isUuid } from '@/shared/lib/uuid';
+import { InPageLink } from '@/shared/ui/action/InPageLink';
+import { PanelButton } from '@/shared/ui/action/PanelButton';
 import { Melos } from '@/shared/ui/brand/Melos';
 import { EmptyState } from '@/shared/ui/layout/EmptyState';
 import { PageBody, SiteHeader } from '@/widgets/app-shell';
-import type { SideTab } from '../model/side-tab';
+import { nearest } from '../model/nearest';
+import { readSideTab } from '../model/side-tab';
+import { useOpenedPosts, type OpenedPost } from '../model/use-opened-posts';
 import { NewPostButton } from './NewPostButton';
 import { DeletedPost } from './DeletedPost';
 import { PostEditor } from './PostEditor';
 import { PostList } from './PostList';
+import { PostFrame } from './PostFrame';
 import { PostReader } from './PostReader';
+import { PostsEmpty } from './PostsEmpty';
+import { PostSkeleton } from './PostSkeleton';
 import styles from './write.module.css';
-
-export type OpenedPost = {
-  post: Post;
-  tab: SideTab;
-  comments: ThreadPage;
-  history: HistoryPage | null;
-};
 
 export function WriteView({
   organizationId,
@@ -42,8 +44,7 @@ export function WriteView({
   alone,
   today,
   first,
-  opened,
-  asked,
+  opened: firstOpened,
   welcome,
 }: {
   organizationId: string;
@@ -53,11 +54,16 @@ export function WriteView({
   today: string;
   first: PostPage;
   opened: OpenedPost | null;
-  asked: boolean;
   welcome: string | null;
 }) {
-  const router = useRouter();
   const params = useSearchParams();
+  const askedId = params.get('post');
+  const asked = isUuid(askedId);
+  const { openId, opened, load, start, change, rest } = useOpenedPosts(
+    organizationId,
+    asked ? askedId : null,
+    firstOpened,
+  );
   const columns = useRef<HTMLDivElement>(null);
   const focusNext = useRef<string | null>(null);
   const [startedId, setStartedId] = useState<string | null>(null);
@@ -74,7 +80,6 @@ export function WriteView({
     if (!filters.query) revalidate();
   });
 
-  const openId = opened?.post.id ?? null;
   useEffect(() => {
     if (!focusNext.current) return;
     columns.current
@@ -90,10 +95,12 @@ export function WriteView({
 
   function openNew(post: Post) {
     setStartedId(post.id);
-    router.push(`/write?post=${post.id}&tab=details`, { scroll: false });
+    start(post);
+    pushSearchParams({ post: post.id, tab: 'details', welcome: null });
   }
 
   function showChange(post: Post) {
+    change(post);
     update((rows) => rows.map((row) => (row.id === post.id ? post : row)));
   }
 
@@ -103,20 +110,31 @@ export function WriteView({
     ].map((row) => row.dataset.post ?? null);
     const at = rows.indexOf(postId);
     focusNext.current = rows[at + 1] ?? rows[at - 1] ?? null;
-    update((posts) => posts.filter(({ id }) => id !== postId));
-    router.replace(list, { scroll: false });
+    const left = items.filter(({ id }) => id !== postId);
+    update(() => left);
+    rest(filters.days ? nearest(left, today) : null);
+    replaceSearchParams({ post: null });
   }
 
-  function openPost({ post, tab, comments, history }: OpenedPost) {
-    const shared = { organizationId, personId, today, tab, comments };
+  function openPost({ post, comments, history }: OpenedPost) {
+    const tab = readSideTab(params.get('tab') ?? undefined, post, personId);
+    const shared = {
+      organizationId,
+      personId,
+      today,
+      tab,
+      comments,
+      onChanged: showChange,
+    };
     if (post.person.id !== personId)
-      return <PostReader key={post.id} {...shared} first={post} />;
+      return <PostReader key={post.id} {...shared} post={post} />;
     if (post.deleted_at)
       return (
         <DeletedPost
           key={post.id}
           organizationId={organizationId}
           post={post}
+          onChanged={change}
         />
       );
     return (
@@ -126,9 +144,43 @@ export function WriteView({
         first={post}
         started={post.id === startedId}
         history={history}
-        onChanged={showChange}
         onDeleted={() => leaveDeleted(post.id)}
       />
+    );
+  }
+
+  function pane() {
+    if (typeof opened === 'object') return openPost(opened);
+    if (openId && !opened) return <PostSkeleton />;
+    return (
+      <PostFrame>
+        {welcome !== null && <Melos act="cheer" text={welcome} />}
+        {openId && opened === 'gone' && (
+          <EmptyState
+            title="This post isn’t here"
+            description="The person who wrote it may have deleted it."
+          />
+        )}
+        {openId && opened === 'failed' && (
+          <EmptyState
+            title="Unable to load this post"
+            action={
+              <PanelButton onClick={() => void load(openId)}>
+                Try again
+              </PanelButton>
+            }
+          />
+        )}
+        {!openId &&
+          (items.length > 0 ? (
+            <EmptyState
+              title="No post open"
+              description="Pick one from the list, or start a new one."
+            />
+          ) : (
+            <PostsEmpty filters={filters} />
+          ))}
+      </PostFrame>
     );
   }
 
@@ -138,15 +190,14 @@ export function WriteView({
         title="Write"
         back={
           asked && (
-            <Link
+            <InPageLink
               className={styles.back}
               href={list}
-              scroll={false}
               aria-label="Back to posts"
               title="Back to posts"
             >
               <ChevronLeft aria-hidden="true" />
-            </Link>
+            </InPageLink>
           )
         }
         actions={
@@ -162,6 +213,7 @@ export function WriteView({
           ref={columns}
           className={styles.columns}
           data-fill
+          data-open={openId !== null || undefined}
           data-asked={asked || undefined}
           data-welcome={welcome !== null || undefined}
         >
@@ -176,25 +228,10 @@ export function WriteView({
             pending={pending}
             error={error}
             onMore={() => void loadMore()}
+            onIntent={(postId) => void load(postId)}
           />
           <section className={styles.pane} aria-label="Post">
-            {opened ? (
-              openPost(opened)
-            ) : (
-              <div className={styles.main}>
-                {welcome !== null && <Melos act="cheer" text={welcome} />}
-                <EmptyState
-                  title={asked ? 'This post isn’t here' : 'No post open'}
-                  description={
-                    asked
-                      ? 'The person who wrote it may have deleted it.'
-                      : items.length > 0
-                        ? 'Pick one from the list, or start a new one.'
-                        : 'Press New post to start your first.'
-                  }
-                />
-              </div>
-            )}
+            {pane()}
           </section>
         </div>
       </PageBody>

@@ -10,7 +10,7 @@ import {
   ChatPanel,
   ChatTurn,
   Composer,
-  FailedReply,
+  FailedTurn,
 } from '@/features/chat';
 import { byDay } from '@/shared/lib/by-day';
 import { useDisplayTimeZone } from '@/shared/lib/use-clock';
@@ -38,6 +38,8 @@ function Thread() {
   const keys = replyKeys(chat.items);
   const replyKey = (id: string) => `reply-${id}`;
   const answering = chat.writing?.message_id ?? chat.waitsFor?.id;
+  const isWaiting =
+    Boolean(answering) || chat.sends.some(({ failed }) => !failed);
 
   const turns = byDay(chat.items, zone)
     .reverse()
@@ -47,7 +49,8 @@ function Thread() {
         role === 'person' ? (
           <ChatTurn key={id} role="user" content={text}>
             {failed && (
-              <FailedReply
+              <FailedTurn
+                text="Unable to reply."
                 pending={chat.retrying}
                 onRetry={() => void chat.retry(id)}
               />
@@ -72,18 +75,24 @@ function Thread() {
       ),
     ]);
 
-  if (answering)
+  for (const { key, text, failed } of chat.sends)
+    turns.push(
+      <ChatTurn key={`send-${key}`} role="user" content={text}>
+        {failed && (
+          <FailedTurn text="Not sent." onRetry={() => chat.sendAgain(key)} />
+        )}
+      </ChatTurn>,
+    );
+  if (isWaiting)
     turns.push(
       <ChatTurn
-        key={replyKey(answering)}
+        key={answering ? replyKey(answering) : 'waiting'}
         role="agent"
         content={chat.writing?.text ?? ''}
         doing={chat.writing?.doing}
         writing
       />,
     );
-  if (chat.sending)
-    turns.push(<ChatTurn key="sending" role="user" content={chat.sending} />);
 
   return (
     <>
@@ -109,14 +118,14 @@ function Thread() {
         </div>
       </ThreadScroll>
       <span className={styles.heard} role="status">
-        {answering ? 'Melos is writing' : chat.heard?.text}
+        {isWaiting ? 'Melos is writing' : chat.heard?.text}
       </span>
     </>
   );
 }
 
 export function Chat() {
-  const { about, sendError, retryError, send } = useMessages();
+  const { about, retryError, send } = useMessages();
 
   return (
     <ChatPanel
@@ -125,7 +134,7 @@ export function Chat() {
         <Composer
           about={about?.topic ?? null}
           most={MOST_MESSAGE_CHARACTERS}
-          error={sendError ?? retryError}
+          error={retryError}
           onSend={send}
         />
       }

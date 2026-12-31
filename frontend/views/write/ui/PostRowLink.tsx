@@ -1,8 +1,7 @@
-import Link, { useLinkStatus } from 'next/link';
-
 import { POST_STATE_LABELS, topicOf, type PostRow } from '@/entities/post';
 import { dateLabel, zonedTime } from '@/shared/lib/calendar';
 import { dateOfKey } from '@/shared/lib/date-range';
+import { InPageLink } from '@/shared/ui/action/InPageLink';
 import styles from './write.module.css';
 
 function PostDay({
@@ -27,11 +26,6 @@ function PostDay({
   );
 }
 
-function Pending() {
-  const { pending } = useLinkStatus();
-  return <span hidden data-pending={pending || undefined} />;
-}
-
 export function PostRowLink({
   post,
   author,
@@ -39,6 +33,7 @@ export function PostRowLink({
   inWeek,
   open,
   href,
+  onIntent,
 }: {
   post: PostRow;
   author: string | null;
@@ -46,13 +41,14 @@ export function PostRowLink({
   inWeek: boolean;
   open: boolean;
   href: string;
+  onIntent: () => void;
 }) {
   return (
-    <Link
+    <InPageLink
       className={styles.row}
       href={href}
-      prefetch={false}
-      scroll={false}
+      onPointerEnter={onIntent}
+      onFocus={onIntent}
       aria-current={open || undefined}
       data-post={post.id}
     >
@@ -64,7 +60,6 @@ export function PostRowLink({
           {POST_STATE_LABELS[post.state]}
         </span>
       </span>
-      <Pending />
-    </Link>
+    </InPageLink>
   );
 }

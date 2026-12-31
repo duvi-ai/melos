@@ -7,14 +7,10 @@
   border-left: var(--border-hairline-width) solid var(--color-border-soft);
 }
 
-.tabs {
-  flex: none;
-}
-
 .body {
   flex: 1;
   min-height: 0;
-  padding: var(--space-4);
+  padding: var(--space-4) var(--layout-gutter);
   overflow: clip auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -158,13 +154,14 @@ button.entry[aria-pressed='true'] {
 @container workspace (max-width: 70rem) {
   .side {
     width: auto;
-    max-width: 40rem;
+    max-width: calc(40rem + 2 * var(--layout-gutter));
     margin: var(--space-6) auto 0;
+    padding-inline: var(--layout-gutter);
     border-left: 0;
   }
 
-  .tabs {
-    margin-inline: calc(var(--space-4) * -1);
+  .side > nav {
+    padding-inline: 0;
   }
 
   .body {

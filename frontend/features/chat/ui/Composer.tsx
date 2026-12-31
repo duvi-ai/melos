@@ -23,38 +23,32 @@ export function Composer({
   about: string | null;
   most: number;
   error: string | null;
-  onSend: (content: string) => Promise<boolean>;
+  onSend: (content: string) => void;
 }) {
   const hintId = useId();
   const [value, setValue] = useState('');
-  const [sending, setSending] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const tooLong = overLimit(value, most);
   const problem = tooLong ?? error;
-  const ready = Boolean(value.trim()) && !tooLong && !sending;
+  const ready = Boolean(value.trim()) && !tooLong;
 
   useAutosize(inputRef, value);
 
-  async function submit() {
+  function submit() {
     if (!ready) return;
-    const content = value.trim();
-    setSending(true);
+    onSend(value.trim());
     setValue('');
-    const sent = await onSend(content);
-    setSending(false);
-    if (!sent)
-      setValue((typed) => (typed ? `${content}\n\n${typed}` : content));
   }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    void submit();
+    submit();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (!isSendKey(event.nativeEvent)) return;
     event.preventDefault();
-    void submit();
+    submit();
   }
 
   return (
@@ -88,7 +82,6 @@ export function Composer({
           className={styles.send}
           type="submit"
           disabled={!ready}
-          aria-busy={sending || undefined}
           aria-label="Send"
         >
           <ArrowUp size={16} />

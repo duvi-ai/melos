@@ -1,15 +1,17 @@
 import styles from './thread.module.css';
 
-export function FailedReply({
-  pending,
+export function FailedTurn({
+  text,
+  pending = false,
   onRetry,
 }: {
-  pending: boolean;
+  text: string;
+  pending?: boolean;
   onRetry: () => void;
 }) {
   return (
     <p className={styles.failed}>
-      Unable to reply.{' '}
+      {text}{' '}
       <button type="button" disabled={pending} onClick={onRetry}>
         Try again
       </button>

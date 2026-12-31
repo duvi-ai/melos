@@ -1,3 +1,4 @@
+import asyncio
 import re
 from uuid import UUID, uuid4
 
@@ -152,6 +153,24 @@ async def test_nobody_else_reaches_notes_voice_samples_or_chat(client: AsyncClie
     assert "steps" not in said[0]
     now = (await client.get(f"{path}/writing", headers=person)).json()["data"]["writing"]
     assert now["text"] == THEIR_WORDS
+
+
+async def test_a_message_sent_twice_is_there_once(client: AsyncClient) -> None:
+    organization_id, _, person, _, others = await _organization_with_private_things(client)
+    path = f"/organizations/{organization_id}/messages"
+    message = {"text": "Only once", "send_key": str(uuid4())}
+
+    async def send(headers: dict[str, str]) -> str:
+        answer = await client.post(path, headers=headers, json=message)
+        assert answer.status_code == 201
+        return str(answer.json()["data"]["id"])
+
+    assert len(set(await asyncio.gather(*(send(person) for _ in range(4))))) == 1
+    said = (await client.get(path, headers=person)).json()["data"]["messages"]
+    assert [row["text"] for row in said].count("Only once") == 1
+
+    ids = [await send(headers) for headers in (person, *others.values())]
+    assert len(set(ids)) == len(ids)
 
 
 async def test_the_agent_finds_only_the_chat_of_the_person_it_works_for(

@@ -42,10 +42,8 @@ def _get_once_key(message_id: UUID) -> str:
     return f"reply:{message_id}"
 
 
-async def _add_message(
-    session: AsyncSession, organization_id: UUID, user_id: UUID, **values: Any
-) -> Message:
-    message = await chat_repo.add_message(session, organization_id, user_id, **values)
+async def _follow_up(session: AsyncSession, message: Message) -> None:
+    organization_id, user_id = message.organization_id, message.user_id
     await jobs.add(
         session,
         EMBED_KIND,
@@ -54,7 +52,6 @@ async def _add_message(
         payload={"message_id": str(message.id)},
     )
     events.tell_person(session, organization_id, user_id, "message", message.id)
-    return message
 
 
 async def send(
@@ -64,12 +61,17 @@ async def send(
     *,
     text: str,
     post_id: UUID | None,
+    send_key: UUID | None,
 ) -> Said:
     if post_id is not None:
         await posts.get(session, organization_id, user_id, post_id)
-    message = await _add_message(
-        session, organization_id, user_id, role="person", text=text, post_id=post_id
+    message = await chat_repo.add_sent(
+        session, organization_id, user_id, text=text, post_id=post_id, send_key=send_key
     )
+    if message is None:
+        sent = await chat_repo.get_sent(session, organization_id, user_id, send_key)
+        return (await _describe(session, organization_id, user_id, [sent]))[0]
+    await _follow_up(session, message)
     await jobs.add(
         session,
         REPLY_KIND,
@@ -169,14 +171,14 @@ async def save_reply(
     steps: Sequence[Step],
     run: str,
 ) -> Message:
-    reply = await _add_message(
+    reply = await chat_repo.add_reply(
         session,
         organization_id,
         user_id,
-        role="agent",
         text=text,
         steps=[step.model_dump(mode="json") for step in steps],
     )
+    await _follow_up(session, reply)
     await chat_repo.link_reply(session, organization_id, user_id, answers, reply.id)
     done = await chat_repo.list_actions_of_run(session, organization_id, user_id, run)
     await chat_repo.link_actions(

@@ -59,7 +59,12 @@ async def send_message(
     session: Session, member: CurrentMember, body: MessageIn
 ) -> Data[MessageOut]:
     said = await chat.send(
-        session, member.organization_id, member.user_id, text=body.text, post_id=body.post_id
+        session,
+        member.organization_id,
+        member.user_id,
+        text=body.text,
+        post_id=body.post_id,
+        send_key=body.send_key,
     )
     return Data(data=_message(said))
 

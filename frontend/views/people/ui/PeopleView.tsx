@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import type { InvitePage } from '@/entities/invite';
@@ -9,6 +9,7 @@ import type { MemberPage } from '@/entities/member';
 import { isAdminRole, type MyOrganization } from '@/entities/session';
 import type { Team } from '@/entities/team';
 import { useSignal } from '@/features/live-updates';
+import { withSearchParams } from '@/shared/lib/search-param';
 import { PanelButton } from '@/shared/ui/action/PanelButton';
 import { SettingsLayout } from '@/shared/ui/layout/SettingsSection';
 import { Tabs } from '@/shared/ui/layout/Tabs';
@@ -19,12 +20,9 @@ import { InviteList } from './InviteList';
 import { MemberList } from './MemberList';
 import { TeamList } from './TeamList';
 
-export type PeopleTab = 'everyone' | 'teams' | 'invites';
-
 export function PeopleView({
   organization,
   personId,
-  tab,
   members,
   teams,
   invites,
@@ -32,7 +30,6 @@ export function PeopleView({
 }: {
   organization: MyOrganization;
   personId: string;
-  tab: PeopleTab;
   members: MemberPage;
   teams: Team[];
   invites: InvitePage | null;
@@ -40,20 +37,24 @@ export function PeopleView({
 }) {
   const [inviting, setInviting] = useState(false);
   const router = useRouter();
+  const params = useSearchParams();
   const manages = isAdminRole(organization.role);
+  const to = (tab: string | null) =>
+    withSearchParams(`/people?${params.toString()}`, { tab });
+  const tabs = [
+    { key: 'everyone', label: 'Everyone', href: to(null) },
+    ...(manages || teams.length > 0
+      ? [{ key: 'teams', label: 'Teams', href: to('teams') }]
+      : []),
+    ...(manages
+      ? [{ key: 'invites', label: 'Invites', href: to('invites') }]
+      : []),
+  ];
+  const asked = params.get('tab');
+  const tab = tabs.find(({ key }) => key === asked)?.key ?? 'everyone';
   useSignal('member', (id) => {
     if (tab !== 'everyone' || id === personId) router.refresh();
   });
-
-  const tabs = [
-    { key: 'everyone', label: 'Everyone', href: '/people' },
-    ...(manages || teams.length > 0
-      ? [{ key: 'teams', label: 'Teams', href: '/people?tab=teams' }]
-      : []),
-    ...(manages
-      ? [{ key: 'invites', label: 'Invites', href: '/people?tab=invites' }]
-      : []),
-  ];
 
   return (
     <>

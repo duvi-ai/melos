@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { InPageLink } from '../action/InPageLink';
 import { Count } from '../status/Count';
 import { SkeletonText } from '../status/SkeletonText';
 import styles from './Tabs.module.css';
@@ -21,23 +21,20 @@ export function Tabs({
   tabs,
   current,
   placement = 'page',
-  scroll,
 }: {
   label: string;
   tabs: Tab[];
   current: string | null;
   placement?: TabsPlacement;
-  scroll?: boolean;
 }) {
   if (tabs.length < 2) return null;
 
   return (
     <nav className={`${styles.tabs} ${styles[placement]}`} aria-label={label}>
       {tabs.map((tab) => (
-        <Link
+        <InPageLink
           key={tab.key}
           href={tab.href}
-          scroll={scroll}
           aria-current={tab.key === current ? 'page' : undefined}
           aria-label={tab.icon ? tab.label : undefined}
           title={tab.icon ? tab.label : undefined}
@@ -47,7 +44,7 @@ export function Tabs({
           {tab.count !== undefined && (
             <Count value={tab.count} highlight={tab.highlight} />
           )}
-        </Link>
+        </InPageLink>
       ))}
     </nav>
   );

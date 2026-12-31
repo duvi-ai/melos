@@ -11,7 +11,7 @@ This is the biggest screen, so it came in three pull requests.
 
 ## Build
 
-1. **The list:** your posts by week, with day, topic and status. Teammates' posts are one press away. "New post" at the top. All posts, with search and Deleted, behind it.
+1. **The list:** your posts by week, with day, topic and status. "New post" at the top. Search, and one filter for teammates' posts, all posts and deleted ones.
 2. **The editor:** the topic, "Edit text" and "Done", undo and redo, "Copy post".
    - Saves shortly after a pause, and says "Saved".
    - The character count in the last 300.

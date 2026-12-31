@@ -1,7 +1,6 @@
 'use client';
 
 import { ChevronLeft } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 
@@ -14,13 +13,13 @@ import {
   type UpdateMap,
   type UpdatePage,
 } from '@/entities/update';
-import { isPlainClick } from '@/shared/lib/plain-click';
 import {
   pushSearchParams,
   withSearchParams,
   type SearchChange,
 } from '@/shared/lib/search-param';
 import { IconButton } from '@/shared/ui/action/IconButton';
+import { InPageLink } from '@/shared/ui/action/InPageLink';
 import { PanelButton } from '@/shared/ui/action/PanelButton';
 import { EmptyState } from '@/shared/ui/layout/EmptyState';
 import { PageBody, SiteHeader } from '@/widgets/app-shell';
@@ -99,18 +98,9 @@ export function UpdatesView({
           }
           title={
             <>
-              <Link
-                className={styles.crumb}
-                href={feedHref}
-                prefetch={false}
-                onClick={(event) => {
-                  if (!isPlainClick(event)) return;
-                  event.preventDefault();
-                  showFeed();
-                }}
-              >
+              <InPageLink className={styles.crumb} href={feedHref}>
                 Updates
-              </Link>
+              </InPageLink>
               {map && (
                 <>
                   <span className={styles.slash} aria-hidden="true">

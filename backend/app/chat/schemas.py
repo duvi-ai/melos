@@ -23,6 +23,7 @@ class Step(BaseModel):
 class MessageIn(Body):
     text: Annotated[str, Field(min_length=1, max_length=MAX_MESSAGE_LENGTH)]
     post_id: UUID | None = None
+    send_key: UUID | None = None
 
 
 class ActionOut(Out):
