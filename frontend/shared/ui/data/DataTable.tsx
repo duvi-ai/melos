@@ -100,7 +100,7 @@ export function DataTable({
                 key={column.key}
                 scope="col"
                 className={column.type === 'number' ? styles.num : undefined}
-                title={column.title}
+                data-hint={column.title}
               >
                 {UNLABELLED.includes(column.type) ? (
                   <span className={styles.srOnly}>{column.label}</span>

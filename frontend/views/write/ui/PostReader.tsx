@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import type { ThreadPage } from '@/entities/comment';
+import type { Person, ThreadPage } from '@/entities/comment';
 import { postPath, topicOf, type Post } from '@/entities/post';
 import { useChatAbout } from '@/features/chat';
 import { useSignal } from '@/features/live-updates';
@@ -20,7 +20,7 @@ import styles from './write.module.css';
 
 export function PostReader({
   organizationId,
-  personId,
+  me,
   today,
   post,
   tab,
@@ -28,7 +28,7 @@ export function PostReader({
   onChanged,
 }: {
   organizationId: string;
-  personId: string;
+  me: Person;
   today: string;
   post: Post;
   tab: SideTab;
@@ -37,7 +37,7 @@ export function PostReader({
 }) {
   const path = postPath(organizationId, post.id);
   useChatAbout(post.id, topicOf(post));
-  const comments = useComments(organizationId, post.id, firstComments);
+  const comments = useComments(organizationId, post.id, me, firstComments);
   const pickWords = usePickedWords(post.id, tab, comments);
   const text = post.version?.text ?? '';
 
@@ -74,7 +74,7 @@ export function PostReader({
       </PostFrame>
       <PostSide
         organizationId={organizationId}
-        personId={personId}
+        personId={me.id}
         post={post}
         text={text}
         today={today}

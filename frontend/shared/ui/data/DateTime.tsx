@@ -87,7 +87,7 @@ export function DateTime({
     const local = zonedTime(date, viewerZone);
     const exact = exactLabel(local);
     return (
-      <time dateTime={value} title={exact} aria-label={exact}>
+      <time dateTime={value} data-hint={exact} aria-label={exact}>
         {clockLabel(local)}
       </time>
     );
@@ -97,7 +97,7 @@ export function DateTime({
     const local = zonedTime(date, viewerZone);
     const exact = exactLabel(local);
     return (
-      <time dateTime={value} title={exact} aria-label={exact}>
+      <time dateTime={value} data-hint={exact} aria-label={exact}>
         {now === null
           ? `${dateLabel(local)}, ${clockLabel(local)}`
           : recentLabel(date, now, viewerZone)}
@@ -112,7 +112,7 @@ export function DateTime({
     return (
       <time
         dateTime={value}
-        title={now === null ? exact : relativeLabel(date, now)}
+        data-hint={now === null ? exact : relativeLabel(date, now)}
         aria-label={exact}
       >
         {now !== null &&
@@ -127,7 +127,7 @@ export function DateTime({
     relative && now !== null ? relativeLabel(date, now) : dateLabel(local);
 
   return (
-    <time dateTime={value} title={exact} aria-label={exact}>
+    <time dateTime={value} data-hint={exact} aria-label={exact}>
       {label}
     </time>
   );

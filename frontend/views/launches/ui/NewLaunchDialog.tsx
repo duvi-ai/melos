@@ -58,7 +58,9 @@ export function NewLaunchDialog({
         }),
       'Unable to add the launch. Try again.',
     );
-    if (result.ok) router.push(`/launches/${result.value.id}`);
+    if (!result.ok) return;
+    onClose();
+    router.push(`/launches/${result.value.id}`);
   }
 
   return (

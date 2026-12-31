@@ -16,7 +16,7 @@ export function SidebarTrigger({ rail }: { rail?: boolean } = {}) {
       type="button"
       onClick={toggle}
       aria-label="Toggle sidebar"
-      title={`Toggle sidebar (${modifier}B)`}
+      data-hint={`Toggle sidebar (${modifier}B)`}
     >
       <PanelLeft size={18} />
     </button>

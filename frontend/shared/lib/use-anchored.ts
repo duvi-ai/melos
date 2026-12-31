@@ -1,6 +1,11 @@
 'use client';
 
-import { useEffect, useRef, type RefObject, type ToggleEvent } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  type RefObject,
+  type ToggleEvent,
+} from 'react';
 
 import { anchorBelow, keepAnchored } from './anchor';
 
@@ -9,14 +14,21 @@ export function useAnchored(
   place = anchorBelow,
 ) {
   const stop = useRef<(() => void) | null>(null);
+  const opened = useRef<HTMLElement | null>(null);
 
-  useEffect(() => () => stop.current?.(), []);
+  useLayoutEffect(
+    () => () => {
+      stop.current?.();
+      if (opened.current?.isConnected) opened.current.hidePopover();
+    },
+    [],
+  );
 
   return (event: ToggleEvent<HTMLElement>) => {
+    const panel = event.currentTarget;
+    const opens = event.newState === 'open';
     stop.current?.();
-    stop.current =
-      event.newState === 'open'
-        ? keepAnchored(event.currentTarget, trigger.current, place)
-        : null;
+    stop.current = opens ? keepAnchored(panel, trigger.current, place) : null;
+    opened.current = opens ? panel : null;
   };
 }

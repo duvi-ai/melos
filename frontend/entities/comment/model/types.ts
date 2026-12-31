@@ -2,7 +2,7 @@ import type { CursorPage } from '@/shared/api/cursor';
 
 export type ReactionKind = 'thumbs_up' | 'heart' | 'laugh' | 'party' | 'eyes';
 
-type Person = { id: string; name: string };
+export type Person = { id: string; name: string };
 
 export type Reaction = { kind: ReactionKind; people: Person[] };
 

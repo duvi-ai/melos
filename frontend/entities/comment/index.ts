@@ -5,6 +5,7 @@ export {
   REACTIONS,
   REQUEST_MARKS,
   type Comment,
+  type Person,
   type Reaction,
   type ReactionKind,
   type Thread,

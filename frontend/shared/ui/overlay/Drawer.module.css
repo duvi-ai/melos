@@ -122,6 +122,10 @@
   background: var(--color-state-hover);
 }
 
+.close:active {
+  background: var(--color-state-active);
+}
+
 .body {
   flex: 1;
   min-height: 0;

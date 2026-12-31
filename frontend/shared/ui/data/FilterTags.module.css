@@ -32,6 +32,10 @@
   background: var(--color-state-active);
 }
 
+.tag:active {
+  background: var(--color-accent-line);
+}
+
 .label {
   min-width: 0;
   overflow: hidden;

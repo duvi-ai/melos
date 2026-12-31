@@ -34,7 +34,7 @@ export function PressName({
     <button
       type="button"
       className={styles.pressName}
-      title={children}
+      data-hint={children}
       onClick={onPress}
     >
       {children}

@@ -107,8 +107,16 @@
   background: var(--color-state-subtle);
 }
 
+.row:active {
+  background: var(--color-state-hover);
+}
+
 .item[data-open] .row:hover {
-  background: none;
+  background: var(--color-state-subtle);
+}
+
+.item[data-open] .row:active {
+  background: var(--color-state-hover);
 }
 
 .row:focus-visible {
@@ -196,6 +204,10 @@
   background: var(--color-state-hover);
 }
 
+.toMap:active {
+  background: var(--color-state-active);
+}
+
 .toMap > svg {
   flex: none;
   width: 1rem;
@@ -220,6 +232,10 @@
   color: var(--color-text-primary);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.crumb:active {
+  color: var(--color-text-muted);
 }
 
 .slash {

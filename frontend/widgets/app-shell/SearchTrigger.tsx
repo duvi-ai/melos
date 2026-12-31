@@ -22,7 +22,7 @@ export function SearchTrigger() {
         aria-expanded={open}
         aria-keyshortcuts={modifier === '⌘' ? 'Meta+K' : 'Control+K'}
         aria-label={collapsed ? 'Search' : undefined}
-        title={`Search (${modifier}K)`}
+        data-hint={`Search (${modifier}K)`}
       >
         <Search className={styles.icon} aria-hidden="true" />
         <span className={styles.label}>Search</span>

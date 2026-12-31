@@ -116,6 +116,10 @@
   background: var(--color-state-hover);
 }
 
+.option:active {
+  background: var(--color-state-active);
+}
+
 .icon {
   flex: none;
   width: 1rem;
@@ -183,6 +187,10 @@
 
 .close:hover {
   color: var(--color-text-primary);
+}
+
+.close:active {
+  background: var(--color-state-active);
 }
 
 .note {

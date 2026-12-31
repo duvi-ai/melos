@@ -4,6 +4,8 @@ import { toResult } from '@/shared/api/action';
 import { fetchAsPerson } from '@/shared/session';
 import { ConnectView, type AgentRequest } from '@/views/connect';
 
+export const instant = false;
+
 export default async function ConnectPage({
   params,
 }: PageProps<'/connect/[id]'>) {

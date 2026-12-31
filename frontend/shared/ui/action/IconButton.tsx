@@ -15,7 +15,7 @@ export function IconButton({
       {...props}
       type={type}
       aria-label={label}
-      title={label}
+      data-hint={label}
       className={[styles.button, className].filter(Boolean).join(' ')}
     >
       {children}

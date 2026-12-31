@@ -54,6 +54,14 @@
   border-color: var(--color-accent-line);
 }
 
+.switch[aria-checked='true']:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.switch[aria-checked='true']:active:not(:disabled) {
+  background: var(--color-accent-line);
+}
+
 .switch[aria-checked='true'] .thumb {
   background: var(--color-accent);
   transform: translateX(0.875rem);

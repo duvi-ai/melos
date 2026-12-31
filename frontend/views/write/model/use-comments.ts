@@ -1,10 +1,11 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { startTransition, useOptimistic, useState } from 'react';
 
 import {
   commentPagePath,
+  type Person,
   type Thread,
   type ThreadPage,
 } from '@/entities/comment';
@@ -12,6 +13,7 @@ import { useSignal } from '@/features/live-updates';
 import { replaceSearchParams } from '@/shared/lib/search-param';
 import { useCursorPage } from '@/shared/lib/use-cursor-page';
 import { findQuote, type Quote } from './quote';
+import type { EarlyChange } from './show-early';
 
 const THREAD_PARAM = 'comment';
 
@@ -28,6 +30,7 @@ export function quoteOf({ quote, quote_start }: Thread): Quote | null {
 export function useComments(
   organizationId: string,
   postId: string,
+  me: Person,
   first: ThreadPage,
 ) {
   const { items, cursor, pending, error, loadMore, revalidate, update } =
@@ -38,6 +41,9 @@ export function useComments(
       path: (next) => commentPagePath(organizationId, postId, next),
       fallbackError: 'Unable to load older comments. Try again.',
     });
+  const [shown, show] = useOptimistic(items, (threads, change: EarlyChange) =>
+    change(threads),
+  );
   const [drafts] = useState(() => new Map<string, string>());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const asked = useSearchParams().get(THREAD_PARAM);
@@ -54,7 +60,7 @@ export function useComments(
   });
 
   function markIn(text: string): Mark | null {
-    const selected = items.find(({ id }) => id === selectedId);
+    const selected = shown.find(({ id }) => id === selectedId);
     const quote = selected && quoteOf(selected);
     const start = quote && findQuote(text, quote);
     return quote && typeof start === 'number'
@@ -62,10 +68,21 @@ export function useComments(
       : null;
   }
 
+  function showEarly(change: EarlyChange, call: () => Promise<boolean>) {
+    return new Promise<boolean>((resolve, reject) => {
+      startTransition(async () => {
+        show(change);
+        await call().then(resolve, reject);
+      });
+    });
+  }
+
   return {
     organizationId,
     postId,
-    threads: items.toReversed(),
+    me,
+    showEarly,
+    threads: shown.toReversed(),
     more: cursor !== null,
     pending,
     error,
@@ -79,10 +96,12 @@ export function useComments(
     pick: setPicked,
     markIn,
     receive: (thread: Thread) =>
-      update((threads) =>
-        threads.some(({ id }) => id === thread.id)
-          ? threads.map((one) => (one.id === thread.id ? thread : one))
-          : [thread, ...threads],
+      startTransition(() =>
+        update((threads) =>
+          threads.some(({ id }) => id === thread.id)
+            ? threads.map((one) => (one.id === thread.id ? thread : one))
+            : [thread, ...threads],
+        ),
       ),
     refresh: revalidate,
     forget: (commentId: string) =>

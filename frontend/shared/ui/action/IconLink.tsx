@@ -17,7 +17,7 @@ export function IconLink({
       className={styles.button}
       href={href}
       aria-label={label}
-      title={label}
+      data-hint={label}
     >
       {children}
     </Link>

@@ -94,6 +94,10 @@ button.entry:hover {
   background: var(--color-state-subtle);
 }
 
+button.entry:active {
+  background: var(--color-state-hover);
+}
+
 button.entry[aria-pressed='true'] {
   background: var(--color-state-hover);
 }

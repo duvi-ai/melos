@@ -27,7 +27,7 @@ export function CalendarSkeleton() {
         }
       />
       <PageBody flush layout="workspace">
-        <div className={styles.calendar} data-fill aria-busy="true">
+        <div className={styles.calendar} aria-busy="true">
           <div className={styles.week}>
             {DAYS.map((posts, day) => (
               <div key={day} className={styles.day}>

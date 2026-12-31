@@ -102,6 +102,10 @@
   background: var(--color-state-subtle);
 }
 
+.back:active {
+  background: var(--color-state-hover);
+}
+
 .back {
   display: none;
   place-items: center;
@@ -135,6 +139,10 @@
 .row[aria-current],
 .row:active {
   background: var(--color-state-hover);
+}
+
+.row[aria-current]:active {
+  background: var(--color-state-active);
 }
 
 .row:focus-visible {

@@ -1,14 +1,19 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-export function proxy(request: NextRequest) {
-  const headers = new Headers(request.headers);
-  const path = `${request.nextUrl.pathname}${request.nextUrl.search}`;
-  headers.set('x-melos-path', path);
-  return NextResponse.next({ request: { headers } });
+import { readSession } from '@/shared/session';
+
+export async function proxy(request: NextRequest) {
+  if (await readSession()) return NextResponse.next();
+
+  const { pathname, search } = request.nextUrl;
+  const signIn = new URL('/sign-in', request.url);
+  signIn.searchParams.set('next', `${pathname}${search}`);
+  return NextResponse.redirect(signIn);
 }
 
 export const config = {
   matcher: [
+    '/connect/:path*',
     '/write/:path*',
     '/calendar/:path*',
     '/launches/:path*',

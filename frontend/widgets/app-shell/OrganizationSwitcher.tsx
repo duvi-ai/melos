@@ -50,7 +50,7 @@ export function OrganizationSwitcher({
         type="button"
         popoverTarget={menuId}
         aria-label={`${current.name}. Switch organization`}
-        title={current.name}
+        data-hint={current.name}
       >
         <Tile name={current.name} />
         <span className={styles.name}>{current.name}</span>

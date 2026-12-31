@@ -59,7 +59,7 @@ export function UpdatesView({
   const router = useRouter();
   const params = useSearchParams();
   const [filtering, startFiltering] = useTransition();
-  const { maps, readingId, shownId, read, retry } = useUpdateMaps(
+  const { maps, readingId, shownId, read, readAhead, retry } = useUpdateMaps(
     organizationId,
     params.get('open'),
     opened,
@@ -141,7 +141,7 @@ export function UpdatesView({
         />
       )}
       <PageBody flush layout="workspace">
-        <div className={styles.views} data-fill>
+        <div className={styles.views}>
           <UpdateFeed
             key={updatesPath(organizationId, filters)}
             organizationId={organizationId}
@@ -173,6 +173,7 @@ export function UpdatesView({
               personId={personId}
               map={map}
               hrefOf={(open) => withSearchParams(here, { open })}
+              onPoint={readAhead}
               onWalk={walk}
             />
           )}

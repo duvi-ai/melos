@@ -12,7 +12,7 @@
 }
 
 .box:hover:not(:focus-within) {
-  border-color: var(--color-border);
+  border-color: var(--color-border-strong);
 }
 
 .box[data-invalid] {
@@ -53,6 +53,10 @@
 
 .remove:hover {
   color: var(--color-text-primary);
+}
+
+.remove:active {
+  background: var(--color-state-active);
 }
 
 .remove:focus-visible {

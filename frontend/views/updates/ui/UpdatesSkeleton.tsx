@@ -97,7 +97,7 @@ export function UpdatesSkeleton() {
         />
       )}
       <PageBody flush layout="workspace">
-        <div className={styles.views} data-fill aria-busy="true">
+        <div className={styles.views} aria-busy="true">
           {opening ? <MapSkeleton /> : <FeedSkeleton />}
         </div>
       </PageBody>

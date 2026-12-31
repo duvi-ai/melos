@@ -68,6 +68,11 @@
   text-decoration: underline;
 }
 
+.alt a:active,
+.alt button:active {
+  color: var(--color-text-primary);
+}
+
 .alt button:disabled {
   cursor: progress;
   text-decoration: none;

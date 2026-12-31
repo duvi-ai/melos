@@ -25,7 +25,7 @@ export function NavLink({
       href={href}
       aria-current={active ? 'page' : undefined}
       aria-label={collapsed ? label : undefined}
-      title={collapsed ? label : undefined}
+      data-hint={collapsed ? label : undefined}
       onClick={() => setOpenMobile(false)}
     >
       <Icon className={styles.icon} size={18} />

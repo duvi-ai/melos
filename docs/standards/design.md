@@ -149,7 +149,7 @@ Hover and press change the colour, never the size or place.
 
 **The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen. You can send the next message before the last one is answered, and one that didn't get through says "Not sent" with "Try again". While it works, one quiet line says what it is doing, and what it changed is a small card under the reply. The box says which post it is about. A dot on the button means it wrote and you haven't looked. If you scrolled up to read, nothing pulls you down.
 
-**The Updates page** is a feed, newest first, grouped by day, in plain rows with thin lines. One row: the person, the feature, the time, the headline. Pressing it opens it in place, with the detail and what you can do with it. "Close updates" leads to the map, a page of its own: this one in the middle and the closest ones around it. A thicker line means closer, thin lines join those that are close to each other, and small dots are what comes after them. The next press walks there: that one moves to the middle, and those still close keep the place nearest to where they were. Long text scrolls inside the card, so it never covers what is around it. In a small or low window the same list stands under each other.
+**The Updates page** is a feed, newest first, grouped by day, in plain rows with thin lines. One row: the person, the feature, the time, the headline. Pressing it opens it in place, with the detail and what you can do with it. "Close updates" leads to the map, a page of its own: this one in the middle and the closest ones around it. A thicker line means closer, thin lines join those that are close to each other, and small dots are what comes after them. The next press walks there: that one moves to the middle, and those still close keep the place nearest to where they were. Pointing at one shows what it is close to and dims the rest. Long text scrolls inside the card, so it never covers what is around it. In a small or low window the same list stands under each other.
 
 **Search and filters** of a page sit in its top bar, or on top of the list when the page has columns: one search field and one filter button (`FilterMenu`). Filters in use show as tags above the list, and pressing a tag removes it.
 
@@ -204,6 +204,18 @@ After an action the focus stays where it was. After a delete it goes to the next
 ## Movement
 
 Movement explains a change and never decorates, except for [the m](#the-m-comes-to-life): colours 140 ms, the switch 150 ms, the menu on a phone 180 ms. With Reduce Motion on, all of it stops.
+
+- Menus and dialogs come at once and leave with a short fade.
+- Pages don't slide in or out.
+- A comment from someone else fades in, and a new reaction grows into its place. What was there before doesn't move.
+
+## Every press answers
+
+- **Everything you can press changes when you point at it, and again when you press it.** It changes its colour, border or shadow, never its size or place. Only the page, tab or row you are on stays as it is when you point at it.
+- **The answer is there within a tenth of a second.** Comments, replies and reactions show before the server has them. If one fails, the text is back in its field, with the reason under it. Deleting and marking as done wait for the server.
+- **Nothing you read jumps.** When someone comments, or a field grows, what you look at stays where it is. Only your own new comment takes you to it.
+- **Back brings you back.** A page you return to is where you left it, with the rows you had loaded.
+- **An icon says its name** after half a second, or at once when you come from the one beside it. Escape hides it, and it also comes with the keyboard.
 
 ## Words
 

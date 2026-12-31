@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 
-import type { ThreadPage } from '@/entities/comment';
+import type { Person, ThreadPage } from '@/entities/comment';
 import {
   movePost,
   postPath,
@@ -43,7 +43,7 @@ import styles from './write.module.css';
 
 export function PostEditor({
   organizationId,
-  personId,
+  me,
   today,
   first,
   started,
@@ -54,7 +54,7 @@ export function PostEditor({
   onDeleted,
 }: {
   organizationId: string;
-  personId: string;
+  me: Person;
   today: string;
   first: Post;
   started: boolean;
@@ -78,7 +78,7 @@ export function PostEditor({
     ...actions
   } = usePost(organizationId, first, started, onChanged);
   useChatAbout(first.id, topicOf(post));
-  const comments = useComments(organizationId, first.id, firstComments);
+  const comments = useComments(organizationId, first.id, me, firstComments);
   const pickWords = usePickedWords(first.id, tab, comments);
   const [steps, setSteps] = useState(() => firstStep(text));
   const [copied, setCopied] = useState(false);
@@ -321,7 +321,7 @@ export function PostEditor({
       </PostFrame>
       <PostSide
         organizationId={organizationId}
-        personId={personId}
+        personId={me.id}
         post={post}
         text={text}
         today={today}

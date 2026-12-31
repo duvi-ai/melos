@@ -81,6 +81,10 @@
   background: var(--color-state-hover);
 }
 
+.back:active {
+  background: var(--color-state-active);
+}
+
 .headMain h2 {
   display: flex;
   align-items: center;
@@ -118,6 +122,10 @@
 .close:hover {
   color: var(--color-text-primary);
   background: var(--color-state-hover);
+}
+
+.close:active {
+  background: var(--color-state-active);
 }
 
 .body {

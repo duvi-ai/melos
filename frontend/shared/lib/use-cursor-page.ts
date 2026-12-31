@@ -1,6 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
 import { apiFetch } from '@/shared/api/browser';
 import { nextCursor, type CursorPage } from '@/shared/api/cursor';
@@ -30,14 +36,17 @@ export function useCursorPage<Item, Page extends CursorPage>({
   path: (cursor?: string) => string;
   fallbackError: string;
 }) {
+  const source = path();
   const listOf = (page: Page) => ({
     seed: page,
+    source,
     items: select(page),
     cursor: nextCursor(page),
   });
   const [list, setList] = useState(() => listOf(first));
   const { pending, error, run, clear } = useRequest();
 
+  const changes = useRef(0);
   const latest = useRef({ list, select, identify, path });
   useEffect(() => {
     latest.current = { list, select, identify, path };
@@ -45,7 +54,11 @@ export function useCursorPage<Item, Page extends CursorPage>({
 
   if (list.seed !== first) {
     clear();
-    setList(listOf(first));
+    setList(
+      list.source === source && list.items.length > select(first).length
+        ? { ...list, seed: first }
+        : listOf(first),
+    );
   }
 
   async function loadMore() {
@@ -55,10 +68,11 @@ export function useCursorPage<Item, Page extends CursorPage>({
     const page = await run(() => apiFetch<Page>(path(cursor)), fallbackError);
     if (!page.ok) return;
 
+    changes.current += 1;
     setList((current) =>
       current.seed === seed && current.cursor === cursor
         ? {
-            seed,
+            ...current,
             items: unique([...current.items, ...select(page.value)], identify),
             cursor: nextCursor(page.value),
           }
@@ -70,6 +84,7 @@ export function useCursorPage<Item, Page extends CursorPage>({
   useEffect(() => {
     flight.current = coalesce(async () => {
       const { list: shown, select, identify, path } = latest.current;
+      const changesBefore = changes.current;
       let items: Item[] = [];
       let cursor: string | null = null;
       try {
@@ -82,10 +97,13 @@ export function useCursorPage<Item, Page extends CursorPage>({
         return;
       }
 
+      if (changes.current !== changesBefore) {
+        flight.current?.();
+        return;
+      }
+
       setList((current) =>
-        current.seed === shown.seed
-          ? { seed: shown.seed, items, cursor }
-          : current,
+        current.seed === shown.seed ? { ...current, items, cursor } : current,
       );
     });
     return () => {
@@ -95,11 +113,16 @@ export function useCursorPage<Item, Page extends CursorPage>({
 
   const revalidate = useCallback(() => flight.current?.(), []);
 
-  const update = useCallback(
-    (change: (items: Item[]) => Item[]) =>
-      setList((current) => ({ ...current, items: change(current.items) })),
-    [],
-  );
+  const outdated = list.items.length > select(list.seed).length;
+  const checkAgain = useEffectEvent(() => {
+    if (outdated) revalidate();
+  });
+  useEffect(() => checkAgain(), [list.seed]);
+
+  const update = useCallback((change: (items: Item[]) => Item[]) => {
+    changes.current += 1;
+    setList((current) => ({ ...current, items: change(current.items) }));
+  }, []);
 
   return {
     items: list.items,
