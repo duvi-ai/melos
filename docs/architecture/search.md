@@ -54,6 +54,8 @@ Comparing the raw vectors does not work. We tried it on 414 updates, 378 of them
 5. **Blend:** `0.7 * meaning + 0.3 * words`.
 6. **Keep** those scoring at least 0.30, at most 3 from one person, at most 8 in total.
 
+The same six steps then run once more for those eight, in one query. It says which of them are close to each other, and gives each up to two more that are not on the page yet. With 20,000 updates the first query takes about 30 ms and the second 180 ms.
+
 Step 1 happens once, before the vector is made. Steps 2 and 3 happen in the query:
 
 ```sql

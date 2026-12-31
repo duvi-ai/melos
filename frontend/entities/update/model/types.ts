@@ -10,7 +10,12 @@ export type Update = {
   posts: { id: string; topic: string }[];
 };
 
-export type CloseUpdate = { update: Update; score: number };
+export type CloseUpdate = {
+  update: Update;
+  score: number;
+  linked: string[];
+  further: Update[];
+};
 
 export type UpdateMap = { update: Update; close: CloseUpdate[] };
 

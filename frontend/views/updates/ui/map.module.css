@@ -74,24 +74,8 @@
   overflow-wrap: anywhere;
 }
 
-.more {
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent-text);
-  font: inherit;
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
-  cursor: pointer;
-}
-
-.more:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.lines {
+.lines,
+.further {
   display: none;
 }
 
@@ -180,7 +164,11 @@
     overflow: visible;
     stroke: var(--color-accent);
     stroke-linecap: round;
-    animation: appear var(--motion-duration-reveal) var(--motion-ease-out);
+  }
+
+  .lines .linked {
+    stroke: var(--color-border);
+    opacity: var(--walked, 1);
   }
 
   .lines line {
@@ -198,19 +186,19 @@
 
   .card {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: var(--y, 50%);
+    left: var(--x, 50%);
     z-index: 2;
     width: 21rem;
+    max-height: min(100% - 6rem, 21rem);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
     transform: translate(-50%, -50%);
+    scale: calc(0.5 + var(--walked, 1) / 2);
+    opacity: calc(0.2 + var(--walked, 1));
     box-shadow: var(--shadow-raised);
-  }
-
-  .detail:not([data-whole]) {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
   }
 
   .heading {
@@ -234,6 +222,7 @@
     left: var(--x);
     width: 0;
     height: 0;
+    opacity: var(--seen, 1);
   }
 
   .place + .place {
@@ -293,6 +282,38 @@
     display: none;
   }
 
+  .further {
+    position: absolute;
+    display: block;
+    scale: var(--walked, 1);
+  }
+
+  .stems {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    stroke: var(--color-border);
+  }
+
+  .dot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    transform: translate(-50%, -50%);
+  }
+
+  .dot > :first-child {
+    box-shadow: 0 0 0 0.125rem var(--color-bg-plane);
+    transition: scale var(--motion-duration-hover) var(--motion-ease-out);
+  }
+
+  .dot:hover > :first-child {
+    scale: 1.4;
+  }
+
   .place[data-side='top'] .close,
   .place[data-side='bottom'] .close {
     left: -5.5rem;
@@ -346,17 +367,5 @@
   .place[data-side='left'] .close > :first-child {
     top: calc(50% - 1.125rem);
     right: 0;
-  }
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lines {
-    animation: none;
   }
 }

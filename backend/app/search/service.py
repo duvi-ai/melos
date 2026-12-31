@@ -24,6 +24,7 @@ from app.search import repository as search_repo
 from app.updates import service as updates
 from app.updates import service_search as ranked_updates
 from app.updates.service import UpdateFilters, UpdateRow
+from app.updates.service_search import NearRow
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ SAME_POST_AGE = timedelta(days=30)
 
 MOST_CLOSE = 8
 MOST_CLOSE_FROM_ONE_PERSON = 3
+MOST_FURTHER = 2
 LEAST_CLOSE = 0.30
 MEANING_SHARE = 0.7
 ENOUGH_FOR_AN_AVERAGE = 30
@@ -48,6 +50,14 @@ BEHIND_AFTER = timedelta(minutes=10)
 class Question:
     text: str
     vector: Vector | None
+
+
+@dataclass(frozen=True)
+class CloseUpdate:
+    row: UpdateRow
+    score: float
+    linked: list[UUID]
+    further: list[UpdateRow]
 
 
 class Ranked[Filters](Protocol):
@@ -249,45 +259,80 @@ def _share_words(weights: dict[str, float], one: set[str], other: set[str]) -> f
     return weigh(one & other) / size if size else 0.0
 
 
-async def close_to(
-    session: AsyncSession, organization_id: UUID, update_id: UUID
-) -> list[tuple[UpdateRow, float]]:
-    if not await _can_compare(session):
-        return []
-    near = await ranked_updates.list_near(
-        session,
-        organization_id,
-        update_id,
-        enough=ENOUGH_FOR_AN_AVERAGE,
-        limit=MOST_RANKED + 1,
-    )
-    stems = {row[0].id: set(words) for row, _, words in near}
-    opened = stems.get(update_id)
+def _pick_close(opened_id: UUID, near: list[NearRow]) -> dict[UUID, float]:
+    stems = {row.update_id: row.stems for row in near}
+    opened = stems.get(opened_id)
     if opened is None:
-        return []
-
+        return {}
     weights = _weigh_words(list(stems.values()))
     scored = [
         (
             row,
-            MEANING_SHARE * meaning
-            + (1 - MEANING_SHARE) * _share_words(weights, opened, stems[row[0].id]),
+            MEANING_SHARE * row.meaning
+            + (1 - MEANING_SHARE) * _share_words(weights, opened, row.stems),
         )
-        for row, meaning, _ in near
-        if row[0].id != update_id
+        for row in near
+        if row.update_id != opened_id
     ]
     scored.sort(key=lambda found: found[1], reverse=True)
 
-    close: list[tuple[UpdateRow, float]] = []
+    close: dict[UUID, float] = {}
     from_person: Counter[UUID] = Counter()
     for row, score in scored:
-        sender = row[2].id
         if score < LEAST_CLOSE or len(close) == MOST_CLOSE:
             break
-        if from_person[sender] < MOST_CLOSE_FROM_ONE_PERSON:
-            from_person[sender] += 1
-            close.append((row, score))
+        if from_person[row.user_id] < MOST_CLOSE_FROM_ONE_PERSON:
+            from_person[row.user_id] += 1
+            close[row.update_id] = score
     return close
+
+
+async def _find_close(
+    session: AsyncSession, organization_id: UUID, update_ids: list[UUID]
+) -> dict[UUID, dict[UUID, float]]:
+    near: defaultdict[UUID, list[NearRow]] = defaultdict(list)
+    for row in await ranked_updates.list_near(
+        session,
+        organization_id,
+        update_ids,
+        enough=ENOUGH_FOR_AN_AVERAGE,
+        limit=MOST_RANKED + 1,
+    ):
+        near[row.opened_id].append(row)
+    return {opened_id: _pick_close(opened_id, rows) for opened_id, rows in near.items()}
+
+
+async def close_to(
+    session: AsyncSession, organization_id: UUID, update_id: UUID
+) -> list[CloseUpdate]:
+    if not await _can_compare(session):
+        return []
+    around = (await _find_close(session, organization_id, [update_id])).get(update_id, {})
+    if not around:
+        return []
+    beyond = await _find_close(session, organization_id, list(around))
+
+    shown = {update_id, *around}
+    further: dict[UUID, list[UUID]] = {}
+    for id in around:
+        further[id] = [other for other in beyond.get(id, {}) if other not in shown][:MOST_FURTHER]
+        shown.update(further[id])
+    rows = {row[0].id: row for row in await updates.list_by_ids(session, organization_id, [*shown])}
+
+    ids = [id for id in around if id in rows]
+    return [
+        CloseUpdate(
+            row=rows[id],
+            score=around[id],
+            linked=[
+                other
+                for other in ids[at + 1 :]
+                if other in beyond.get(id, {}) or id in beyond.get(other, {})
+            ],
+            further=[rows[other] for other in further[id] if other in rows],
+        )
+        for at, id in enumerate(ids)
+    ]
 
 
 async def _embed[Item: Unembedded](source: Embeddable[Item], items: list[Item]) -> int:

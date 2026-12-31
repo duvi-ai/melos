@@ -2,21 +2,21 @@
 
 import Link from 'next/link';
 import {
-  Fragment,
   useEffect,
   useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
 } from 'react';
 
-import type { UpdateMap } from '@/entities/update';
+import type { Update, UpdateMap } from '@/entities/update';
 import { parseTimestamp } from '@/shared/lib/calendar';
 import { isPlainClick } from '@/shared/lib/plain-click';
 import { Avatar } from '@/shared/ui/data/Avatar';
 import { DayLabel } from '@/shared/ui/data/DayLabel';
-import { closenessLabel, placeAround } from '../model/map-layout';
-import { useGlide } from '../model/use-glide';
+import { closenessLabel, pointsOf } from '../model/map-layout';
+import { useWalk } from '../model/use-walk';
 import { MapCard } from './MapCard';
 import styles from './map.module.css';
 
@@ -27,9 +27,11 @@ const STEPS: Record<string, number> = {
   ArrowUp: -1,
 };
 
+const CIRCLE_EDGE = 0.42;
+
 export function UpdateMapView({
   personId,
-  map: { update, close },
+  map,
   hrefOf,
   onWalk,
 }: {
@@ -39,13 +41,38 @@ export function UpdateMapView({
   onWalk: (updateId: string) => void;
 }) {
   const area = useRef<HTMLDivElement>(null);
-  const stage = useGlide(update.id);
+  const { stage, placed } = useWalk(map);
   const [pointed, setPointed] = useState<string | null>(null);
-  const placed = placeAround(close);
+  const { update } = map;
 
   useEffect(() => {
     area.current?.scrollTo({ top: 0 });
   }, [update.id]);
+
+  const points = pointsOf(update.id, placed);
+
+  function lineBetween(from: string, to: string) {
+    const start = points.get(from);
+    const end = points.get(to);
+    return {
+      'data-from': from,
+      'data-to': to,
+      x1: start?.x,
+      y1: start?.y,
+      x2: end?.x,
+      y2: end?.y,
+    };
+  }
+
+  const nameOf = ({ person }: Update) =>
+    person.id === personId ? 'You' : person.name;
+
+  function walkTo(event: MouseEvent, updateId: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    setPointed(null);
+    onWalk(updateId);
+  }
 
   function step(event: KeyboardEvent<HTMLDivElement>) {
     const by = STEPS[event.key];
@@ -63,35 +90,40 @@ export function UpdateMapView({
   return (
     <div ref={area} className={styles.area} onKeyDown={step}>
       <div ref={stage} className={styles.page}>
-        <Fragment key={update.id}>
-          {placed.length > 0 && (
-            <svg
-              className={styles.lines}
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              {placed.map(({ update: { id }, spot, width, opacity }) => (
-                <line
-                  key={id}
-                  x1="50"
-                  y1="50"
-                  x2={spot.x}
-                  y2={spot.y}
-                  strokeWidth={width}
-                  opacity={opacity}
-                  data-pointed={pointed ? pointed === id : undefined}
-                />
-              ))}
-            </svg>
+        <svg
+          className={styles.lines}
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {placed.flatMap(({ update: { id }, linked }) =>
+            linked.map((other) => (
+              <line
+                key={`${id} ${other}`}
+                className={styles.linked}
+                {...lineBetween(id, other)}
+                data-pointed={
+                  pointed ? pointed === id || pointed === other : undefined
+                }
+              />
+            )),
           )}
-          <MapCard update={update} own={update.person.id === personId} />
-        </Fragment>
+          {placed.map(({ update: { id }, width, opacity }) => (
+            <line
+              key={id}
+              {...lineBetween(update.id, id)}
+              strokeWidth={width}
+              opacity={opacity}
+              data-pointed={pointed ? pointed === id : undefined}
+            />
+          ))}
+        </svg>
+        <MapCard key={update.id} update={update} person={nameOf(update)} />
         {placed.length > 0 ? (
           <>
             <h3 className={styles.heading}>Close to this</h3>
             <ol className={styles.around}>
-              {placed.map(({ update: other, score, spot }) => (
+              {placed.map(({ update: other, score, spot, dots }) => (
                 <li
                   key={other.id}
                   className={styles.place}
@@ -110,12 +142,7 @@ export function UpdateMapView({
                     data-close
                     href={hrefOf(other.id)}
                     prefetch={false}
-                    onClick={(event) => {
-                      if (!isPlainClick(event)) return;
-                      event.preventDefault();
-                      setPointed(null);
-                      onWalk(other.id);
-                    }}
+                    onClick={(event) => walkTo(event, other.id)}
                     onPointerEnter={() => setPointed(other.id)}
                     onPointerLeave={() => setPointed(null)}
                     onFocus={() => setPointed(other.id)}
@@ -127,10 +154,7 @@ export function UpdateMapView({
                         {other.headline}
                       </span>
                       <span className={styles.meta}>
-                        {other.person.id === personId
-                          ? 'You'
-                          : other.person.name}
-                        ,{' '}
+                        {nameOf(other)},{' '}
                         <DayLabel
                           at={parseTimestamp(other.created_at).getTime()}
                         />
@@ -142,6 +166,40 @@ export function UpdateMapView({
                     </span>
                     <span className={styles.bar} aria-hidden="true" />
                   </Link>
+                  <div className={styles.further} aria-hidden="true">
+                    <svg className={styles.stems}>
+                      {dots.map(({ update: { id }, offset }) => (
+                        <line
+                          key={id}
+                          x1={`${offset.x * CIRCLE_EDGE}rem`}
+                          y1={`${offset.y * CIRCLE_EDGE}rem`}
+                          x2={`${offset.x}rem`}
+                          y2={`${offset.y}rem`}
+                        />
+                      ))}
+                    </svg>
+                    {dots.map(({ update: further, offset }) => (
+                      <Link
+                        key={further.id}
+                        className={styles.dot}
+                        style={{
+                          left: `${offset.x}rem`,
+                          top: `${offset.y}rem`,
+                        }}
+                        href={hrefOf(further.id)}
+                        prefetch={false}
+                        tabIndex={-1}
+                        title={`${nameOf(further)}: ${further.headline}`}
+                        onClick={(event) => walkTo(event, further.id)}
+                      >
+                        <Avatar
+                          id={further.person.id}
+                          name={further.person.name}
+                          size="dot"
+                        />
+                      </Link>
+                    ))}
+                  </div>
                 </li>
               ))}
             </ol>

@@ -87,15 +87,19 @@ async def list_close_updates(
 ) -> Data[CloseListOut]:
     opened = await updates.get(session, member.organization_id, update_id)
     close = await search.close_to(session, member.organization_id, update_id)
-    update, *others = await _to_out(
-        session, member.organization_id, [opened, *(row for row, _ in close)]
-    )
+    rows = [opened, *(row for near in close for row in (near.row, *near.further))]
+    shown = {update.id: update for update in await _to_out(session, member.organization_id, rows)}
     return Data(
         data=CloseListOut(
-            update=update,
+            update=shown[update_id],
             close=[
-                CloseOut(update=other, score=round(score * 100))
-                for other, (_, score) in zip(others, close, strict=True)
+                CloseOut(
+                    update=shown[near.row[0].id],
+                    score=round(near.score * 100),
+                    linked=near.linked,
+                    further=[shown[row[0].id] for row in near.further],
+                )
+                for near in close
             ],
         )
     )

@@ -14,6 +14,7 @@ from sqlalchemy import (
     or_,
     select,
     text,
+    true,
     tuple_,
     update,
 )
@@ -35,6 +36,15 @@ class UpdateFilters:
     person: str | None = None
     start: datetime | None = None
     end: datetime | None = None
+
+
+@dataclass(frozen=True)
+class NearRow:
+    opened_id: UUID
+    update_id: UUID
+    user_id: UUID
+    meaning: float
+    stems: set[str]
 
 
 def _select_rows(*filters: ColumnElement[bool]) -> Select[Update, Feature, User]:
@@ -259,34 +269,38 @@ def _without_average(enough: int) -> ColumnElement[list[float]]:
 async def list_near(
     session: AsyncSession,
     organization_id: UUID,
-    update_id: UUID,
+    update_ids: list[UUID],
     *,
     enough: int,
     limit: int,
-) -> list[tuple[UpdateRow, float, list[str]]]:
+) -> list[NearRow]:
     own = _without_average(enough)
-    opened = (
-        select(own)
-        .select_from(Update)
+    embedded = (
+        select(Update.id)
         .join(Feature, Feature.id == Update.feature_id)
         .join(Organization, Organization.id == Update.organization_id)
-        .where(Update.organization_id == organization_id, Update.id == update_id)
-        .correlate(None)
-        .scalar_subquery()
+        .where(Update.organization_id == organization_id, Update.embedding.is_not(None))
     )
-    distance = own.op("<=>", return_type=Float)(opened)
-    stems = func.tsvector_to_array(func.to_tsvector("english", Update.headline))
-    result = await session.execute(
-        _select_rows(
-            Update.organization_id == organization_id,
-            Update.embedding.is_not(None),
+    opened = (
+        embedded.add_columns(own.label("own")).where(Update.id.in_(update_ids)).subquery("opened")
+    )
+    distance = own.op("<=>", return_type=Float)(opened.c.own)
+    near = (
+        embedded.add_columns(
+            Update.user_id,
+            (1 - distance).label("meaning"),
+            func.tsvector_to_array(func.to_tsvector("english", Update.headline)).label("stems"),
         )
-        .join(Organization, Organization.id == Update.organization_id)
-        .add_columns(1 - distance, stems)
         .order_by(distance, Update.id)
         .limit(limit)
+        .lateral("near")
     )
-    return [((row[0], row[1], row[2]), float(row[3]), list(row[4])) for row in result.all()]
+    result = await session.execute(
+        select(opened.c.id, near.c.id, near.c.user_id, near.c.meaning, near.c.stems)
+        .join_from(opened, near, true())
+        .order_by(opened.c.id, near.c.meaning.desc(), near.c.id)
+    )
+    return [NearRow(row[0], row[1], row[2], float(row[3]), set(row[4])) for row in result.all()]
 
 
 async def get_unembedded(

@@ -364,9 +364,9 @@ async def test_updates_and_features_stay_in_their_organization(client: AsyncClie
         by_meaning = await ranked.rank_by_meaning(
             session, first, updates.UpdateFilters(), vector=question.vector, least=0.0, limit=9
         )
-        near = await ranked.list_near(session, first, update_ids[0], enough=30, limit=9)
+        near = await ranked.list_near(session, first, update_ids, enough=30, limit=9)
     assert by_meaning == [update_ids[0]]
-    assert [row[0].id for row, _, _ in near] == [update_ids[0]]
+    assert [row.update_id for row in near] == [update_ids[0]]
 
     by_feature = await client.get(
         listed, headers=_headers(token), params={"feature_id": str(feature.id)}
