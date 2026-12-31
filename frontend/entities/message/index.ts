@@ -5,7 +5,7 @@ export {
   type Message,
   type MessagePage,
   type NoteAction,
-  type PostChanged,
+  type PostAction,
   type PostWritten,
   type Writing,
   type WritingPiece,

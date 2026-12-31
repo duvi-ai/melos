@@ -340,3 +340,7 @@ async def move_average(
 
 async def forget_averages(session: AsyncSession) -> None:
     await orgs_repo.forget_averages_everywhere(session)
+
+
+async def list_writers(session: AsyncSession) -> list[tuple[UUID, UUID, str]]:
+    return await orgs_repo.list_writers_everywhere(session)

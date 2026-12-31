@@ -1,6 +1,6 @@
 # Self-hosting
 
-::: warning Version 0.1.3 is an early release
+::: warning Version 0.1.4 is an early release
 It works, and later versions may still change how you run it. [Task 27](/build/27-release) finishes this page before version 1.
 :::
 
@@ -15,7 +15,7 @@ If your team connects with Claude on the web, desktop or phone, the server must 
 
 ## The shape of it
 
-1. Get the release: `git clone --branch v0.1.3 https://github.com/duvi-ai/melos.git`, and copy `.env.example` to `.env`.
+1. Get the release: `git clone --branch v0.1.4 https://github.com/duvi-ai/melos.git`, and copy `.env.example` to `.env`.
 2. Fill in `.env`. The file says what each line is, and [Settings](/reference/settings) says more. Make secrets with `openssl rand -hex 32`.
 3. `docker compose up -d --wait`
 4. Point your HTTPS proxy at port 3000, for everything. Melos sorts it out inside. Pass the `Host` header on, use HTTP/2, and turn off buffering, or live updates arrive late. HTTP/2 matters because a browser opens at most six connections to one site over HTTP/1.1, and every open tab uses one for live updates.
@@ -34,7 +34,7 @@ Once HTTPS works for good, let it send `Strict-Transport-Security: max-age=31536
 ## Keeping it
 
 - **Back up** the database and the files, and try to restore them once. Redis needs none.
-- **Update** by getting the new release, `git fetch --tags && git checkout v0.1.3`, raising `MELOS_VERSION` to match, then `docker compose pull`, `docker compose up -d --wait` and `docker compose restart proxy`. The proxy needs that last step to read its new file. Read the changelog first. Database changes go forward only, so make a backup before.
+- **Update** by getting the new release, `git fetch --tags && git checkout v0.1.4`, raising `MELOS_VERSION` to match, then `docker compose pull`, `docker compose up -d --wait` and `docker compose restart proxy`. The proxy needs that last step to read its new file. Read the changelog first. Database changes go forward only, so make a backup before.
 
 ## What leaves your server
 

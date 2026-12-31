@@ -10,7 +10,7 @@
 ## Build
 
 1. **The `plan` tool:** book and move, with its checks.
-2. **Four wakes,** all in `agent/tasks.py`:
+2. **Four wakes,** in `agent/wakes.py`, started from `agent/tasks.py`:
 
    | Job              | Added by                                                       | First, in code                              |
    | ---------------- | -------------------------------------------------------------- | ------------------------------------------- |
@@ -41,14 +41,14 @@
 
 With a real model and real updates. Move `run_at` by hand rather than wait:
 
-- [ ] Ten updates in an hour give one wake and one message.
-- [ ] Work finished on 22 December for customers in Europe is planned for January, with a reason a person can check.
-- [ ] A fix nobody outside would care about gives no post and no message.
-- [ ] Two people finish parts of one feature on the same day. Their posts end up apart, with different angles.
-- [ ] A post someone edited is never moved.
-- [ ] Three problems in one morning give one message.
-- [ ] "Write posts for me" off: no wake, no plan, no message, and no call to a model.
-- [ ] Four drafts wait unused: it plans no fifth, and says why once.
-- [ ] A note says "not on Fridays" or "one a week is enough", and the plan follows it.
-- [ ] A person in Tokyo and one in Lisbon each get theirs at 08:00. Show the rows.
+- [x] Ten updates in an hour give one wake and one message.
+- [x] Work finished on 22 December for customers in Europe is planned for January, with a reason a person can check.
+- [x] A fix nobody outside would care about gives no post and no message.
+- [x] Two people finish parts of one feature on the same day. Their posts end up apart, with different angles.
+- [x] A post someone edited is never moved.
+- [x] Three problems in one morning give one message.
+- [x] "Write posts for me" off: no wake, no plan, no message, and no call to a model.
+- [x] Four drafts wait unused: it plans no fifth, and says why once.
+- [x] A note says "not on Fridays" or "one a week is enough", and the plan follows it.
+- [x] A person in Tokyo and one in Lisbon each get theirs at 08:00. Show the rows.
 - [ ] Two weeks of it for three people: list every message it sent, and ask each person which ones they'd rather not have had.

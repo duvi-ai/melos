@@ -336,3 +336,12 @@ async def forget_averages_everywhere(session: AsyncSession) -> None:
         .where(Organization.embedding_count > 0)
         .values(embedding_average=None, embedding_count=0, updated_at=Organization.updated_at)
     )
+
+
+async def list_writers_everywhere(session: AsyncSession) -> list[tuple[UUID, UUID, str]]:
+    result = await session.execute(
+        select(Membership.organization_id, Membership.user_id, User.time_zone)
+        .join(User, User.id == Membership.user_id)
+        .where(Membership.writes_posts.is_(True))
+    )
+    return [(row[0], row[1], row[2]) for row in result.all()]

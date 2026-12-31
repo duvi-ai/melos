@@ -9,7 +9,7 @@ from app.agent.context import join, write_organization, write_person
 from app.agent.readers import Finding
 from app.agent.service import Caller
 from app.agent.texts import mark_material, read_prompt, read_skill
-from app.agent.tools import Work
+from app.agent.tools import Unheard, Work
 from app.agent.tools.look_up import LOOK_UP
 from app.agent.tools.save_draft import Handed, offer_save_draft
 from app.agent.views import describe_day, describe_update
@@ -43,14 +43,6 @@ class Brief:
     zone: ZoneInfo
 
 
-class Unheard:
-    async def do(self, doing: str) -> None: ...
-
-    async def add(self, text: str) -> None: ...
-
-    async def send_rest(self) -> None: ...
-
-
 async def _get_action(session: AsyncSession, work: Work, post_id: UUID) -> AgentAction | None:
     return await actions.get_last(
         session, work.organization_id, work.user_id, kind="post_written", target_id=post_id
@@ -76,11 +68,12 @@ async def _write_voice(session: AsyncSession, work: Work, *, most_tokens: int) -
     return "\n\n---\n\n".join(kept)
 
 
-def _write_about(topic: str, day: date | None, today: date) -> str:
+def _write_about(topic: str, angle: str, day: date | None, today: date) -> str:
     return "\n".join(
         [
             f"It is {describe_day(today)}.",
             f"Topic: {topic or 'none given'}",
+            *([f"What to tell of it: {angle}"] if angle else []),
             f"It is planned for {describe_day(day)}." if day else "It has no day yet.",
         ]
     )
@@ -101,7 +94,8 @@ async def _build(
     request = (action.before or {}).get("request") if action else None
     voice = await _write_voice(session, work, most_tokens=room // VOICE_SHARE)
     told = join([f"They asked for this: {request}" if request else "", answered or ""])
-    about = _write_about(opened.post.topic, opened.post.day, datetime.now(zone).date())
+    post = opened.post
+    about = _write_about(post.topic, post.angle, post.day, datetime.now(zone).date())
     before = opened.version.text if opened.version else ""
     known = join(
         [

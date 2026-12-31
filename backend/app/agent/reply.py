@@ -6,6 +6,7 @@ from app.agent.tools import Work
 from app.agent.tools.edit import EDIT
 from app.agent.tools.look_up import LOOK_UP
 from app.agent.tools.open_skill import OPEN_SKILL
+from app.agent.tools.plan import PLAN
 from app.agent.tools.remember import REMEMBER
 from app.agent.tools.write import WRITE
 from app.chat import service as chat
@@ -16,7 +17,7 @@ from app.clients.model import FromPerson, Purpose
 from app.database import transaction
 from app.jobs import service as jobs
 
-TOOLS = [LOOK_UP, OPEN_SKILL, REMEMBER, WRITE, EDIT]
+TOOLS = [LOOK_UP, OPEN_SKILL, REMEMBER, PLAN, WRITE, EDIT]
 RUN_SECONDS = 120
 WAITING_SHARE = 5
 NEARLY_FULL = 0.9

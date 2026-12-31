@@ -9,6 +9,7 @@ class Purpose(StrEnum):
     CHAT = "chat"
     DRAFT = "draft"
     READ = "read"
+    PLAN = "plan"
     SUMMARY = "summary"
 
 
@@ -23,6 +24,7 @@ LIMITS = {
     Purpose.CHAT: Limits(thinking="low", output_tokens=8_000, seconds=120),
     Purpose.DRAFT: Limits(thinking="medium", output_tokens=16_000, seconds=300),
     Purpose.READ: Limits(thinking="low", output_tokens=8_000, seconds=120),
+    Purpose.PLAN: Limits(thinking="medium", output_tokens=16_000, seconds=180),
     Purpose.SUMMARY: Limits(thinking="low", output_tokens=16_000, seconds=300),
 }
 

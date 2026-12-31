@@ -22,10 +22,11 @@ import { DoneCard } from './DoneCard';
 import { useMessages } from './messages-context';
 
 function canUndo({ kind, before, after, undone_at }: Action): boolean {
+  if (undone_at) return false;
+  if (kind === 'post_planned' || kind === 'post_moved') return true;
   return (
     (kind === 'post_written' || kind === 'post_changed') &&
-    Boolean(before.version_id && after?.version_id) &&
-    !undone_at
+    Boolean(before.version_id && after?.version_id)
   );
 }
 

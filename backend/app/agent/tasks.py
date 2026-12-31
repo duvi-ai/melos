@@ -1,14 +1,15 @@
 import logging
 from uuid import UUID
 
-from app.agent import drafts, reply, summary
+from app.agent import drafts, reply, summary, wakes
 from app.agent import service as agent
 from app.agent.tools import Work
 from app.chat import service as chat
 from app.database import AsyncSession, transaction
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles
-from app.posts.service import DRAFT_KIND
+from app.posts.service import BOOKED_KIND, DRAFT_KIND
+from app.updates.service import NEW_WORK_KIND
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,41 @@ async def write_draft(job: Job) -> None:
     work = Work(job.organization_id, job.user_id, job.id)
     post_id = UUID(job.payload["post_id"])
     await drafts.write(work, post_id, job.held_by, answered=job.payload["answered"])
+
+
+async def _wake(job: Job, find: wakes.FindReason) -> None:
+    if job.organization_id is None or job.user_id is None or job.held_by is None:
+        return
+    work = Work(job.organization_id, job.user_id, job.id, is_woken=True)
+    await wakes.wake(work, job.held_by, find)
+
+
+@handles(NEW_WORK_KIND, lane=Lane.PLAN, repeats=True)
+async def look_at_new_work(job: Job) -> None:
+    await _wake(job, wakes.find_new_work)
+
+
+@handles("agent.morning", lane=Lane.PLAN, find_due=wakes.find_mornings_due)
+async def check_the_morning(job: Job) -> None:
+    await _wake(job, wakes.find_morning)
+
+
+@handles("agent.weekly", lane=Lane.PLAN, find_due=wakes.find_weeks_due)
+async def plan_the_weeks(job: Job) -> None:
+    await _wake(job, wakes.find_weekly)
+
+
+@handles(BOOKED_KIND, lane=Lane.PLAN)
+async def look_for_posts_near(job: Job) -> None:
+    if job.organization_id is not None:
+        async with transaction() as session:
+            await wakes.add_nearby(session, job.organization_id, UUID(job.payload["post_id"]))
+
+
+@handles("agent.nearby", lane=Lane.PLAN)
+async def make_room(job: Job) -> None:
+    post_id, other_id = UUID(job.payload["post_id"]), UUID(job.payload["other_id"])
+    await _wake(job, wakes.find_nearby(post_id, other_id))
 
 
 @handles(summary.SUMMARIZE_KIND, lane=Lane.PLAN, repeats=True)

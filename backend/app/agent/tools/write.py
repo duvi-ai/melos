@@ -57,6 +57,25 @@ async def _start_new(session: AsyncSession, work: Work, given: Write) -> OpenPos
     )
 
 
+async def start_draft(
+    session: AsyncSession, work: Work, opened: OpenPost, *, key: str, request: str = ""
+) -> None:
+    owner = work.organization_id, work.user_id
+    await drafts.start(session, *owner, opened.post.id)
+    await chat.add_action(
+        session,
+        *owner,
+        key=key,
+        kind="post_written",
+        target_id=opened.post.id,
+        before={
+            "topic": opened.post.topic,
+            "request": request or None,
+            "version_id": str(opened.version.id) if opened.version else None,
+        },
+    )
+
+
 async def _write(work: Work, given: Write) -> str:
     owner = work.organization_id, work.user_id
     async with transaction() as session:
@@ -65,18 +84,8 @@ async def _write(work: Work, given: Write) -> str:
             if given.post_id is None
             else await posts.get(session, *owner, given.post_id)
         )
-        await drafts.start(session, *owner, opened.post.id)
-        await chat.add_action(
-            session,
-            *owner,
-            key=work.get_key(NAME, given),
-            kind="post_written",
-            target_id=opened.post.id,
-            before={
-                "topic": opened.post.topic,
-                "request": given.request or None,
-                "version_id": str(opened.version.id) if opened.version else None,
-            },
+        await start_draft(
+            session, work, opened, key=work.get_key(NAME, given), request=given.request
         )
     return (
         f"Started on post {opened.post.id}. It takes a minute or two and goes on by itself. They "

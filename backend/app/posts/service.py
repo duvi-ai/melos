@@ -20,6 +20,7 @@ from app.users import service as users
 from app.users.models import User
 
 DRAFT_KIND = "agent.draft"
+BOOKED_KIND = "agent.booked"
 MOST_CHARACTERS = 3000
 MOST_DAYS = 42
 
@@ -199,6 +200,30 @@ async def _check_day(session: AsyncSession, user_id: UUID, day: date) -> None:
         raise AppError("VALIDATION_FAILED", "Choose today or a later day", 422)
 
 
+async def _tell_booked(session: AsyncSession, post: Post, day: date | None) -> None:
+    if day is not None and post.feature_id is not None:
+        await jobs.add(
+            session,
+            BOOKED_KIND,
+            organization_id=post.organization_id,
+            payload={"post_id": str(post.id)},
+        )
+
+
+async def record_move(session: AsyncSession, post: Post, day: date | None) -> None:
+    if day is not None:
+        await _check_day(session, post.user_id, day)
+    await add_event(
+        session,
+        post,
+        post.user_id,
+        "moved",
+        from_day=post.day.isoformat() if post.day else None,
+        to_day=day.isoformat() if day else None,
+    )
+    await _tell_booked(session, post, day)
+
+
 async def _choose_feature(
     session: AsyncSession, organization_id: UUID, update_ids: Sequence[UUID]
 ) -> UUID | None:
@@ -214,7 +239,9 @@ async def create(
     user_id: UUID,
     *,
     topic: str = "",
+    angle: str = "",
     day: date | None = None,
+    day_reason: str = "",
     update_ids: Sequence[UUID] = (),
 ) -> OpenPost:
     if day is not None:
@@ -225,13 +252,16 @@ async def create(
         organization_id,
         user_id,
         topic=topic,
+        angle=angle,
         day=day,
+        day_reason=day_reason,
         feature_id=await _choose_feature(session, organization_id, used),
     )
     if used:
         await posts_repo.add_updates(session, organization_id, post.id, used)
     await posts_repo.save_words(session, organization_id, post.id, topic=topic, text="")
     await add_event(session, post, user_id, "planned", to_day=day.isoformat() if day else None)
+    await _tell_booked(session, post, day)
     events.tell_organization(session, organization_id, "post", post.id)
     return await get(session, organization_id, user_id, post.id)
 
@@ -254,17 +284,8 @@ async def change(
         )
     day = changes.get("day", post.day)
     if day != post.day:
-        if isinstance(day, date):
-            await _check_day(session, user_id, day)
+        await record_move(session, post, day if isinstance(day, date) else None)
         values |= {"day": day, "day_reason": ""}
-        await add_event(
-            session,
-            post,
-            user_id,
-            "moved",
-            from_day=post.day.isoformat() if post.day else None,
-            to_day=day.isoformat() if isinstance(day, date) else None,
-        )
     if values:
         await posts_repo.update_post(
             session, organization_id, post_id, **values, edited_at=datetime.now(UTC)

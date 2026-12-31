@@ -189,6 +189,24 @@ async def save_reply(
     return reply
 
 
+async def save_unasked(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, *, text: str, run: str
+) -> Message:
+    message = await chat_repo.add_reply(session, organization_id, user_id, text=text, steps=[])
+    await _follow_up(session, message)
+    done = await actions_repo.list_actions_of_run(session, organization_id, user_id, run)
+    await actions_repo.link_actions(
+        session, organization_id, user_id, [action.id for action in done], message.id
+    )
+    return message
+
+
+async def list_unasked(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, *, limit: int
+) -> list[Message]:
+    return await chat_repo.list_unasked(session, organization_id, user_id, limit=limit)
+
+
 async def mark_refused(
     session: AsyncSession, organization_id: UUID, user_id: UUID, message_ids: Sequence[UUID]
 ) -> None:

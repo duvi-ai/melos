@@ -27,7 +27,21 @@ export type PostChanged = ActionBase & {
   };
 };
 
-export type Action = NoteAction | PostWritten | PostChanged;
+export type PostPlanned = ActionBase & {
+  kind: 'post_planned';
+  before: null;
+  after: { topic: string; day: string; reason: string };
+};
+
+export type PostMoved = ActionBase & {
+  kind: 'post_moved';
+  before: { topic: string; day: string | null; reason: string };
+  after: { day: string; reason: string };
+};
+
+export type PostAction = PostWritten | PostChanged | PostPlanned | PostMoved;
+
+export type Action = NoteAction | PostAction;
 
 export type Message = {
   id: string;

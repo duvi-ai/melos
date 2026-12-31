@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 TOOL_SECONDS = 30
 CUT = "\n[Cut here because it is long. Ask for something narrower to see the rest.]"
 TOO_SLOW = "This took too long. Go on without it, or ask for something narrower."
+WOKEN = "wake:"
 BROKEN = "This didn't work. Go on without it, and say so if it matters."
 
 
@@ -25,10 +26,11 @@ class Work:
     organization_id: UUID
     user_id: UUID
     job_id: UUID
+    is_woken: bool = False
 
     @property
     def run(self) -> str:
-        return f"{self.job_id}:"
+        return f"{WOKEN if self.is_woken else ''}{self.job_id}:"
 
     def get_key(self, tool: str, given: BaseModel) -> str:
         said = hashlib.sha256(f"{tool} {given.model_dump_json()}".encode()).hexdigest()
@@ -50,6 +52,14 @@ class AgentTool[Input: BaseModel]:
 
 
 class Audience(Protocol):
+    async def do(self, doing: str) -> None: ...
+
+    async def add(self, text: str) -> None: ...
+
+    async def send_rest(self) -> None: ...
+
+
+class Unheard:
     async def do(self, doing: str) -> None: ...
 
     async def add(self, text: str) -> None: ...

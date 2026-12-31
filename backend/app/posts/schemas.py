@@ -26,6 +26,8 @@ HistoryKind = Literal[
     "comment_done",
 ]
 Topic = Annotated[Line, Field(max_length=80)]
+Angle = Annotated[Line, Field(max_length=200)]
+DayReason = Annotated[Line, Field(max_length=200)]
 
 
 class PostCreateIn(Body):
