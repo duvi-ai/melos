@@ -17,6 +17,7 @@ from app.launches.schemas import (
 from app.organizations.dependencies import CurrentMember, LeadMember
 from app.posts.router import write_rows
 from app.schemas import Data
+from app.users.schemas import PersonOut
 
 router = APIRouter(tags=["launches"])
 
@@ -34,6 +35,8 @@ async def _write_launches(
             facts=one.launch.facts,
             is_planning=one.is_planning,
             has_failed=one.has_failed,
+            retry_at=one.retry_at,
+            considered=[PersonOut(id=user.id, name=user.name) for user in one.considered],
             posts=[written[row[0].id] for row in one.posts],
         )
         for one in opened

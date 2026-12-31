@@ -36,6 +36,7 @@ class ActionOut(Out):
         "post_changed",
         "post_planned",
         "post_moved",
+        "launch_added",
     ]
     target_id: UUID
     before: dict[str, Any] | None

@@ -1,28 +1,46 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
+from itertools import chain
 from uuid import UUID
 
 from app.database import AsyncSession
 from app.errors import AppError
 from app.events import service as events
 from app.jobs import service as jobs
+from app.jobs.models import Job
 from app.launches import repository as launches_repo
 from app.launches.models import Launch
 from app.paging import check_cursor, cut_page
 from app.posts import service_launches as launch_posts
 from app.posts.service import PostRow
 from app.users import service as users
+from app.users.models import User
 
 PLAN_KIND = "agent.angles"
+PLANNING = {"waiting", "running"}
 
 
 @dataclass(frozen=True)
 class OpenLaunch:
     launch: Launch
     posts: list[PostRow]
-    is_planning: bool
-    has_failed: bool
+    plan: Job | None
+    considered: list[User]
+
+    @property
+    def is_planning(self) -> bool:
+        return self.plan is not None and self.plan.state in PLANNING
+
+    @property
+    def has_failed(self) -> bool:
+        return self.plan is not None and self.plan.state == "stopped"
+
+    @property
+    def retry_at(self) -> datetime | None:
+        if self.plan is None or self.plan.state != "waiting":
+            return None
+        return self.plan.run_at if self.plan.run_at > datetime.now(UTC) else None
 
 
 def get_plan_key(launch_id: UUID) -> str:
@@ -38,10 +56,20 @@ async def _open(
     parts = await launch_posts.list_parts(
         session, organization_id, [launch.id for launch in launches]
     )
-    planning = await jobs.list_active_locks(session, organization_id, PLAN_KIND, keys)
-    failed = await jobs.list_stopped(session, organization_id, keys)
+    plans = await jobs.get_by_keys(session, organization_id, keys)
+    considered = {
+        key: [UUID(user_id) for user_id in plan.payload.get("considered", [])]
+        for key, plan in plans.items()
+        if plan.state in PLANNING
+    }
+    people = await users.get_by_ids(session, list(chain.from_iterable(considered.values())))
     return [
-        OpenLaunch(launch, parts[launch.id], key in planning, key in failed)
+        OpenLaunch(
+            launch,
+            parts[launch.id],
+            plans.get(key),
+            [people[user_id] for user_id in considered.get(key, []) if user_id in people],
+        )
         for launch, key in zip(launches, keys, strict=True)
     ]
 
@@ -108,8 +136,24 @@ async def add(
     return await get(session, organization_id, launch.id)
 
 
+async def tell_considered(
+    session: AsyncSession,
+    organization_id: UUID,
+    launch_id: UUID,
+    job_id: UUID,
+    token: str,
+    user_ids: Sequence[UUID],
+) -> None:
+    values = {"considered": [str(user_id) for user_id in user_ids]}
+    await jobs.add_to_payload(session, job_id, token, values)
+    tell(session, organization_id, launch_id)
+
+
 async def plan_again(session: AsyncSession, organization_id: UUID, launch_id: UUID) -> OpenLaunch:
     await lock(session, organization_id, launch_id)
-    if await jobs.restart(session, organization_id, get_plan_key(launch_id)):
+    key = get_plan_key(launch_id)
+    if await jobs.restart(session, organization_id, key) or await jobs.start_now(
+        session, organization_id, key
+    ):
         tell(session, organization_id, launch_id)
     return await get(session, organization_id, launch_id)

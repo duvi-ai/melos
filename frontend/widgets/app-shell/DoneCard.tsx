@@ -71,6 +71,15 @@ export function DoneCard({ action }: { action: Action }) {
           {(action.after ?? action.before)?.text}
         </ActionCard>
       );
+    case 'launch_added':
+      return (
+        <ActionCard
+          title="Added a launch"
+          href={`/launches/${action.target_id}`}
+        >
+          {`${action.after.name}, ${longDayLabel(action.after.day)}`}
+        </ActionCard>
+      );
     default:
       return (
         <ActionCard

@@ -77,13 +77,13 @@ Only the author changes a post. Everyone in the organization reads it and commen
 
 ## Launches
 
-Everyone reads them. A lead, an admin or the owner changes them. Every answer is the whole launch with its posts, and whether Melos `is_planning` or `has_failed`.
+Everyone reads them. A lead, an admin or the owner changes them. Every answer is the whole launch with its posts, and whether Melos `is_planning` or `has_failed`. While it plans, `considered` lists the people whose updates it decides from, and `retry_at` is the time of the next try when the model isn't answering.
 
 | Route                                                    | Does                                                                                                         |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `GET O/launches`, `POST`                                 | By day, the latest first, in pages. `POST` takes `name`, `day` and `facts`, and Melos starts to share it out |
 | `GET O/launches/{launch_id}`, `PATCH`, `DELETE`          | `PATCH` changes the name, the day or the facts                                                               |
-| `POST O/launches/{launch_id}/plan`                       | Shares it out again after that failed. Twice is the same as once                                             |
+| `POST O/launches/{launch_id}/plan`                       | Shares it out again after that failed, or tries now instead of at `retry_at`. Twice is the same as once      |
 | `POST O/launches/{launch_id}/people`                     | Adds one `user_id` on their first free day                                                                   |
 | `PATCH O/launches/{launch_id}/posts/{post_id}`, `DELETE` | Changes what someone tells (`topic`) or the `day`, or leaves them out                                        |
 

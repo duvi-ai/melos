@@ -6,10 +6,11 @@ import { Row } from '@/shared/ui/data/Row';
 import styles from './launches.module.css';
 
 function stateOf(
-  { is_planning, has_failed, day, posts }: Launch,
+  { is_planning, has_failed, retry_at, day, posts }: Launch,
   today: string,
 ): string {
   if (posts.length === 0) {
+    if (retry_at) return 'The model isn’t answering';
     if (is_planning) return 'Melos is planning the posts';
     return has_failed ? 'The posts aren’t planned' : 'Nobody has a part yet';
   }

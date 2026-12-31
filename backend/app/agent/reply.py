@@ -3,6 +3,7 @@ from uuid import UUID
 
 from app.agent import context, loop, summary
 from app.agent.tools import Work
+from app.agent.tools.add_launch import ADD_LAUNCH
 from app.agent.tools.edit import EDIT
 from app.agent.tools.look_up import LOOK_UP
 from app.agent.tools.open_skill import OPEN_SKILL
@@ -17,7 +18,7 @@ from app.clients.model import FromPerson, Purpose
 from app.database import transaction
 from app.jobs import service as jobs
 
-TOOLS = [LOOK_UP, OPEN_SKILL, REMEMBER, PLAN, WRITE, EDIT]
+TOOLS = [LOOK_UP, OPEN_SKILL, REMEMBER, PLAN, WRITE, EDIT, ADD_LAUNCH]
 RUN_SECONDS = 120
 WAITING_SHARE = 5
 NEARLY_FULL = 0.9

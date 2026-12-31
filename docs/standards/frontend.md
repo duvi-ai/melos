@@ -21,13 +21,13 @@ Look here before you build anything.
 | In `shared/ui` | Has                                                                                                                                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `action/`      | `Button`, `IconButton`, `LinkButton`, `ConfirmButton`, `CopyButton`, `PanelButton`, `ActionMenu`, `RowMenu`, `Segmented`                                                                             |
-| `brand/`       | `Melos`, the living m of sign-in and setup, and `MelosFace`, the still one that stands where a person has initials                                                                                   |
+| `brand/`       | `Melos`, the living m of sign-in and setup, and `MelosFace`, the small one that stands where a person has initials, and says with its eyes and mouth that it is busy or stuck                        |
 | `data/`        | `Row`, `OpenRow`, `PressRow`, `DataTable`, `TableCaption`, `TableSkeletonRows`, `ListMore`, `SearchField`, `SearchEmpty`, `Avatar`, `Thumbnail`, `DateTime`, `DayDivider`, `Markdown`, `CodeSnippet` |
 | `field/`       | `Field`, `Input`, `Textarea`, `Select`, `Switch`, `WordsInput`, `DayPicker`                                                                                                                          |
 | `form/`        | `Form`, `FormField`, `FormError`, `SubmitButton`, and the ones that save by themselves: `SavedInput`, `SavedTextarea`, `SavedWords`, `TimeZoneRow`                                                   |
 | `layout/`      | `SettingsSection` and its rows and cards, `Panel`, `Tabs`, `ThreadScroll`, `WorkspaceHeader`, `EmptyState`                                                                                           |
 | `overlay/`     | `Modal`, `Drawer`, `ConfirmDialog`, `FormDialog`, `OverlayPresence`                                                                                                                                  |
-| `status/`      | `Badge`, `Count`, `Callout`, `NoValue`, `Skeleton`, `SkeletonText`, `SkeletonControl`, `Spinner`                                                                                                     |
+| `status/`      | `Badge`, `Count`, `Callout`, `Dots`, `NoValue`, `Skeleton`, `SkeletonText`, `SkeletonControl`, `Spinner`                                                                                             |
 
 | Elsewhere                | Has                                                                                                                                                                                                                                                                                                                   |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,7 +100,7 @@ Everything goes to `/api/backend/...` on the same site. The route there adds the
 
 ## Live updates
 
-`LiveUpdates` in the app shell holds the one connection. A page listens with `useSignal(kind, handle)`, and the list it belongs to calls `revalidate()`. Nothing polls. A long feed that people read downwards, such as Updates, loads only its newest page, and shows how many are waiting until the person is back at the top. When the connection comes back, `LiveUpdates` loads the page again, because signals were missed. A new kind goes into `KINDS` and into the table in [Live Updates](/architecture/live-updates).
+`LiveUpdates` in the app shell holds the one connection. A page listens with `useSignal(kind, handle)`, and the list it belongs to calls `revalidate()`. Nothing polls. A long feed that people read downwards, such as Updates, loads only its newest page, and shows how many are waiting until the person is back at the top. When the connection comes back, `LiveUpdates` loads the page again, because signals were missed. A page that opens while Melos is working on it, such as a new launch, starts to listen and then loads once more, because the first signal may have come before that. A new kind goes into `KINDS` and into the table in [Live Updates](/architecture/live-updates).
 
 ## Styles
 

@@ -118,6 +118,8 @@ Hover and press change the colour, never the size or place.
 
 **Launches** has the shape of a settings page: "Coming up", then "Launched", one row for each with who takes part and the day. A launch opens as a page of its own with the day and the facts, and under them who covers what. Pressing a row there opens the post, and its menu changes the part, the day, or leaves the person out. Members see the same page without the fields and menus.
 
+While Melos plans the posts, their place says in words what it is doing, beside its face. **Grey lines are for what is there in a moment.** A wait of up to a minute says what is happening, how long it usually takes and that you can leave. When something is wrong, it says what, and when it is tried again.
+
 **Settings pages** (Profile, Connections, People, Settings) are one centred column, 768 wide. A group is a heading, at most one line under it, and one card. Adding something is the card's last row.
 
 - **What you type there saves by itself** when you leave the field, with a quiet "Saved" beside its name. Only a dialog has a Save button. If it can't be saved, the text stays and the reason stands under the field.

@@ -2,6 +2,13 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
+## 0.1.9
+
+- **A new launch says what Melos is doing.** It reads your team's updates, says whose work it is deciding from, and the posts appear by themselves. Before, there were only grey lines.
+- **When the model isn't answering, the launch says so,** with the time of the next try and "Try now".
+- **Ask for a launch in the chat.** Melos takes the facts from your team's updates, adds it and shows a card that opens it. As before, only a lead, an admin or the owner can add one.
+- When Melos fills in what is true about a launch, it says where that came from and asks you to check each line.
+
 ## 0.1.8
 
 - **Back brings you back.** Going back to a page finds it where you left it, with the rows you had loaded.

@@ -147,6 +147,10 @@ When someone adds a [launch](/architecture/posts#launches), `agent/launching.py`
 
 Code checks the answer: only people and days from the list, only a person's own updates, and no topic twice. If something doesn't fit, the model is told what and tries once more. If it still doesn't fit, the page says so and offers "Try again". While the provider is away, the job waits like a draft. If nobody has a story, nobody gets a part, and whoever runs the launch can add people by hand.
 
+The page says what is happening: first that Melos reads the updates, then whose updates it decides from, and while the provider is away, when it tries again, with "Try now".
+
+A launch can also be added by asking in the chat, by the same people who can add one on the page. The facts come from the updates and from what the person says.
+
 If only one person is close to the launch, they may get two parts on two days. Someone who is added later gets a post without a topic, and its draft run finds the part and names it.
 
 The draft run and the fresh reader also get the facts and what the others tell. A claim about the launch that the facts don't give is marked, and so is a story that someone else already tells.

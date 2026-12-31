@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import { launchPath, type Launch } from '@/entities/launch';
 import type { MemberPage } from '@/entities/member';
@@ -43,6 +43,10 @@ export function LaunchView({
   useSignal('post', (id) => {
     if (launch.posts.some((post) => post.id === id)) router.refresh();
   });
+  const catchUp = useEffectEvent(() => {
+    if (launch.is_planning) router.refresh();
+  });
+  useEffect(() => catchUp(), []);
 
   function change(changes: Partial<Launch>) {
     return apiFetch(path, { method: 'PATCH', body: JSON.stringify(changes) });

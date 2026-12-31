@@ -8,6 +8,8 @@ export type Launch = {
   facts: string;
   is_planning: boolean;
   has_failed: boolean;
+  retry_at: string | null;
+  considered: { id: string; name: string }[];
   posts: PostRow[];
 };
 
