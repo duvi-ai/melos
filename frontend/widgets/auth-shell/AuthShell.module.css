@@ -41,6 +41,7 @@
   line-height: var(--line-height-small);
   color: var(--color-text-muted);
   text-align: center;
+  white-space: pre-line;
 }
 
 .alt {
