@@ -43,13 +43,16 @@ export const REACTIONS: readonly {
   { kind: 'eyes', emoji: '👀', label: 'Eyes' },
 ];
 
-export const REQUEST_LABELS: Record<RequestState, string | null> = {
-  seen: 'Seen by Melos',
-  working: 'Melos is working on it',
-  changed: 'Changed',
+export const REQUEST_MARKS: Record<
+  RequestState,
+  { emoji: string | null; label: string } | null
+> = {
+  seen: { emoji: '👀', label: 'Seen by Melos' },
+  working: { emoji: '👀', label: 'Melos is working on it' },
+  changed: { emoji: '✅', label: 'Changed by Melos' },
   answered: null,
-  question: 'Needs your answer',
-  failed: 'Couldn’t do it',
+  question: { emoji: null, label: 'Needs your answer' },
+  failed: { emoji: null, label: 'Couldn’t do it' },
 };
 
 export const MOST_COMMENT_CHARACTERS = 400;

@@ -141,7 +141,7 @@ Hover and press change the colour, never the size or place.
 
 - Name and time on one line, the words under them. Nothing else, until you point at it.
 - Melos shows its logo where a person shows their initials, here, in the bell and in History.
-- Typing `@` in the author's own field offers `@melos`, right above it. Enter, Tab or a press takes it, Escape closes it. Under the comment, one quiet line says how far Melos is, and Undo stands under its reply.
+- Typing `@` in the author's own field offers `@melos`, right above it. Enter, Tab or a press takes it, Escape closes it. Melos reacts to the comment with 👀 while it works and ✅ when it changed the post. Words are only for what the author has to do. Undo stands under its reply.
 - React, Done and "More" are small icons in the corner. They appear when you point at a comment or reach it with the keyboard, and are always there on touch. Change and Delete are under "More".
 - All reactions on a comment share one soft pill with one count. It names the people when you point at it, and pressing it opens the five to choose from. No row of outlined pills, and no pill without a reaction.
 - The field for a new comment stays at the bottom edge, on phones too, and the newest comment is right above it, as in the chat. Older ones load upwards, and finished ones are folded away at the top.
