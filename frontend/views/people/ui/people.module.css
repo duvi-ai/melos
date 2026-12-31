@@ -33,3 +33,9 @@
 .role {
   width: 7.5rem;
 }
+
+@container workspace (max-width: 36rem) {
+  .role {
+    width: 6rem;
+  }
+}

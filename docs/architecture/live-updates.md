@@ -24,7 +24,7 @@ sequenceDiagram
 | `post`    | The organization | Write, Calendar, Launches, the open post               |
 | `comment` | The organization | The open post, the author's bell. The id is the post's |
 | `launch`  | The organization | Launches                                               |
-| `member`  | The organization | People                                                 |
+| `member`  | The organization | People, also when someone's agents change              |
 | `message` | The person       | Chat                                                   |
 | `reply`   | The person       | The words of a reply, as they are written              |
 | `note`    | The person       | Profile                                                |

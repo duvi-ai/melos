@@ -2,6 +2,10 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
+## Unreleased
+
+- People shows which coding agents each person has connected, or "No agent yet".
+
 ## 0.1.2
 
 - Posts on Write are easier to read: the topic, with its day at the end of the line, and the state under it.

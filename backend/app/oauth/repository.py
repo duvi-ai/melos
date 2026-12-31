@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from datetime import timedelta
 from uuid import UUID
 
@@ -60,6 +61,24 @@ async def list_connections(
     return list(result.scalars().all())
 
 
+async def list_names(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_ids: Collection[UUID],
+) -> list[tuple[UUID, str]]:
+    result = await session.execute(
+        select(Connection.user_id, Connection.name)
+        .where(
+            Connection.organization_id == organization_id,
+            Connection.user_id.in_(user_ids),
+            Connection.removed_at.is_(None),
+        )
+        .group_by(Connection.user_id, Connection.name)
+        .order_by(func.min(Connection.created_at), Connection.name)
+    )
+    return [(user_id, name) for user_id, name in result]
+
+
 async def rename_connection(
     session: AsyncSession,
     organization_id: UUID,
@@ -91,12 +110,17 @@ async def remove_connection(
     return result.scalar_one_or_none() is not None
 
 
-async def end_connection_everywhere(session: AsyncSession, connection_id: UUID) -> None:
-    await session.execute(
+async def end_connection_everywhere(
+    session: AsyncSession,
+    connection_id: UUID,
+) -> Connection | None:
+    result = await session.execute(
         update(Connection)
         .where(Connection.id == connection_id, Connection.removed_at.is_(None))
         .values(removed_at=func.now())
+        .returning(Connection)
     )
+    return result.scalar_one_or_none()
 
 
 async def get_by_key_hash_everywhere(session: AsyncSession, key_hash: str) -> Connection | None:
