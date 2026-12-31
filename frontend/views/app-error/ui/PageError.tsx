@@ -1,5 +1,6 @@
 'use client';
 
+import { useReportError } from '@/shared/lib/report-error';
 import { PanelButton } from '@/shared/ui/action/PanelButton';
 import { EmptyState } from '@/shared/ui/layout/EmptyState';
 import { PageBody, SiteHeader } from '@/widgets/app-shell';
@@ -11,6 +12,8 @@ export function PageError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  useReportError(error);
+
   return (
     <>
       <SiteHeader title="Something went wrong" />

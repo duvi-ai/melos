@@ -22,6 +22,8 @@ services:
       BACKEND_URL: http://backend:8000
       PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env}
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      MELOS_VERSION: ${MELOS_VERSION}
+      SENTRY_FRONTEND_DSN: ${SENTRY_FRONTEND_DSN:-}
 
   backend:
     image: &backend-image ghcr.io/duvi-ai/melos-backend:${MELOS_VERSION:?Set MELOS_VERSION in .env}
@@ -47,6 +49,8 @@ services:
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      MELOS_VERSION: ${MELOS_VERSION}
+      SENTRY_BACKEND_DSN: ${SENTRY_BACKEND_DSN:-}
     healthcheck:
       test:
         - CMD

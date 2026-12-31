@@ -46,6 +46,17 @@ One slow call that isn't async stops everyone on that process.
 - **Never log** the text of an update, post, chat, note or prompt, an email address, a key, a token or a link with one inside. Log ids.
 - `error` means someone should look. `warning` means it was handled. A person's typing mistake is neither.
 
+## Errors in Sentry
+
+Off unless whoever runs the server sets a DSN. Then every `logger.error` and every crash is reported, so the level you log with decides who gets woken up.
+
+- `clients/sentry.py` and `frontend/shared/lib/sentry.ts` decide what is sent: the type, the stack, the version, and the request or job id. Everything the SDK can collect about a person is off.
+- **The message of an error is always removed.** Databases, parsers and AI providers quote the text they choked on.
+- An error the backend has answered isn't reported again by the website. Neither is someone closing a page before it has loaded. A provider that is busy is a `warning`.
+- An error boundary calls `useReportError`. It keeps errors that come before Sentry has started.
+- Browsers report to `app/api/errors`, which passes on the report and none of the visitor's headers.
+- A new version of the Next.js SDK that collects something new doesn't compile until someone decides about it. For Python, read its changelog.
+
 ## Dependencies
 
 - A new one needs to be agreed in an issue. Twenty lines of our own often beat a package.

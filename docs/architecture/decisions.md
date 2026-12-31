@@ -200,6 +200,12 @@ Turned down: [Authlib](https://docs.authlib.org/en/latest/). It is a good librar
 
 Anthropic sells no embeddings, so an install with only an Anthropic key would have no search by meaning. [FastEmbed](https://github.com/qdrant/fastembed) needs no GPU and no key.
 
+### Errors go to Sentry, and only errors
+
+Turned down: usage numbers, tracing, replays and logs. Each would send what people do or write to another company, and Melos promises not to. An error is needed to fix Melos, and it can be sent without anyone's text.
+
+The website keeps its source maps, so any install gets readable errors without uploading anything. The code is public already.
+
 ## Open source
 
 ### AGPL-3.0-or-later

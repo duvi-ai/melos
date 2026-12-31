@@ -16,14 +16,14 @@ If people on your team want to connect Claude on the web, the desktop or the pho
 
 ## What leaves your server
 
-The text your agents work with goes to the AI provider you choose, and emails go out through your email server. When a coding agent signs in through the browser, Melos also reads a small file about that agent from its maker's website. Melos sends nothing to us.
+The text your agents work with goes to the AI provider you choose, and emails go out through your email server. When a coding agent signs in through the browser, Melos also reads a small file about that agent from its maker's website. Melos sends nothing to us. If you want to know about errors, you can have them [reported to your own Sentry](#see-errors-in-sentry), which is off until you set it up.
 
 The provider charges you for what the agents write and read. You can see and limit that in your account there. With Ollama, the text stays on your own machines.
 
 ## 1. Get the release
 
 ```bash
-git clone --branch v0.1.10 https://github.com/duvi-ai/melos.git
+git clone --branch v1.0.0 https://github.com/duvi-ai/melos.git
 cd melos
 cp .env.example .env
 ```
@@ -34,7 +34,7 @@ Everything you can configure lives in this one file, and a comment above each li
 
 | Name                               | What to put                                                 |
 | ---------------------------------- | ----------------------------------------------------------- |
-| `MELOS_VERSION`                    | `0.1.10`                                                    |
+| `MELOS_VERSION`                    | `1.0.0`                                                     |
 | `PUBLIC_URL`                       | `https://melos.example.com`, without a slash at the end     |
 | `SECRET_KEY`, `POSTGRES_PASSWORD`  | Run `openssl rand -hex 32` once for each                    |
 | `SMTP_HOST` and the lines below it | From your email provider                                    |
@@ -141,11 +141,11 @@ Try this once before you need it.
 
 ## Update
 
-Read the [changelog](https://github.com/duvi-ai/melos/blob/main/CHANGELOG.md) and make a backup before you begin. Then fetch the new release, writing its version in place of `0.1.10`:
+Read the [changelog](https://github.com/duvi-ai/melos/blob/main/CHANGELOG.md) and make a backup before you begin. Then fetch the new release, writing its version in place of `1.0.0`:
 
 ```bash
 git fetch --tags
-git checkout v0.1.10
+git checkout v1.0.0
 ```
 
 Change `MELOS_VERSION` in `.env` to the same version, and start it:
@@ -167,6 +167,21 @@ The last line is easy to forget. Melos has a small proxy of its own, and it only
 | Something else           | `docker compose ps`, then `docker compose logs backend worker`                      |
 
 If none of this helps, [open an issue](https://github.com/duvi-ai/melos/issues/new/choose) and we will look at it with you. Please remove any keys and addresses from the log before you paste it.
+
+## See errors in Sentry
+
+You can skip this. With [Sentry](https://sentry.io), an error reaches you before someone has to tell you about it. Make two projects there, one for Python and one for Next.js, and put their DSNs in `.env`:
+
+```bash
+SENTRY_BACKEND_DSN=https://...
+SENTRY_FRONTEND_DSN=https://...
+```
+
+Then run `docker compose up -d --wait`. Each one works without the other, and an empty one sends nothing.
+
+Sentry gets the kind of error, where in the code it happened, the version of Melos, and the id of the request or job, which you can look up in your own log. It does **not** get the message of the error, because that can quote what someone wrote. It also gets no updates, posts, chats, prompts, names, email addresses, cookies or page addresses, and nothing about how people use Melos. Browsers send their errors to your server, which passes them on, so Sentry never sees anyone's IP address.
+
+To show the original code of an error on the website, Sentry reads two kinds of file from your public address, the scripts and their source maps. On a private network it can't, and you see the shortened code instead.
 
 ## If you change it
 

@@ -8,7 +8,7 @@ from starlette.routing import Route
 from app.auth.router import router as auth_router
 from app.bell.router import router as bell_router
 from app.chat.router import router as chat_router
-from app.clients import redis
+from app.clients import redis, sentry
 from app.comments.router import router as comments_router
 from app.database import engine
 from app.errors import install_error_handlers
@@ -30,6 +30,7 @@ from app.updates.router import router as updates_router
 from app.users.router import router as users_router
 
 logging.basicConfig(level=logging.INFO)
+sentry.start("api")
 registry.load_handlers()
 
 

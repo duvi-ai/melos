@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     embedding_model: str = Field(default=DEFAULT_EMBEDDING_MODEL, pattern=r"^(local|openai):\S+$")
     embedding_api_key: str = ""
     embedding_base_url: str = Field(default="", pattern=r"^(https?://\S+)?$")
+    sentry_backend_dsn: str = Field(default="", pattern=r"^(https?://\S+@\S+/\d+)?$")
+    melos_version: str = ""
 
     @field_validator("redis_url")
     @classmethod
@@ -68,6 +70,14 @@ class Settings(BaseSettings):
     @property
     def mcp_url(self) -> str:
         return f"{self.public_url}/mcp"
+
+    @property
+    def release(self) -> str | None:
+        return f"melos@{self.melos_version}" if self.melos_version else None
+
+    @property
+    def environment(self) -> str:
+        return "production" if self.melos_version else "development"
 
     @model_validator(mode="after")
     def check_smtp_sign_in(self) -> Self:
