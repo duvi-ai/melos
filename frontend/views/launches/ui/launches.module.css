@@ -1,0 +1,47 @@
+.people {
+  display: flex;
+}
+
+.people > * + * {
+  margin-left: calc(var(--space-1) * -1);
+}
+
+.people > * {
+  box-shadow: 0 0 0 var(--border-emphasis-width) var(--color-bg-raised);
+}
+
+.day {
+  min-width: 5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.whole {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.menu {
+  position: relative;
+}
+
+.found {
+  min-height: 14rem;
+}
+
+.none {
+  padding-block: var(--space-4);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  color: var(--color-text-muted);
+}
+
+@container workspace (max-width: 36rem) {
+  .people {
+    display: none;
+  }
+
+  .day {
+    min-width: 0;
+  }
+}

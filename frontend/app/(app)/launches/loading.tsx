@@ -1,1 +1,1 @@
-export { default } from './page';
+export { LaunchesSkeleton as default } from '@/views/launches';

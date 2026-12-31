@@ -19,6 +19,7 @@ const KINDS = [
   'member',
   'update',
   'post',
+  'launch',
   'comment',
   'note',
   'message',

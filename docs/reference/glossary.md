@@ -17,6 +17,7 @@ One name for one thing, in the code, the API, the screens and these pages.
 | **Headline, detail** | The two parts of an update                                                   | Title, body                                 |
 | **Post**             | A LinkedIn post, from planned to posted                                      | Draft (unless it isn't posted yet), article |
 | **Topic, angle**     | What a post is about, and what makes this one different                      |                                             |
+| **Launch, part**     | One announcement told by several people, and the post one of them tells      | Campaign, announcement                      |
 | **Version**          | One saved text of a post                                                     | Revision                                    |
 | **Comment, reply**   | Advice on a post, and an answer under it                                     | Thread, note                                |
 | **Done**             | The author has dealt with a comment. It can be opened again                  | Resolved, closed                            |

@@ -59,7 +59,8 @@ async def _check_woken(session: AsyncSession, work: Work, given: Plan) -> None:
         if not planning.is_movable(opened.post):
             raise AppError(
                 "NOT_ASKED",
-                "They wrote in this post or chose its day themselves, so it stays where it is.",
+                "They wrote in this post, chose its day themselves or have it for a launch, "
+                "so it stays where it is.",
                 403,
             )
         return

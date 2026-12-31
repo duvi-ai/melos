@@ -12,7 +12,7 @@ from app.agent.texts import mark_material, read_prompt, read_skill
 from app.agent.tools import Unheard, Work
 from app.agent.tools.look_up import LOOK_UP
 from app.agent.tools.save_draft import Handed, offer_save_draft
-from app.agent.views import describe_day, describe_update
+from app.agent.views import describe_day, describe_update, write_launch
 from app.chat import service_actions as actions
 from app.chat.models import AgentAction
 from app.clients import model
@@ -39,6 +39,7 @@ class Brief:
     author: str
     told: str
     voice: str
+    launch: str
     based_on: Seen | None
     zone: ZoneInfo
 
@@ -97,6 +98,7 @@ async def _build(
     post = opened.post
     about = _write_about(post.topic, post.angle, post.day, datetime.now(zone).date())
     before = opened.version.text if opened.version else ""
+    launch = await write_launch(session, work.organization_id, post)
     known = join(
         [
             f"# Your guide\n\n{read_skill('writing')}",
@@ -109,6 +111,7 @@ async def _build(
         [
             f"# The post to write\n\n{about}",
             told,
+            mark_material("the launch it is a part of", launch) if launch else "",
             mark_material(
                 "the updates behind it",
                 "\n".join(describe_update(row, zone) for row in rows)
@@ -123,6 +126,7 @@ async def _build(
         person.name,
         told,
         voice,
+        launch,
         versions.see(opened.version),
         zone,
     )
@@ -132,7 +136,10 @@ async def _list_facts(work: Work, brief: Brief, update_ids: list[UUID]) -> str:
     async with transaction() as session:
         rows = await updates.list_by_ids(session, work.organization_id, update_ids)
         person = await write_person(session, work, brief.author)
-    return join([brief.told, "\n".join(describe_update(row, brief.zone) for row in rows), person])
+    launch = f"The launch it is a part of:\n{brief.launch}" if brief.launch else ""
+    return join(
+        [brief.told, launch, "\n".join(describe_update(row, brief.zone) for row in rows), person]
+    )
 
 
 def _write_fix(problems: list[Problem], findings: list[Finding]) -> FromPerson:
@@ -211,6 +218,7 @@ async def write(work: Work, post_id: UUID, token: str, *, answered: str | None) 
                     *owner,
                     post_id,
                     handed.text,
+                    topic=handed.topic,
                     update_ids=[row[0].id for row in known],
                     based_on=brief.based_on,
                     question=question,

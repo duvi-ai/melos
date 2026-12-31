@@ -7,6 +7,8 @@ What changed in each release, for people who run Melos. A new major version mean
 - **Calendar shows who posts what, and when.** One column for each day, with the person, the topic and the status, for any week. Drag a post of yours to another day, or use "Move to" in its menu, which also works on a phone and with the keyboard. Everyone else sees it move at once.
 - **The map of updates shows more of how work hangs together.** Thin lines join updates that are close to each other, and small dots show what comes after them. Pressing one walks there, and those still close stay where they were. Long text scrolls inside the card.
 - **Ask Melos in a comment.** Write `@melos` and what you want in a comment on your own post, such as "@melos handle all of these". It changes the post once, answers under the comments, and one Undo takes it back. When it needs something only you know, it asks, and you just reply.
+- **Launches: one announcement told by several people.** A lead, an admin or the owner gives a launch a name, a day and what is true about it. Melos gives everyone who worked on it a different part and writes the drafts, spread over the following days. Change the facts or the day, and the posts follow. A post its author has edited is never overwritten.
+- History shows who planned or moved a post, when it wasn't its author.
 - On phones, the buttons of a comment no longer cover its words.
 
 ## 0.1.5

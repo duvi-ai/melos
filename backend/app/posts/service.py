@@ -219,13 +219,15 @@ async def _tell_booked(session: AsyncSession, post: Post, day: date | None) -> N
         )
 
 
-async def record_move(session: AsyncSession, post: Post, day: date | None) -> None:
+async def record_move(
+    session: AsyncSession, post: Post, day: date | None, *, by: UUID | None = None
+) -> None:
     if day is not None:
         await _check_day(session, post.user_id, day)
     await add_event(
         session,
         post,
-        post.user_id,
+        by or post.user_id,
         "moved",
         from_day=post.day.isoformat() if post.day else None,
         to_day=day.isoformat() if day else None,
@@ -252,6 +254,8 @@ async def create(
     day: date | None = None,
     day_reason: str = "",
     update_ids: Sequence[UUID] = (),
+    launch_id: UUID | None = None,
+    by: UUID | None = None,
 ) -> OpenPost:
     if day is not None:
         await _check_day(session, user_id, day)
@@ -265,11 +269,13 @@ async def create(
         day=day,
         day_reason=day_reason,
         feature_id=await _choose_feature(session, organization_id, used),
+        launch_id=launch_id,
     )
     if used:
         await posts_repo.add_updates(session, organization_id, post.id, used)
     await posts_repo.save_words(session, organization_id, post.id, topic=topic, text="")
-    await add_event(session, post, user_id, "planned", to_day=day.isoformat() if day else None)
+    to_day = day.isoformat() if day else None
+    await add_event(session, post, by or user_id, "planned", to_day=to_day)
     await _tell_booked(session, post, day)
     events.tell_organization(session, organization_id, "post", post.id)
     return await get(session, organization_id, user_id, post.id)

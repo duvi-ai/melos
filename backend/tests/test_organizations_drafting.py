@@ -221,6 +221,7 @@ async def test_a_draft_never_replaces_what_the_person_typed(client: AsyncClient)
             user_id,
             post_id,
             "From Melos.",
+            topic="",
             update_ids=[],
             based_on=seen,
             question=None,

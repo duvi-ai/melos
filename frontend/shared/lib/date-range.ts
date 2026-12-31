@@ -1,4 +1,10 @@
-import { calendarDay, dateLabel, startOfDay, zonedTime } from './calendar';
+import {
+  calendarDay,
+  dateLabel,
+  dayLabel,
+  startOfDay,
+  zonedTime,
+} from './calendar';
 
 export type DateRange = {
   from: string;
@@ -168,6 +174,13 @@ export function longDayLabel(key: string): string {
     month: 'long',
     timeZone: 'UTC',
   });
+}
+
+export function shortDayLabel(key: string, today: string): string {
+  return dayLabel(
+    zonedTime(dateOfKey(key), 'UTC'),
+    zonedTime(dateOfKey(today), 'UTC'),
+  );
 }
 
 export function spanLabel({ from, to }: DateRange): string {

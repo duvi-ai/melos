@@ -9,12 +9,14 @@ export function PostStatus({
   author?: string | null;
 }) {
   return (
-    <span
-      className={styles.status}
-      data-state={post.is_writing ? 'writing' : post.state}
-    >
+    <>
       {author && `${author}, `}
-      {post.is_writing ? 'Being written' : POST_STATE_LABELS[post.state]}
-    </span>
+      <span
+        className={styles.status}
+        data-state={post.is_writing ? 'writing' : post.state}
+      >
+        {post.is_writing ? 'Being written' : POST_STATE_LABELS[post.state]}
+      </span>
+    </>
   );
 }

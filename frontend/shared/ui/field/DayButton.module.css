@@ -1,0 +1,29 @@
+.wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.day {
+  min-height: var(--layout-control-height-small);
+  margin-left: calc(var(--space-2) * -1);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.day:hover {
+  background: var(--color-state-hover);
+}
+
+.framed {
+  composes: control from './field.module.css';
+  text-align: left;
+  cursor: pointer;
+}

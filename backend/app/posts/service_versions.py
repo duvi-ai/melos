@@ -13,6 +13,7 @@ from app.posts import repository_versions as versions_repo
 from app.posts import service as posts
 from app.posts.models import EventKind, Maker, Post, PostEvent, PostVersion
 from app.posts.service import OpenPost
+from app.users.models import User
 
 EMBED_KIND = "search.embed_post"
 EMBED_AFTER = timedelta(minutes=1)
@@ -36,7 +37,7 @@ class HistoryEntry:
     request: str | None = None
     based_on: int | None = None
     is_restored: bool = False
-    user_id: UUID | None = None
+    person: User | None = None
     from_day: date | None = None
     to_day: date | None = None
 
@@ -218,7 +219,9 @@ def _to_day(value: str | None) -> date | None:
     return date.fromisoformat(value) if value else None
 
 
-def _to_entry(row: PostVersion | PostEvent, texts: dict[int, str]) -> HistoryEntry:
+def _to_entry(
+    row: PostVersion | PostEvent, texts: dict[int, str], people: dict[UUID, User]
+) -> HistoryEntry:
     if isinstance(row, PostVersion):
         return HistoryEntry(
             id=row.id,
@@ -236,7 +239,7 @@ def _to_entry(row: PostVersion | PostEvent, texts: dict[int, str]) -> HistoryEnt
         kind=row.kind,
         created_at=row.created_at,
         version_number=row.detail["version"],
-        user_id=row.user_id,
+        person=people.get(row.user_id) if row.user_id else None,
         from_day=_to_day(row.detail.get("from_day")),
         to_day=_to_day(row.detail.get("to_day")),
     )
@@ -264,4 +267,5 @@ async def list_history(
     )
     sources = [row.based_on for row in rows if isinstance(row, PostVersion) and row.based_on]
     texts = await versions_repo.list_texts(session, organization_id, post_id, sources)
-    return cut_page([_to_entry(row, texts) for row in rows], limit, lambda entry: entry.id)
+    people = await versions_repo.list_people(session, organization_id, post_id)
+    return cut_page([_to_entry(row, texts, people) for row in rows], limit, lambda entry: entry.id)

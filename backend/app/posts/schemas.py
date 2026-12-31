@@ -105,7 +105,7 @@ class HistoryEntryOut(Out):
     request: str | None
     based_on: int | None
     is_restored: bool
-    user_id: UUID | None
+    person: PersonOut | None
     from_day: date | None
     to_day: date | None
 

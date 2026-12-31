@@ -31,5 +31,6 @@ def require(role: Role) -> Callable[[Membership], Coroutine[Any, Any, Membership
     return check
 
 
+LeadMember = Annotated[Membership, Depends(require(Role.LEAD))]
 AdminMember = Annotated[Membership, Depends(require(Role.ADMIN))]
 OwnerMember = Annotated[Membership, Depends(require(Role.OWNER))]

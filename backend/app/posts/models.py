@@ -31,6 +31,7 @@ class Post(Timestamped, Base):
     __table_args__ = (
         unique_in_organization("posts"),
         link_in_organization("posts", "feature_id", "features", ondelete="SET NULL"),
+        link_in_organization("posts", "launch_id", "launches", ondelete="SET NULL"),
         link_in_organization(
             "posts", "version_id", "post_versions", ondelete="SET NULL", use_alter=True
         ),
@@ -60,6 +61,7 @@ class Post(Timestamped, Base):
         ),
         Index("ix_posts_version", "version_id"),
         Index("ix_posts_feature", "feature_id"),
+        Index("ix_posts_launch", "launch_id", postgresql_where=text("launch_id IS NOT NULL")),
         Index(
             "ix_posts_org_unembedded",
             "organization_id",
@@ -76,6 +78,7 @@ class Post(Timestamped, Base):
         nullable=False,
     )
     feature_id: Mapped[UUID | None]
+    launch_id: Mapped[UUID | None]
     topic: Mapped[str] = mapped_column(Text, server_default=text("''"), nullable=False)
     angle: Mapped[str] = mapped_column(Text, server_default=text("''"), nullable=False)
     day: Mapped[date | None]
