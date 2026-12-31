@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 
-import { membersPath, type MemberPage } from '@/entities/member';
 import { apiFetch } from '@/shared/api/browser';
 import type { FilterGroup } from '@/shared/ui/action/FilterMenu';
+import { membersPath } from '../api/path';
+import type { MemberPage } from './types';
 
 const SETTLE_MS = 200;
 const FEW_PEOPLE = 5;

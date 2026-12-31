@@ -13,6 +13,7 @@ const POST_SHOWS = ['all', 'deleted'] as const;
 export type PostFilters = {
   query: string | null;
   personId: string | null;
+  teamId: string | null;
   show: (typeof POST_SHOWS)[number] | null;
   days: DateRange | null;
 };
@@ -28,6 +29,7 @@ export function readPostFilters(
   return {
     query,
     personId: search.who === 'everyone' ? null : personId,
+    teamId: null,
     show,
     days: query || show ? null : { from, to: shiftDays(from, DAYS_SHOWN - 1) },
   };

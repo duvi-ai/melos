@@ -59,7 +59,7 @@ Only the author changes a post. Everyone in the organization reads it and commen
 
 | Route                                                                 | Does                                                                                                                                |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `GET O/posts?from=&to=&user_id=&team_id=`                             | Everything planned in those days, at most 6 weeks, all at once. For Write and Calendar                                              |
+| `GET O/posts?from=&to=&user_id=&team_id=`                             | Everything planned in those days, at most 6 weeks, all at once, each with its open `comment_count`. For Write and Calendar          |
 | `GET O/posts?query=&user_id=&state=`                                  | The list of all posts, newest first by `created_at`, in pages. With `query`, the best 20. `state=deleted` for your own deleted ones |
 | `POST O/posts`                                                        | An empty one, or one with a topic, a day and up to 25 `update_ids` it is written from                                               |
 | `GET O/posts/{post_id}`, `PATCH`, `DELETE`                            | `PATCH` changes the topic or the day                                                                                                |

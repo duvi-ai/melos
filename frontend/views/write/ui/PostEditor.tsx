@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 
 import type { ThreadPage } from '@/entities/comment';
 import {
+  movePost,
   postPath,
   topicOf,
   type HistoryPage,
@@ -170,9 +171,7 @@ export function PostEditor({
   }
 
   const move = (day: string) =>
-    actions.act(() =>
-      apiFetch(path, { method: 'PATCH', body: JSON.stringify({ day }) }),
-    );
+    actions.act(() => movePost(organizationId, post.id, day));
 
   if (other)
     return (

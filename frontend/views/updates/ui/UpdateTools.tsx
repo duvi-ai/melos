@@ -1,17 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-
 import type { Feature } from '@/entities/feature';
-import type { MemberPage } from '@/entities/member';
+import { usePeopleGroup, type MemberPage } from '@/entities/member';
 import { UPDATE_DAYS, type UpdateFilters } from '@/entities/update';
 import { DATE_RANGE_PRESET_LABELS } from '@/shared/lib/date-range';
 import type { SearchChange } from '@/shared/lib/search-param';
 import { FilterMenu } from '@/shared/ui/action/FilterMenu';
+import { useNamedOptions } from '@/shared/ui/action/use-named-options';
 import { SearchField } from '@/shared/ui/data/SearchField';
-import { usePeopleGroup } from '../model/use-people-group';
-
-const FEW_FEATURES = 5;
 
 export function UpdateTools({
   organizationId,
@@ -29,12 +25,10 @@ export function UpdateTools({
   onChange: (change: SearchChange) => void;
 }) {
   const people = usePeopleGroup(organizationId, personId, members);
-  const [featureText, setFeatureText] = useState('');
-  const wanted = featureText.trim().toLowerCase();
-  const named = features
-    .filter(({ name }) => name.toLowerCase().includes(wanted))
-    .slice(0, FEW_FEATURES)
-    .map(({ id, name }) => ({ value: id, label: name }));
+  const named = useNamedOptions(features, {
+    all: 'All features',
+    find: 'Find a feature',
+  });
 
   return (
     <>
@@ -63,17 +57,7 @@ export function UpdateTools({
           {
             label: 'Feature',
             value: filters.featureId ?? '',
-            options: wanted
-              ? named
-              : [{ value: '', label: 'All features' }, ...named],
-            find:
-              features.length > FEW_FEATURES
-                ? {
-                    label: 'Find a feature',
-                    text: featureText,
-                    onChange: setFeatureText,
-                  }
-                : undefined,
+            ...named,
             onPick: (value) => onChange({ feature: value || null }),
           },
         ]}

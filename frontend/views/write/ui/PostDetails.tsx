@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import type { Post } from '@/entities/post';
 import { longDayLabel } from '@/shared/lib/date-range';
 import { useRequest } from '@/shared/lib/use-request';
+import { DayPicker } from '@/shared/ui/field/DayPicker';
 import styles from './side.module.css';
 
 export function PostDetails({
@@ -22,8 +23,8 @@ export function PostDetails({
   const label = post.day ? longDayLabel(post.day) : 'No day';
 
   function move(day: string) {
-    if (!onMove || day < today || day === post.day) return;
-    void run(() => onMove(day), 'Unable to move this post. Try again.');
+    if (onMove)
+      void run(() => onMove(day), 'Unable to move this post. Try again.');
   }
 
   return (
@@ -31,7 +32,7 @@ export function PostDetails({
       <div className={styles.property}>
         <span className={styles.label}>Day</span>
         {onMove && post.state !== 'posted' ? (
-          <>
+          <span className={styles.dayValue}>
             <button
               type="button"
               className={styles.day}
@@ -41,17 +42,8 @@ export function PostDetails({
             >
               {label}
             </button>
-            <input
-              ref={input}
-              className={styles.picker}
-              type="date"
-              tabIndex={-1}
-              aria-hidden="true"
-              min={today}
-              value={post.day ?? ''}
-              onChange={(event) => move(event.target.value)}
-            />
-          </>
+            <DayPicker ref={input} value={post.day} min={today} onPick={move} />
+          </span>
         ) : (
           <span>{label}</span>
         )}

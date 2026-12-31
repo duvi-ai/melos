@@ -114,6 +114,8 @@ Hover and press change the colour, never the size or place.
 
 **The list on Write** shows last week and the five after it, by week. Search and one filter button stand on top of it: planned, all or deleted posts, and yours or everyone's. A row is the topic with its day at the end of the line, and the state under it. A long topic is cut, never wrapped, so every row has the same height. One line runs under the tops of all three columns, and their texts start where the page's title starts. An empty list says so once. On a narrow screen the list and the post are two pages, with back in the header.
 
+**The calendar** is one week: a column for each day from Monday to Friday, and a weekend day only when something is on it. A card is the person, the topic, the status and the open comments. Your own come first in each day, then eight at most and a count that opens the rest. Only your own posts that aren't posted yet can be dragged or have a menu. A move shows after it is saved, and a reason stands in the card when it fails. A day from today on without a post of yours ends with "New post". The week, the person and the team live in the address, and in another week "Today" stands above the columns. In a narrow window the days stand under each other, and it opens at today.
+
 **Settings pages** (Profile, Connections, People, Settings) are one centred column, 768 wide. A group is a heading, at most one line under it, and one card. Adding something is the card's last row.
 
 - **What you type there saves by itself** when you leave the field, with a quiet "Saved" beside its name. Only a dialog has a Save button. If it can't be saved, the text stays and the reason stands under the field.

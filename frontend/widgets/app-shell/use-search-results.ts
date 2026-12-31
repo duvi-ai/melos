@@ -38,6 +38,7 @@ async function searchAll(
       postsPath(organizationId, {
         query,
         personId: null,
+        teamId: null,
         show: null,
         days: null,
       }),

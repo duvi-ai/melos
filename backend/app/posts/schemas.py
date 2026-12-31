@@ -63,6 +63,7 @@ class PostRowOut(Out):
     day: date | None
     state: PostState
     is_writing: bool
+    comment_count: int
     posted_at: datetime | None
     created_at: datetime
 

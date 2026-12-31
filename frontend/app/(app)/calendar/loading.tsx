@@ -1,1 +1,1 @@
-export { default } from './page';
+export { CalendarSkeleton as default } from '@/views/calendar';

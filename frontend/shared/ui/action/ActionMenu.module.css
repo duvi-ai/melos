@@ -10,7 +10,8 @@
 
 .menu {
   composes: panel from '../overlay/anchored.module.css';
-  width: 11rem;
+  width: max-content;
+  min-width: 11rem;
   padding: var(--space-1);
 }
 
