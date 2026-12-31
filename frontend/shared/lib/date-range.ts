@@ -61,9 +61,11 @@ function timeOf(key: string): number {
   return Date.parse(`${key}T00:00:00.000Z`);
 }
 
-function isDayKey(value: string | null): value is string {
+export function isDayKey(value: unknown): value is string {
   return (
-    value !== null && DAY_KEY.test(value) && keyOf(timeOf(value)) === value
+    typeof value === 'string' &&
+    DAY_KEY.test(value) &&
+    keyOf(timeOf(value)) === value
   );
 }
 
@@ -171,9 +173,25 @@ export function longDayLabel(key: string): string {
 export function spanLabel({ from, to }: DateRange): string {
   if (from === to) return dayLabelOf(from);
   const [start, end] = [dayLabelOf(from), dayLabelOf(to)];
-  return from.slice(0, 4) === to.slice(0, 4)
-    ? `${start.slice(0, start.lastIndexOf(' '))} to ${end}`
-    : `${start} to ${end}`;
+  const isSame = (characters: number) =>
+    from.slice(0, characters) === to.slice(0, characters);
+  const words = isSame(7) ? 1 : isSame(4) ? 2 : 3;
+  return `${start.split(' ').slice(0, words).join(' ')} to ${end}`;
+}
+
+export function weekLabel(start: string, today: string): string {
+  const current = startOfWeek(today);
+  if (start === current) return 'This week';
+  if (start === shiftDays(current, 7)) return 'Next week';
+  if (start === shiftDays(current, -7)) return 'Last week';
+  return shortRangeLabel({ from: start, to: shiftDays(start, 6) }, today);
+}
+
+export function dayInWeekLabel(key: string, today: string): string {
+  const date = dateOfKey(key);
+  const name = (style: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString('en-GB', { ...style, timeZone: 'UTC' });
+  return `${key === today ? 'Today' : name({ weekday: 'long' })}, ${name({ day: 'numeric', month: 'short' })}`;
 }
 
 export function rangeLabel(range: DateRange, today: string): string {

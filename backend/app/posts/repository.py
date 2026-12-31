@@ -20,6 +20,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.comments.models import Comment
 from app.features.models import Feature
 from app.organizations.models import Membership
 from app.posts.models import Post, PostState, PostUpdate, PostVersion
@@ -241,6 +242,22 @@ async def list_by_ids(
         _select_rows(Post.organization_id == organization_id, Post.id.in_(post_ids))
     )
     return _to_rows(result)
+
+
+async def count_threads(
+    session: AsyncSession, organization_id: UUID, post_ids: Sequence[UUID]
+) -> dict[UUID, int]:
+    result = await session.execute(
+        select(Comment.post_id, func.count())
+        .where(
+            Comment.organization_id == organization_id,
+            Comment.post_id.in_(post_ids),
+            Comment.parent_id.is_(None),
+            Comment.done_at.is_(None),
+        )
+        .group_by(Comment.post_id)
+    )
+    return {row[0]: row[1] for row in result.all()}
 
 
 async def save_words(

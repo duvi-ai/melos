@@ -33,6 +33,7 @@ class OpenPost:
     version: PostVersion | None
     updates: list[Update]
     is_writing: bool
+    comment_count: int
 
 
 def count_characters(text: str) -> int:
@@ -125,6 +126,13 @@ async def list_writing(
     return {keys[key] for key in active}
 
 
+async def count_comments(
+    session: AsyncSession, organization_id: UUID, post_ids: Sequence[UUID]
+) -> dict[UUID, int]:
+    counts = await posts_repo.count_threads(session, organization_id, post_ids) if post_ids else {}
+    return {post_id: counts.get(post_id, 0) for post_id in post_ids}
+
+
 async def add_updates(
     session: AsyncSession, organization_id: UUID, post_id: UUID, update_ids: Sequence[UUID]
 ) -> None:
@@ -151,6 +159,7 @@ async def get(
         version=await get_version(session, organization_id, post),
         updates=await posts_repo.list_updates(session, organization_id, post_id),
         is_writing=post_id in await list_writing(session, organization_id, [post_id]),
+        comment_count=(await count_comments(session, organization_id, [post_id]))[post_id],
     )
 
 

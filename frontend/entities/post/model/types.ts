@@ -10,6 +10,7 @@ export type PostRow = {
   day: string | null;
   state: PostState;
   is_writing: boolean;
+  comment_count: number;
   posted_at: string | null;
   created_at: string;
 };

@@ -1,24 +1,10 @@
 import type { Feature } from '@/entities/feature';
-import type { MemberPage } from '@/entities/member';
+import { personLabel, type MemberPage } from '@/entities/member';
 import type { UpdateFilters, UpdatePage } from '@/entities/update';
 import { DATE_RANGE_PRESET_LABELS } from '@/shared/lib/date-range';
 import type { SearchChange } from '@/shared/lib/search-param';
 import { FilterTags } from '@/shared/ui/data/FilterTags';
 import styles from './updates.module.css';
-
-function personLabel(
-  id: string,
-  personId: string,
-  { members }: MemberPage,
-  { updates }: UpdatePage,
-): string {
-  if (id === personId) return 'You';
-  return (
-    members.find(({ user_id }) => user_id === id)?.name ??
-    updates.find(({ person }) => person.id === id)?.person.name ??
-    'One person'
-  );
-}
 
 export function ActiveFilters({
   personId,
@@ -38,7 +24,7 @@ export function ActiveFilters({
   const active = [
     filters.personId && {
       name: 'person',
-      label: personLabel(filters.personId, personId, members, first),
+      label: personLabel(filters.personId, personId, members, first.updates),
     },
     filters.days && {
       name: 'days',

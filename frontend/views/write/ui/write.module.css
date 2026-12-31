@@ -174,19 +174,6 @@
   white-space: nowrap;
   font-size: var(--font-size-meta);
   line-height: var(--line-height-meta);
-  color: var(--color-text-subtle);
-}
-
-.rowState[data-state='ready'] {
-  color: var(--color-accent-text);
-}
-
-.rowState[data-state='posted'] {
-  color: var(--color-success-text);
-}
-
-.rowState[data-state='question'] {
-  color: var(--color-warning-text);
 }
 
 .top {

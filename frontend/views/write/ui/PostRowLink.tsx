@@ -1,4 +1,4 @@
-import { POST_STATE_LABELS, topicOf, type PostRow } from '@/entities/post';
+import { PostStatus, topicOf, type PostRow } from '@/entities/post';
 import { dayLabel, zonedTime } from '@/shared/lib/calendar';
 import { dateOfKey } from '@/shared/lib/date-range';
 import { InPageLink } from '@/shared/ui/action/InPageLink';
@@ -55,12 +55,8 @@ export function PostRowLink({
         <span className={styles.rowTopic}>{topicOf(post)}</span>
         <PostDay day={post.day} today={today} inWeek={inWeek} />
       </span>
-      <span
-        className={styles.rowState}
-        data-state={post.is_writing ? 'writing' : post.state}
-      >
-        {author && `${author}, `}
-        {post.is_writing ? 'Being written' : POST_STATE_LABELS[post.state]}
+      <span className={styles.rowState}>
+        <PostStatus post={post} author={author} />
       </span>
     </InPageLink>
   );

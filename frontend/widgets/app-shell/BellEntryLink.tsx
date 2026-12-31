@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import type { BellEntry } from '@/entities/bell';
-import { topicOf } from '@/entities/post';
+import { postHref, topicOf } from '@/entities/post';
 import { withSearchParams } from '@/shared/lib/search-param';
 import { MelosFace } from '@/shared/ui/brand/MelosFace';
 import { Avatar } from '@/shared/ui/data/Avatar';
@@ -23,9 +23,7 @@ export function BellEntryLink({
   return (
     <Link
       className={styles.entry}
-      href={withSearchParams('/write', {
-        who: post.is_own ? null : 'everyone',
-        post: post.id,
+      href={withSearchParams(postHref(post.id, post.is_own), {
         tab: entry.thread_id && 'comments',
         comment: entry.thread_id,
       })}

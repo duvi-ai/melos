@@ -1,15 +1,7 @@
 import type { PostRow } from '@/entities/post';
-import { shiftDays, spanLabel, startOfWeek } from '@/shared/lib/date-range';
+import { startOfWeek, weekLabel } from '@/shared/lib/date-range';
 
 export type PostWeek = { start: string; label: string; posts: PostRow[] };
-
-function weekLabel(start: string, today: string): string {
-  const current = startOfWeek(today);
-  if (start === current) return 'This week';
-  if (start === shiftDays(current, 7)) return 'Next week';
-  if (start === shiftDays(current, -7)) return 'Last week';
-  return spanLabel({ from: start, to: shiftDays(start, 6) });
-}
 
 export function byWeek(posts: PostRow[], today: string): PostWeek[] {
   const weeks: PostWeek[] = [];

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 
 import type { Member } from '@/entities/member';
-import { topicOf, type PostRow } from '@/entities/post';
+import { postHref, topicOf, type PostRow } from '@/entities/post';
 import type { Update } from '@/entities/update';
 import { withSearchParams } from '@/shared/lib/search-param';
 import { NAV } from './nav';
@@ -68,10 +68,7 @@ export function postItem(post: PostRow, personId: string): SearchItem {
     kind: 'post',
     label: topicOf(post),
     hint: own ? 'You' : post.person.name,
-    href: withSearchParams('/write', {
-      who: own ? null : 'everyone',
-      post: post.id,
-    }),
+    href: postHref(post.id, own),
   };
 }
 

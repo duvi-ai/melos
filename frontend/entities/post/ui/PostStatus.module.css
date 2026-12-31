@@ -1,0 +1,15 @@
+.status {
+  color: var(--color-text-subtle);
+}
+
+.status[data-state='ready'] {
+  color: var(--color-accent-text);
+}
+
+.status[data-state='posted'] {
+  color: var(--color-success-text);
+}
+
+.status[data-state='question'] {
+  color: var(--color-warning-text);
+}

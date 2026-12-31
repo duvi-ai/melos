@@ -9,7 +9,7 @@ export function postsBase(organizationId: string): string {
 
 export function postsPath(
   organizationId: string,
-  { query, personId, show, days }: PostFilters,
+  { query, personId, teamId, show, days }: PostFilters,
   cursor?: string,
 ): string {
   const search = cursorQuery({
@@ -18,6 +18,7 @@ export function postsPath(
     params: {
       query: query ?? undefined,
       user_id: personId ?? undefined,
+      team_id: teamId ?? undefined,
       state: show === 'deleted' ? show : undefined,
       from: days?.from,
       to: days?.to,

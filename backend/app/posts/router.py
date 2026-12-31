@@ -31,7 +31,7 @@ from app.users.schemas import PersonOut
 router = APIRouter(tags=["posts"])
 
 
-def _row(row: posts.PostRow, *, is_writing: bool) -> dict[str, Any]:
+def _row(row: posts.PostRow, *, is_writing: bool, comment_count: int) -> dict[str, Any]:
     post, person, feature = row
     return {
         "id": post.id,
@@ -41,6 +41,7 @@ def _row(row: posts.PostRow, *, is_writing: bool) -> dict[str, Any]:
         "day": post.day,
         "state": post.state,
         "is_writing": is_writing,
+        "comment_count": comment_count,
         "posted_at": post.posted_at,
         "created_at": post.created_at,
     }
@@ -50,7 +51,11 @@ def _post(opened: posts.OpenPost) -> Data[PostOut]:
     post = opened.post
     return Data(
         data=PostOut(
-            **_row((post, opened.person, opened.feature), is_writing=opened.is_writing),
+            **_row(
+                (post, opened.person, opened.feature),
+                is_writing=opened.is_writing,
+                comment_count=opened.comment_count,
+            ),
             angle=post.angle,
             day_reason=post.day_reason,
             question=post.question,
@@ -85,10 +90,21 @@ async def list_posts(
     rows, has_more, next_offset_id = await search.list_posts(
         session, member.organization_id, question, filters, offset_id=offset_id, limit=limit
     )
-    writing = await posts.list_writing(session, member.organization_id, [row[0].id for row in rows])
+    post_ids = [row[0].id for row in rows]
+    writing = await posts.list_writing(session, member.organization_id, post_ids)
+    counts = await posts.count_comments(session, member.organization_id, post_ids)
     return Data(
         data=PostListOut(
-            posts=[PostRowOut(**_row(row, is_writing=row[0].id in writing)) for row in rows],
+            posts=[
+                PostRowOut(
+                    **_row(
+                        row,
+                        is_writing=row[0].id in writing,
+                        comment_count=counts[row[0].id],
+                    )
+                )
+                for row in rows
+            ],
             has_more=has_more,
             next_offset_id=next_offset_id,
         )

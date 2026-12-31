@@ -2,6 +2,10 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
+## Unreleased
+
+- **Calendar shows who posts what, and when.** One column for each day, with the person, the topic and the status, for any week. Drag a post of yours to another day, or use "Move to" in its menu, which also works on a phone and with the keyboard. Everyone else sees it move at once.
+
 ## 0.1.5
 
 - Open menus stay with their button when the page scrolls or changes width.
