@@ -1,3 +1,7 @@
+---
+description: 'Rules for settings, logs, waiting, scaling and dependencies in Melos.'
+---
+
 # Runtime
 
 ## Settings
@@ -44,7 +48,7 @@ One slow call that isn't async stops everyone on that process.
 
 ## Dependencies
 
-- A new one needs to be named by the task or agreed in an issue. Twenty lines of our own often beat a package.
+- A new one needs to be agreed in an issue. Twenty lines of our own often beat a package.
 - Pin exact versions, and take the newest one that is at least a week old.
 - Check that it is alive, that its licence fits AGPL-3.0, and that it runs on both `amd64` and `arm64`.
 - Commit the lock file with it.

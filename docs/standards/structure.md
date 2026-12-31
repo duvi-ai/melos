@@ -1,3 +1,7 @@
+---
+description: 'Where code goes in the Melos repo, and which part may call which.'
+---
+
 # Structure
 
 Where code goes. `backend/scripts/check_structure.py` and ESLint refuse the wrong place. [Decisions](/architecture/decisions#fastapi-grouped-by-domain) has the projects this shape was compared with.
@@ -34,14 +38,14 @@ backend/
 │   ├── request_id.py   gives each request an id
 │   │
 │   ├── auth/ users/ organizations/ profiles/
-│   ├── features/ updates/ posts/ comments/ launches/ media/
+│   ├── features/ updates/ posts/ comments/ bell/
 │   ├── chat/ notes/ search/ events/ health/
 │   │
 │   ├── agent/          loop, context, checks, prompts, skills, tools, tasks
 │   ├── mcp/            the server and its three tools
 │   ├── oauth/          sign-in for coding agents
 │   ├── jobs/           the queue
-│   └── clients/        everything outside: model, embeddings, mail, storage, web, Redis
+│   └── clients/        everything outside: model, embeddings, mail, web, Redis
 ├── alembic/versions/   0001_extensions.py, 0002_...
 ├── scripts/
 └── tests/
@@ -88,20 +92,19 @@ clients/embeddings/
 
 Only its owner writes to a table.
 
-| Folder                                                   | Tables                                                                          |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `auth/`                                                  | `login_links`, `sessions`                                                       |
-| `users/`                                                 | `users`                                                                         |
-| `organizations/`                                         | `organizations`, `memberships`, `teams`, `invites`                              |
-| `profiles/`                                              | `voice_samples`. For the profile in `memberships` it calls `organizations/`     |
-| `features/`, `updates/`, `notes/`, `media/`, `comments/` | The table of the same name                                                      |
-| `posts/`                                                 | `posts`, `post_versions`, `post_events`, `post_updates`, `post_sources`         |
-| `launches/`                                              | `launches`, `launch_people`                                                     |
-| `chat/`                                                  | `messages`, `agent_actions`                                                     |
-| `search/`                                                | `embedding_model`                                                               |
-| `oauth/`                                                 | `connections`, `oauth_clients`, `oauth_requests`, `oauth_codes`, `oauth_tokens` |
-| `agent/`                                                 | `model_calls`                                                                   |
-| `jobs/`                                                  | `jobs`                                                                          |
+| Folder                                         | Tables                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| `auth/`                                        | `login_links`, `sessions`                                                       |
+| `users/`                                       | `users`                                                                         |
+| `organizations/`                               | `organizations`, `memberships`, `teams`, `invites`                              |
+| `profiles/`                                    | `voice_samples`. For the profile in `memberships` it calls `organizations/`     |
+| `features/`, `updates/`, `notes/`, `comments/` | The table of the same name                                                      |
+| `posts/`                                       | `posts`, `post_versions`, `post_events`, `post_updates`                         |
+| `chat/`                                        | `messages`, `agent_actions`                                                     |
+| `search/`                                      | `embedding_model`                                                               |
+| `oauth/`                                       | `connections`, `oauth_clients`, `oauth_requests`, `oauth_codes`, `oauth_tokens` |
+| `agent/`                                       | `model_calls`                                                                   |
+| `jobs/`                                        | `jobs`                                                                          |
 
 `oauth/`, `agent/` and `jobs/` keep their tables the same way as a domain: `models.py`, `repository.py`, `service.py`.
 
@@ -160,7 +163,7 @@ agent/
 ├── checks.py           checks a text before it is saved
 ├── drafts.py           the draft run
 ├── edits.py            changes a text by finding exact words
-├── readers.py          the fresh reader and the page reader
+├── readers.py          the fresh reader
 ├── wakes.py            what it does when nobody asked: planning, moving, the morning
 ├── tasks.py            the jobs that start all of it
 ├── prompts/*.md        the rules, and one file for each kind of call

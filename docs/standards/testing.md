@@ -1,3 +1,7 @@
+---
+description: 'What gets a test in Melos, and how everything else is proven.'
+---
+
 # Testing
 
 ## Five areas have tests
@@ -32,7 +36,7 @@ DATABASE_URL=postgresql+asyncpg://melos:only-for-this-laptop@localhost:5433/melo
 
 ## Everything else is proven by running it
 
-"Done when" in each task says how. In general:
+"Done when" in the issue says what to show. In general:
 
 1. Start the real stack.
 2. Do what a person would do, and what they would do wrong.

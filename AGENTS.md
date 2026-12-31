@@ -15,12 +15,12 @@ Four promises that no change may break:
 
 ## How to work
 
-1. **Take one task** from `docs/build/`, the lowest number that is not done. Do that task and nothing else.
-2. **Read what the task lists** under "Read first" before writing code.
+1. **Take one issue.** Do that and nothing else. `docs/contributing/roadmap.md` lists the big ones.
+2. **Read the pages about the parts it touches** before writing code, above all "Things that bite" at their end.
 3. **Look at the official docs** of any library you call. The versions here are newer than most models know. Never write a library call from memory.
-4. **Copy the nearest existing code.** `backend/app/health/` shows the shape of a domain.
-5. **Stop and ask** when the task is unclear, contradicts another page, or needs a table, setting, route, tool or dependency that `docs/` does not list. Do not decide it yourself.
-6. **Prove it.** Run every command under "Done when" and paste the real output. "It should work" is not done.
+4. **Copy the nearest existing code.** `backend/app/notes/` shows the shape of a domain.
+5. **Stop and ask** when the issue is unclear, contradicts another page, or needs a table, setting, route, tool or dependency that `docs/` does not list. Do not decide it yourself.
+6. **Prove it.** Do everything under "Done when" in the issue and paste the real output. "It should work" is not done.
 
 ## Non-negotiables
 
@@ -34,7 +34,7 @@ Breaking one gets the change rejected.
 6. **Nothing is kept in memory between requests.** State lives in PostgreSQL. Redis only carries live updates.
 7. **No long dashes** anywhere: code, docs, prompts, commits.
 8. **No dead code.** Delete what nothing uses.
-9. **No extra scope.** No option, setting or fallback that the task did not ask for.
+9. **No extra scope.** No option, setting or fallback that the issue did not ask for.
 10. **One response shape, one error shape.** `{ "data": ... }` and `{ "error": { "code", "message", "rid" } }`.
 11. **Docs change with the code,** in the same pull request.
 12. **Never write a secret** into code, compose files, workflows, docs or an issue.
@@ -45,7 +45,8 @@ Breaking one gets the change rejected.
 
 | For                              | Read                              |
 | -------------------------------- | --------------------------------- |
-| What to build next               | `docs/build/index.md`             |
+| How one request runs through it  | `docs/contributing/tour.md`       |
+| Which files a change touches     | `docs/contributing/recipes.md`    |
 | Where code goes                  | `docs/standards/structure.md`     |
 | Routes, schemas, errors, paging  | `docs/standards/http.md`          |
 | Models, migrations, transactions | `docs/standards/data.md`          |
@@ -66,7 +67,7 @@ Breaking one gets the change rejected.
 | Start everything        | `docker compose -f infrastructure/compose/docker-compose.dev.yml up --build --wait` |
 | Reload code as you save | `docker compose -f infrastructure/compose/docker-compose.dev.yml watch`             |
 | Every check             | `npm run check`                                                                     |
-| Tests                   | `npm test`, with `DATABASE_URL` set as in `docs/getting-started/local-setup.md`     |
+| Tests                   | `npm test`, with `DATABASE_URL` set as in `docs/contributing/local-setup.md`        |
 | Format                  | `npm run format`                                                                    |
 | Docs site               | `npm run docs`, checked with `npm run docs:build`                                   |
 

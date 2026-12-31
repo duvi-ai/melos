@@ -1,3 +1,7 @@
+---
+description: 'What Melos protects and how: sign-in, organizations, addresses, text from others and secrets.'
+---
+
 # Security
 
 Four things must never happen. Everything here serves one of them.
@@ -31,7 +35,7 @@ Four things must never happen. Everything here serves one of them.
 - No token is ever part of a path or a query, because those end up in logs. It is sent in a body.
 - The website's route to the backend refuses a change that another site sent (`Sec-Fetch-Site`). Keep that check first.
 - After signing in, go only to an address on this site, through `safeNext`.
-- At most 5 sign-in links an hour for one address, counted from `login_links`. The proxy limits addresses, and [Self-hosting](/getting-started/self-hosting) says how.
+- At most 5 sign-in links an hour for one address, counted from `login_links`. The proxy limits addresses, and [Self-hosting](/self-hosting/) says how.
 
 ## What every page tells the browser
 
@@ -46,7 +50,7 @@ Set once, for all pages, in `frontend/next.config.ts`.
 
 ## Opening addresses
 
-The page reader and the metadata of an OAuth client fetch an address that someone else chose. Without care, that reaches the server's own network.
+The metadata of an OAuth client comes from an address that someone else chose. Without care, that reaches the server's own network.
 
 `clients/web.py` is the only file that does it:
 
@@ -57,12 +61,10 @@ The page reader and the metadata of an OAuth client fetch an address that someon
 
 ## Text that isn't ours
 
-Updates, comments, web pages and files are written by others. See [the agent's rules](/architecture/agent#text-that-tries-to-give-orders).
+Updates and comments are written by others. See [the agent's rules](/architecture/agent#text-that-tries-to-give-orders).
 
 - No tool can post, email, delete, invite or change a setting, so there is little to win.
 - Show text as text. Markdown never renders raw HTML, and links are `http` or `https` only.
-- An uploaded file is judged by its bytes, not its name. Images are written again by Pillow, which also drops the place a photo was taken. SVG isn't accepted.
-- Files are sent with `X-Content-Type-Options: nosniff`, after a permission check, never from a public address.
 
 ## Secrets
 
@@ -79,3 +81,15 @@ Updates, comments, web pages and files are written by others. See [the agent's r
 ## What we don't do
 
 No scanner looks for secrets inside updates. The tool's description says what not to send, people can delete what they sent, and a person reads every post before it goes out. Don't add one without an agreed issue.
+
+## Things that bite
+
+- **The raw token mustn't be saved,** but the email job needs it, and payloads hold ids only. So the job makes the token: it creates it, saves its hash on the row, and sends it. The job also sets `expires_at`, so an email that was late still has its 15 minutes. If it runs twice, the newer link wins.
+- **Use it in one statement:** `UPDATE login_links SET used_at = now() WHERE token_hash = :h AND used_at IS NULL AND expires_at > now() RETURNING email`.
+- **The answer for an unknown address must be the same,** also in how long it takes. Do the same writes: the job is added either way, and it looks up the address.
+- **Email addresses** are compared in lower case and trimmed. Don't remove dots or `+` parts.
+- **`last_used_at` on every request is a write on every request.** Update it at most once an hour.
+- **"At least one owner" breaks with two at once.** Two owners who remove each other at the same moment both see two owners. Lock the organization's row with `FOR UPDATE` before counting.
+- **An admin can't make an admin,** not even through an invite. Check the invite's role like a change of role.
+- **`next=` can send people anywhere.** Use `safeNext`.
+- **The page to return to is lost** on the way through the email. Asking for a link keeps it in an `httpOnly` cookie for 15 minutes, and signing in reads it.

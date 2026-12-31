@@ -1,3 +1,7 @@
+---
+description: 'The Melos job queue in PostgreSQL: holds, retries, schedules and what to watch for.'
+---
+
 # Jobs
 
 Everything slow is a job: one row in the `jobs` table. A worker takes a row, does it and marks it done. PostgreSQL is the queue, so there is no second service to run, and a job is saved in the same transaction as the change that caused it. A chat message can't exist without its reply being queued.
@@ -83,3 +87,16 @@ On `SIGTERM` a worker takes no more jobs, gets a minute to finish the ones it ha
 When the database is away, a worker keeps looking and goes on once it is back.
 
 Each time a worker has looked for expired holds, about once a second, it touches `/tmp/worker-alive`. The compose files call it unhealthy when that file is over a minute old, so a worker that hangs or can't reach the database shows up in `docker compose ps`. Docker doesn't restart an unhealthy container by itself. Its jobs are safe: the holds run out and another worker takes them.
+
+## Things that bite
+
+- **`SKIP LOCKED` doesn't enforce `lock_key`.** Two workers can take two different rows with the same key at the same moment. A unique partial index on `lock_key` where `state = 'running'` makes a second one impossible, and a conflict means "look again".
+- **Oldest first among the same `lock_key`,** or a person's second message is answered before the first.
+- **The hold needs a token, not a worker's name.** Give each take a new random `held_by`. Finishing and renewing say `WHERE id = :id AND held_by = :token`. No row changed means the hold is lost, and the result is thrown away in the same transaction.
+- **Renewing runs beside the work.** If the handler blocks the event loop, the hold runs out. [Runtime](/standards/runtime#never-block)
+- **`LISTEN` needs its own asyncpg connection,** outside SQLAlchemy's pool, and a new `LISTEN` after it drops.
+- **`NOTIFY` in a transaction arrives after the commit.** That is what we want. Don't send it by hand afterwards.
+- **`except Exception` doesn't catch `CancelledError`.** On stopping, hand the job back in a `finally`, without counting a try.
+- **Use the database's `now()`,** not Python's. Two machines never agree on the time.
+- **Clocks change.** 08:00 can be missing or come twice when summer time starts and ends. Work out the next time with `zoneinfo`, and put the day in the `once_key`, not the hour.
+- **Pushing a job back changes one row.** `push_back` with a `once_key` and `repeats=True` frees the key once the job runs. It never moves past `longest` after the first time, or a busy day would never get its turn.

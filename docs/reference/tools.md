@@ -1,3 +1,7 @@
+---
+description: 'The exact names and inputs of the Melos MCP tools and of its own agent.'
+---
+
 # Tools
 
 The exact names and inputs. Who the caller is comes from the sign-in or the job, so it is never an input. The texts here are a first version. Changing one needs a [try with a real model](/standards/ai#proving-a-change).
@@ -53,21 +57,15 @@ Each line has the day, person, feature, headline and detail. Read only.
 
 ## For Melos's agent
 
-Built in the tasks named here.
+| Tool         | Input                                                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `look_up`    | `what`: `updates`, `posts` or `chat`. Optional: `query`, `person`, `feature`, `since`, `until`, `state`, and `post_id` to read one post whole |
+| `open_skill` | `name`: `planning`, `writing`, `editing` or `launches`                                                                                        |
+| `remember`   | `note`, or `note_id` with a new `note`, or `note_id` with `forget`                                                                            |
+| `write`      | A new post: `topic` and `update_ids`. Or an old one: `post_id`. Optional: `request`, what the person wants from it                            |
+| `edit`       | `post_id`, `changes`: up to 10 of `find` and `replace`, and `summary`: what it did, in a few words, for History and the chat                  |
+| `plan`       | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`. No `reason` when the person chose the day |
 
-| Tool            | Input                                                                                                                                         | Task                     |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `look_up`       | `what`: `updates`, `posts` or `chat`. Optional: `query`, `person`, `feature`, `since`, `until`, `state`, and `post_id` to read one post whole | Now                      |
-| `open_skill`    | `name`: `planning`, `writing`, `editing` or `launches`                                                                                        | Now                      |
-| `remember`      | `note`, or `note_id` with a new `note`, or `note_id` with `forget`                                                                            | Now                      |
-| `write`         | A new post: `topic` and `update_ids`. Or an old one: `post_id`. Optional: `request`, what the person wants from it                            | Now                      |
-| `edit`          | `post_id`, `changes`: up to 10 of `find` and `replace`, and `summary`: what it did, in a few words, for History and the chat                  | Now                      |
-| `plan`          | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`. No `reason` when the person chose the day | Now                      |
-| `search_web`    | `query`                                                                                                                                       | [23](/build/23-web)      |
-| `read_page`     | `url`, `question`                                                                                                                             | [23](/build/23-web)      |
-| `make_graphic`  | `post_id`, `template`, and the words for it                                                                                                   | [24](/build/24-graphics) |
-| `look_at_image` | `media_id`                                                                                                                                    | [24](/build/24-graphics) |
-
-`chat` searches only the person's own. Their notes are always in front of the agent, so there is nothing to look up. `look_up` explains an empty result: which limits were on, and what to try next. A tool is offered only when it can work: without a search setting there is no `search_web`.
+`chat` searches only the person's own. Their notes are always in front of the agent, so there is nothing to look up. `look_up` explains an empty result: which limits were on, and what to try next.
 
 The draft run has `look_up` and `save_draft`, with either `text` and `update_ids`, or `question`. A [wake](/architecture/agent#what-wakes-it) has `look_up`, `plan` and `finish`, with an optional `message`.

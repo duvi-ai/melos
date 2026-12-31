@@ -1,8 +1,12 @@
+---
+description: 'Branches, commits, pull requests and releases in the Melos repo.'
+---
+
 # Git and Releases
 
 ## From an issue to main
 
-1. **An issue** says what and why. Tasks from the [build plan](/build/) use the Task form.
+1. **An issue** says what and why. What is planned is in the [roadmap](/contributing/roadmap).
 2. **A branch** from `main`, named after it: `12-save-updates`.
 3. **A pull request,** titled like a commit: `feat: save updates (#12)`. The template asks what it does, how it was checked and what it doesn't do.
 4. **A review.** GitHub merges nothing without one approval. Only an admin can skip it. Sign-in, MCP, migrations and workflows need a code owner.
@@ -33,7 +37,7 @@ Merging to `main` runs checks. It doesn't deploy, and nobody's server changes.
 
 ## Releases
 
-One version for the whole repo, in the style of [Semantic Versioning](https://semver.org). Until 1.0.0, a new minor version may break something, and the changelog says so.
+One version for the whole repo, in the style of [Semantic Versioning](https://semver.org).
 
 1. A pull request moves "Unreleased" in `CHANGELOG.md` under the new version.
 2. After the merge, a maintainer tags `main`: `v0.2.0`.

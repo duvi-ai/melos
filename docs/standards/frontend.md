@@ -1,3 +1,7 @@
+---
+description: 'How the Melos website is built: layers, shared parts, reading, changing and live updates.'
+---
+
 # Frontend
 
 Next.js 16 App Router, React 19, TypeScript and CSS Modules. No other styling, state or component library.
@@ -33,7 +37,7 @@ Look here before you build anything.
 | `widgets/app-shell`      | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                                                                                                                                              |
 | `widgets/auth-shell`     | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                                                                                                                                           |
 | `features/agent-connect` | `ConnectDialog`, how to connect each coding agent                                                                                                                                                                                                                                   |
-| `features/chat`          | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the frame, with no data behind it yet                                                                                                                                                                                              |
+| `features/chat`          | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the chat at the side of every page                                                                                                                                                                                                 |
 
 If something is nearly right, change it for everyone or ask. Don't copy it.
 
@@ -115,3 +119,13 @@ Everything goes to `/api/backend/...` on the same site. The route there adds the
 - New messages and finished work are announced with `aria-live="polite"`.
 
 More in [Design](./design).
+
+## Things that bite
+
+- **Read the token after `#` in the browser,** then remove it from the address with `history.replaceState`.
+- **A cookie can't be written while a page renders,** only in a Server Action or a route handler. An ended session is cleared in one of those.
+- **Hide what a role can't do, and still let the backend refuse it.** Hiding isn't permission.
+- **A role that changed while the page is open** gives a 403. Show it beside the button.
+- **The live signal has only an id.** Call `revalidate()`, which loads the first page. Ten signals in a second are one request. `coalesce` does that.
+- **Work out the places, don't simulate them.** Each count from one to eight has its own places, in `views/updates/model/map-layout.ts`. The same update looks the same every time.
+- **A circle of eight doesn't fit everywhere.** The container decides by its width and its height, so a low window gets the list too.

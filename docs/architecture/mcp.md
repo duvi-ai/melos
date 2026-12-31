@@ -1,3 +1,7 @@
+---
+description: 'The Melos MCP server and its OAuth sign-in for coding agents.'
+---
+
 # MCP and Sign-in
 
 Coding agents reach Melos over [MCP](https://modelcontextprotocol.io) at one address, `PUBLIC_URL/mcp`. It is part of the backend, so a self-hosted Melos has it without extra setup.
@@ -105,3 +109,26 @@ A metadata document is read again after a day. If the agent's website is down th
 Browser sign-in works with Claude Code 2.1.358 and Codex 0.180.0. Both use metadata documents.
 
 We found no sign that Cursor supports metadata documents, and haven't tried it. Until someone does, Cursor connects with a personal key.
+
+## Things that bite
+
+- **The tool finds who is calling** through `get_access_token()`. Put the connection's id in `subject`. Never add a person or an organization as an input.
+- **Our own "not allowed" must be a `ToolError`,** or the coding agent only sees "Error executing tool". The SDK puts those words and the tool's name before our message too. Turn `AppError` into it in one place, and let everything else stay hidden.
+- **Set `resource` on the `AccessToken`** for personal keys too. `validate_token_resource` refuses a token without it.
+- **Don't mount it at `/`,** as the SDK's page shows. A mount catches everything we don't have, so our 404 loses its shape and `POST /ready` is a 404 instead of a 405. We tried both.
+- **`allowed_hosts` needs the port** in development: `localhost:3000`. A 421 means this.
+- **Never print the key again.** Not in a list, a log or an error.
+- `list_features` and `search_updates` get `read_only_hint=True`, so agents don't ask for permission each time. `send_update` says that it only adds and stays inside Melos: without `destructive_hint=False` and `open_world_hint=False` Codex asks before every update.
+- **Agents send nothing unless the server's instructions ask for it.** We tried without: 0 of 6. With them, Claude Code did the right thing in 21 of 21 steps, a question and a rename among them. Codex doesn't treat them as a rule: 0 of 3, and 3 of 3 with a line in `AGENTS.md`.
+- **The port changes.** Claude Code's [metadata document](https://claude.ai/oauth/claude-code-client-metadata) lists `http://localhost/callback` and then uses `http://localhost:53211/callback`. The SDK compares the whole address and refuses. Extend `OAuthClientInformationFull` and override `validate_redirect_uri`: for `http` on `localhost`, `127.0.0.1` or `[::1]`, ignore the port, as [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252#section-7.3) says. **Everything else must match exactly.**
+- **Scopes.** A metadata document names no scope, and the SDK then allows none. Set `scope="updates"` on every client.
+- **The issuer must be the same text everywhere,** down to the slash at the end. The SDK writes `https://melos.example.com/`. Compare the two `/.well-known` answers.
+- **Revoking is off** unless you pass `RevocationOptions(enabled=True)`, and then `/oauth/revoke` simply isn't there.
+- **`build_metadata` adds `/authorize` to the issuer.** Give it `PUBLIC_URL/oauth` and set `issuer` to `PUBLIC_URL` afterwards.
+- **The SDK's own metadata route is at the wrong place for us** and lacks the metadata document flag. Leave it out, or it answers before ours.
+- **`client_id` in the document must equal its address.** Refuse it otherwise. Refuse an address without a path, and one with a secret in the document.
+- **The Allow page shows the website's name** from the client's id, not only the name it gives itself. Anyone can call themselves "Claude Code".
+- **A code used twice** ends the connection it made. So does an old refresh token. Someone copied it. End it in a transaction that commits, and refuse after that. An error inside undoes the ending.
+- **Swapping a code must be one statement,** like a sign-in link. The SDK loads first and exchanges after, so check again in the exchange.
+- **`POST /connect/{id}` must come from the person who opened it.** The session cookie is `SameSite=Lax`, and it goes through our own proxy route.
+- **No token in a log.** Look at uvicorn's access log for `/oauth/authorize`.

@@ -1,3 +1,7 @@
+---
+description: 'How Melos screens look and behave: logo, order, words, colour and states.'
+---
+
 # Design
 
 How every screen looks and behaves. The values are in `frontend/app/tokens/`, and the parts are in [the kit](./frontend#what-is-already-here).
@@ -8,16 +12,17 @@ Before you design a screen, open the ones that exist. A new one should look like
 
 The logo is an m with a face. It is the agent people work with, so it is friendly and never a robot.
 
-| File                                | For                                              |
-| ----------------------------------- | ------------------------------------------------ |
-| `docs/public/logo.svg`              | The docs, and anything small or printed          |
-| `frontend/app/icon.svg`             | The browser tab and the sign-in pages. Same file |
-| `frontend/app/apple-icon.png`       | A phone's home screen                            |
-| `backend/app/clients/mail/logo.png` | The top of an email                              |
-| `docs/public/logo-3d.png`           | The README, the docs' first page, announcements  |
-| `docs/public/social.png`            | The picture under a shared link                  |
-| `docs/brand/melos.blend`            | The source of the 3D one, for Blender            |
-| `docs/brand/film.gif`               | The short film at the top of the README          |
+| File                                | For                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `docs/public/logo.svg`              | The docs, and anything small or printed                              |
+| `frontend/app/icon.svg`             | The browser tab and the sign-in pages. Same file                     |
+| `frontend/app/apple-icon.png`       | A phone's home screen                                                |
+| `backend/app/clients/mail/logo.png` | The top of an email                                                  |
+| `docs/public/logo-3d.png`           | The README, the docs' first page, announcements                      |
+| `docs/public/social.png`            | The picture under a shared link                                      |
+| `docs/brand/melos.blend`            | The source of the 3D one, for Blender                                |
+| `docs/brand/film.gif`               | The short film in the README                                         |
+| `docs/public/screens/`              | Pictures of the app for the README and the docs, with made-up people |
 
 - The blue is `#1069cf`, and the face is white. On that blue, swap them.
 - Use the 3D one only at 100 pixels and up.
