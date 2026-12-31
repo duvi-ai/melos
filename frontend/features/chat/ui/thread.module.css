@@ -66,6 +66,25 @@
   font-weight: var(--font-weight-medium);
 }
 
+.tools {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  margin-left: calc(var(--space-2) * -1);
+}
+
+@media (hover: hover) {
+  .tools {
+    opacity: 0;
+    transition: opacity var(--motion-duration-hover) var(--motion-ease-out);
+  }
+
+  .turn:hover .tools,
+  .tools:focus-within {
+    opacity: 1;
+  }
+}
+
 .failed {
   margin: 0;
   color: var(--color-danger-text);

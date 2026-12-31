@@ -13,6 +13,7 @@ import { useComments } from '../model/use-comments';
 import { usePickedWords } from '../model/use-picked-words';
 import { PostCard } from './PostCard';
 import { PostFrame } from './PostFrame';
+import { PostLines } from './PostLines';
 import { PostSide } from './PostSide';
 import { PostWords } from './PostWords';
 import styles from './write.module.css';
@@ -57,11 +58,15 @@ export function PostReader({
     <>
       <PostFrame head={<h2 className={styles.topic}>{topicOf(post)}</h2>}>
         <PostCard post={post}>
-          <PostWords
-            text={text}
-            mark={tab === 'comments' ? comments.markIn(text) : null}
-            onPick={pickWords}
-          />
+          {!text && post.is_writing ? (
+            <PostLines />
+          ) : (
+            <PostWords
+              text={text}
+              mark={tab === 'comments' ? comments.markIn(text) : null}
+              onPick={pickWords}
+            />
+          )}
         </PostCard>
         <p className={styles.status}>
           You can read and comment. Select words to comment on them.

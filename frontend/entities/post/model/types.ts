@@ -9,6 +9,7 @@ export type PostRow = {
   topic: string;
   day: string | null;
   state: PostState;
+  is_writing: boolean;
   posted_at: string | null;
   created_at: string;
 };
@@ -40,6 +41,7 @@ export type PostSave = HistoryEntryBase & {
   made_by: 'person' | 'melos';
   request: string | null;
   based_on: number | null;
+  is_restored: boolean;
 };
 
 export type PostEvent = HistoryEntryBase & {
@@ -68,3 +70,4 @@ export const POST_STATE_LABELS: Record<PostState, string> = {
 };
 
 export const MOST_POST_CHARACTERS = 3000;
+export const MOST_ANSWER_CHARACTERS = 280;

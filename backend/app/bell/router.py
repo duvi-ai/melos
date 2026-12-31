@@ -28,17 +28,19 @@ async def read_bell(
         data=BellOut(
             entries=[
                 BellEntryOut(
-                    id=comment.id,
-                    thread_id=comment.parent_id or comment.id,
-                    author=PersonOut.model_validate(author),
-                    text=comment.text,
-                    is_reply=comment.parent_id is not None,
-                    created_at=comment.created_at,
+                    id=row.id,
+                    thread_id=row.thread_id,
+                    author=PersonOut.model_validate(row.author) if row.author else None,
+                    text=row.text,
+                    is_reply=row.is_reply,
+                    created_at=row.created_at,
                     post=BellPostOut(
-                        id=post.id, topic=post.topic, is_own=post.user_id == member.user_id
+                        id=row.post.id,
+                        topic=row.post.topic,
+                        is_own=row.post.user_id == member.user_id,
                     ),
                 )
-                for comment, author, post in rows
+                for row in rows
             ],
             opened_at=member.bell_opened_at,
             has_more=has_more,

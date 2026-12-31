@@ -55,9 +55,12 @@ export function PostRowLink({
         <span className={styles.rowTopic}>{topicOf(post)}</span>
         <PostDay day={post.day} today={today} inWeek={inWeek} />
       </span>
-      <span className={styles.rowState} data-state={post.state}>
+      <span
+        className={styles.rowState}
+        data-state={post.is_writing ? 'writing' : post.state}
+      >
         {author && `${author}, `}
-        {POST_STATE_LABELS[post.state]}
+        {post.is_writing ? 'Being written' : POST_STATE_LABELS[post.state]}
       </span>
     </InPageLink>
   );

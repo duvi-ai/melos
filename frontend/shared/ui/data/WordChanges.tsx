@@ -1,5 +1,5 @@
 import { diffWords } from '@/shared/lib/word-diff';
-import styles from './write.module.css';
+import styles from './WordChanges.module.css';
 
 export function WordChanges({
   before,
@@ -9,12 +9,12 @@ export function WordChanges({
   after: string;
 }) {
   return (
-    <p className={styles.text}>
+    <span className={styles.changes}>
       {diffWords(before, after).map(({ kind, text }, index) => {
         if (kind === 'added') return <ins key={index}>{text}</ins>;
         if (kind === 'removed') return <del key={index}>{text}</del>;
         return <span key={index}>{text}</span>;
       })}
-    </p>
+    </span>
   );
 }

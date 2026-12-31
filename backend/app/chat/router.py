@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Response
 
 from app.chat import service as chat
+from app.chat import service_actions as actions
 from app.chat import service_writing as writing
 from app.chat.schemas import (
     ActionOut,
@@ -87,3 +88,9 @@ async def retry_message(
 ) -> Data[MessageOut]:
     said = await chat.retry(session, member.organization_id, member.user_id, message_id)
     return Data(data=_message(said))
+
+
+@router.post("/organizations/{organization_id}/actions/{action_id}/undo")
+async def undo_action(session: Session, member: CurrentMember, action_id: UUID) -> Data[ActionOut]:
+    undone = await actions.undo(session, member.organization_id, member.user_id, action_id)
+    return Data(data=ActionOut.model_validate(undone))

@@ -9,6 +9,7 @@ from app.schemas import Body, Day, Line, Out
 from app.users.schemas import PersonOut
 
 MAX_SAVED_LENGTH = 10_000
+MAX_ANSWER_LENGTH = 280
 MOST_UPDATES = 25
 
 PostState = Literal["planned", "question", "ready", "posted"]
@@ -43,6 +44,10 @@ class SeenVersionIn(Body):
     updated_at: AwareDatetime
 
 
+class AnswerIn(Body):
+    text: Annotated[str, Field(min_length=1, max_length=MAX_ANSWER_LENGTH)]
+
+
 class PostTextIn(Body):
     text: Annotated[str, StringConstraints(strip_whitespace=False, max_length=MAX_SAVED_LENGTH)]
     based_on: SeenVersionIn | None
@@ -55,6 +60,7 @@ class PostRowOut(Out):
     topic: str
     day: date | None
     state: PostState
+    is_writing: bool
     posted_at: datetime | None
     created_at: datetime
 
@@ -95,6 +101,7 @@ class HistoryEntryOut(Out):
     made_by: Maker | None
     request: str | None
     based_on: int | None
+    is_restored: bool
     user_id: UUID | None
     from_day: date | None
     to_day: date | None

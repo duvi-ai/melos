@@ -13,6 +13,8 @@ import {
 import {
   messagePagePath,
   messagesPath,
+  undoPath,
+  type Action,
   type Message,
   type MessagePage,
 } from '@/entities/message';
@@ -47,6 +49,8 @@ function useMessagesState(organizationId: string, first: MessagePage) {
   });
   const { writing, load: loadWriting } = useWriting(organizationId);
   const retrier = useRequest();
+  const undoer = useRequest();
+  const [undoOf, setUndoOf] = useState<string | null>(null);
   const [seenUntil, setSeenUntil] = useState(0);
   const [answeredBefore] = useState(
     () => first.messages.find(({ role }) => role === 'agent')?.id,
@@ -122,6 +126,26 @@ function useMessagesState(organizationId: string, first: MessagePage) {
       );
   }
 
+  async function undo(messageId: string, actionId: string) {
+    setUndoOf(messageId);
+    const result = await undoer.run(
+      () =>
+        apiFetch<Action>(undoPath(organizationId, actionId), {
+          method: 'POST',
+        }),
+      'Unable to undo. Try again.',
+    );
+    if (result.ok)
+      update((shown) =>
+        shown.map((message) => ({
+          ...message,
+          actions: message.actions.map((action) =>
+            action.id === actionId ? result.value : action,
+          ),
+        })),
+      );
+  }
+
   return {
     items,
     more: cursor !== null,
@@ -140,6 +164,10 @@ function useMessagesState(organizationId: string, first: MessagePage) {
     retry,
     retrying: retrier.pending,
     retryError: retrier.error,
+    undo,
+    undoing: undoer.pending,
+    undoFailed:
+      undoOf && undoer.error ? { id: undoOf, text: undoer.error } : null,
   };
 }
 

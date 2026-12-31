@@ -295,14 +295,33 @@ textarea.text:focus {
   outline: none;
 }
 
-.text ins {
-  color: var(--color-success-text);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.asked {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 
-.text del {
-  color: var(--color-danger-text);
+.asked + .text {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: var(--border-hairline-width) solid var(--color-border-soft);
+}
+
+.askedFirst {
+  color: var(--color-warning-text);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.answer {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.answer input {
+  flex: 1;
+  min-width: 0;
 }
 
 .quiet {

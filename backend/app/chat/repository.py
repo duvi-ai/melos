@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import undefer
 
-from app.chat.models import ActionKind, AgentAction, Message
+from app.chat.models import Message
 
 SEARCH_WORDS = ("simple", "english")
 
@@ -185,83 +185,6 @@ async def set_refused(
         .where(*_own(organization_id, user_id), Message.id.in_(message_ids))
         .values(refused=refused, updated_at=func.now())
     )
-
-
-async def add_action(
-    session: AsyncSession,
-    organization_id: UUID,
-    user_id: UUID,
-    *,
-    key: str,
-    kind: ActionKind,
-    target_id: UUID,
-    before: dict[str, Any] | None,
-    after: dict[str, Any] | None,
-) -> bool:
-    added = await session.scalar(
-        insert(AgentAction)
-        .values(
-            organization_id=organization_id,
-            user_id=user_id,
-            key=key,
-            kind=kind,
-            target_id=target_id,
-            before=before,
-            after=after,
-        )
-        .on_conflict_do_nothing(index_elements=["key"])
-        .returning(AgentAction.id)
-    )
-    return added is not None
-
-
-async def list_actions_of_run(
-    session: AsyncSession, organization_id: UUID, user_id: UUID, run: str
-) -> list[AgentAction]:
-    result = await session.scalars(
-        select(AgentAction)
-        .where(
-            AgentAction.organization_id == organization_id,
-            AgentAction.user_id == user_id,
-            AgentAction.message_id.is_(None),
-            AgentAction.key.startswith(run, autoescape=True),
-        )
-        .order_by(AgentAction.id)
-    )
-    return list(result)
-
-
-async def link_actions(
-    session: AsyncSession,
-    organization_id: UUID,
-    user_id: UUID,
-    action_ids: Sequence[UUID],
-    message_id: UUID,
-) -> None:
-    await session.execute(
-        update(AgentAction)
-        .where(
-            AgentAction.organization_id == organization_id,
-            AgentAction.user_id == user_id,
-            AgentAction.id.in_(action_ids),
-        )
-        .values(message_id=message_id, updated_at=func.now())
-    )
-
-
-async def list_actions(
-    session: AsyncSession, organization_id: UUID, user_id: UUID, message_ids: Sequence[UUID]
-) -> list[AgentAction]:
-    result = await session.scalars(
-        select(AgentAction)
-        .where(
-            AgentAction.organization_id == organization_id,
-            AgentAction.user_id == user_id,
-            AgentAction.message_id.in_(message_ids),
-        )
-        .order_by(AgentAction.id)
-    )
-    return list(result)
 
 
 async def list_by_ids(

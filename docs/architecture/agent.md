@@ -123,7 +123,11 @@ flowchart TD
     W -->|a fact is missing| N
 ```
 
-It has two tools: `look_up`, and `save_draft`, which exists only here. It either saves a draft or asks one question.
+It has two tools: `look_up`, and `save_draft`, which exists only here. It either saves a draft or asks one question. It ends when `save_draft` was called. If the model runs out of rounds or time, it is told to hand in what it has.
+
+**The text and what follows from it are saved together,** in the transaction that finishes the job. So a worker that dies leaves nothing behind, and the next one starts over. A run that fails for good turns the post into a question, unless there is a text already.
+
+**The answer to a question** becomes a note, together with the question, and starts the draft again.
 
 Code checks every draft in `agent/checks.py`:
 

@@ -60,8 +60,8 @@ Built in the tasks named here.
 | `look_up`       | `what`: `updates`, `posts` or `chat`. Optional: `query`, `person`, `feature`, `since`, `until`, `state`, and `post_id` to read one post whole | Now                      |
 | `open_skill`    | `name`: `planning`, `writing`, `editing` or `launches`                                                                                        | Now                      |
 | `remember`      | `note`, or `note_id` with a new `note`, or `note_id` with `forget`                                                                            | Now                      |
-| `write`         | `post_id`, and `request` with what to do differently                                                                                          | [19](/build/19-drafting) |
-| `edit`          | `post_id`, and `changes`: up to 10 of `find` and `replace`                                                                                    | [19](/build/19-drafting) |
+| `write`         | A new post: `topic` and `update_ids`. Or an old one: `post_id`. Optional: `request`, what the person wants from it                            | Now                      |
+| `edit`          | `post_id`, `changes`: up to 10 of `find` and `replace`, and `summary`: what it did, in a few words, for History and the chat                  | Now                      |
 | `plan`          | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`                                            | [21](/build/21-planning) |
 | `search_web`    | `query`                                                                                                                                       | [23](/build/23-web)      |
 | `read_page`     | `url`, `question`                                                                                                                             | [23](/build/23-web)      |

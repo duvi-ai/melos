@@ -12,6 +12,7 @@ import {
 import { useChatAbout } from '@/features/chat';
 import { apiFetch } from '@/shared/api/browser';
 import { useRequest } from '@/shared/lib/use-request';
+import { WordChanges } from '@/shared/ui/data/WordChanges';
 import { RowMenu, type RowMenuItem } from '@/shared/ui/action/RowMenu';
 import type { SideTab } from '../model/side-tab';
 import {
@@ -31,11 +32,12 @@ import { PostCard } from './PostCard';
 import { PostClash } from './PostClash';
 import { PostFrame } from './PostFrame';
 import type { SeenSave } from './PostHistory';
+import { PostLines } from './PostLines';
+import { PostQuestion } from './PostQuestion';
 import { PostSide } from './PostSide';
 import { PostText, type PostTextHandle } from './PostText';
 import { PostWords } from './PostWords';
 import { SeenSaveBar } from './SeenSaveBar';
-import { WordChanges } from './WordChanges';
 import styles from './write.module.css';
 
 export function PostEditor({
@@ -83,6 +85,11 @@ export function PostEditor({
   const request = useRequest();
   const field = useRef<PostTextHandle>(null);
   const old = tab === 'history' && !editing ? chosen : null;
+  const isWriting = post.is_writing && !editing;
+  const question =
+    post.state === 'question' && !post.is_writing && !editing
+      ? post.question
+      : null;
 
   function type(next: string, composing: boolean) {
     actions.setText(next);
@@ -149,6 +156,19 @@ export function PostEditor({
     if (result.ok) setChosen(null);
   }
 
+  function answer(said: string) {
+    void request.run(
+      () =>
+        actions.act(() =>
+          apiFetch<Post>(`${path}/answer`, {
+            method: 'POST',
+            body: JSON.stringify({ text: said }),
+          }),
+        ),
+      'Unable to send your answer. Try again.',
+    );
+  }
+
   const move = (day: string) =>
     actions.act(() =>
       apiFetch(path, { method: 'PATCH', body: JSON.stringify({ day }) }),
@@ -194,6 +214,8 @@ export function PostEditor({
     if (copied) return 'Copied. Paste it into LinkedIn.';
     if (changedElsewhere) return 'This post also changed somewhere else.';
     if (unsaved) return 'Saving…';
+    if (isWriting) return 'Melos is writing this';
+    if (question) return '';
     if (post.state === 'posted') return 'Posted';
     return seen ? 'Saved' : '';
   }
@@ -201,11 +223,15 @@ export function PostEditor({
   function words() {
     if (old)
       return (
-        <WordChanges
-          before={(old.before ?? old.save).text}
-          after={old.save.text}
-        />
+        <p className={styles.text}>
+          <WordChanges
+            before={(old.before ?? old.save).text}
+            after={old.save.text}
+          />
+        </p>
       );
+    if (!text && isWriting) return <PostLines />;
+    if (!text && question) return null;
     if (!editing)
       return (
         <PostWords
@@ -251,7 +277,17 @@ export function PostEditor({
           </>
         }
       >
-        <PostCard post={post}>{words()}</PostCard>
+        <PostCard post={post}>
+          {question && !old && (
+            <PostQuestion
+              key={question}
+              question={question}
+              pending={request.pending}
+              onAnswer={answer}
+            />
+          )}
+          {words()}
+        </PostCard>
         {old ? (
           <SeenSaveBar
             seen={old}
@@ -270,7 +306,7 @@ export function PostEditor({
             onUndo={canUndo(steps, text) ? () => step(undo(steps, text)) : null}
             onRedo={canRedo(steps, text) ? () => step(redo(steps)) : null}
             onToggle={toggleEditing}
-            onCopy={() => void copy()}
+            onCopy={question ? null : () => void copy()}
             onPosted={
               copied && post.state !== 'posted'
                 ? () => void changeState('posted')

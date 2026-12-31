@@ -35,24 +35,39 @@ class HistoryEntry:
     made_by: Maker | None = None
     request: str | None = None
     based_on: int | None = None
+    is_restored: bool = False
     user_id: UUID | None = None
     from_day: date | None = None
     to_day: date | None = None
 
 
-async def _make_current(session: AsyncSession, post: Post, version_id: UUID, text: str) -> None:
+def see(version: PostVersion | None) -> Seen | None:
+    return Seen(version.id, version.updated_at) if version else None
+
+
+async def _make_current(
+    session: AsyncSession,
+    post: Post,
+    version_id: UUID,
+    text: str,
+    *,
+    by: Maker = "person",
+    question: str | None = None,
+) -> None:
     has_text = bool(text.strip())
     state = post.state
+    is_new_question = question is not None and question != post.question
     if state != "posted":
-        state = "ready" if has_text else "planned"
+        state = "question" if question else "ready" if has_text else "planned"
     await posts_repo.update_post(
         session,
         post.organization_id,
         post.id,
         version_id=version_id,
         state=state,
-        question=None,
-        edited_at=datetime.now(UTC),
+        question=question,
+        asked_at=datetime.now(UTC) if is_new_question else post.asked_at,
+        edited_at=datetime.now(UTC) if by == "person" else post.edited_at,
         embedding=None,
     )
     await posts_repo.save_words(session, post.organization_id, post.id, topic=post.topic, text=text)
@@ -95,6 +110,50 @@ async def _add_current(
     await _make_current(session, post, added.id, text)
 
 
+async def save_from_melos(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+    post_id: UUID,
+    text: str,
+    *,
+    request: str,
+    based_on: Seen | None,
+    question: str | None = None,
+    is_refused: bool = False,
+) -> tuple[PostVersion, bool]:
+    post = await posts.lock_own(session, organization_id, user_id, post_id)
+    current = await posts.get_version(session, organization_id, post)
+    source = (
+        await versions_repo.get_version(session, organization_id, post_id, based_on.version_id)
+        if based_on
+        else None
+    )
+    is_current = based_on == see(current) and not is_refused
+    added = await versions_repo.add_version(
+        session,
+        organization_id,
+        post_id,
+        number=await versions_repo.get_last_number(session, organization_id, post_id) + 1,
+        text=text,
+        media_ids=source.media_ids if source else [],
+        made_by="melos",
+        based_on=source.number if source else None,
+        request=request,
+    )
+    if is_current:
+        await _make_current(session, post, added.id, text, by="melos", question=question)
+    else:
+        events.tell_organization(session, organization_id, "post", post_id)
+    return added, is_current
+
+
+async def list_posted(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, *, limit: int
+) -> list[tuple[str, str | None]]:
+    return await versions_repo.list_posted(session, organization_id, user_id, limit=limit)
+
+
 async def save_text(
     session: AsyncSession,
     organization_id: UUID,
@@ -108,7 +167,7 @@ async def save_text(
     current = await posts.get_version(session, organization_id, post)
     if text == (current.text if current else ""):
         return await posts.get(session, organization_id, user_id, post_id)
-    if based_on != (Seen(current.id, current.updated_at) if current else None):
+    if based_on != see(current):
         raise AppError("POST_CHANGED", "This post changed while you were editing", 409)
 
     if current is not None and await _is_same_sitting(session, post, current):
@@ -124,6 +183,12 @@ async def check_exists(
 ) -> None:
     if number > await versions_repo.get_last_number(session, organization_id, post_id):
         raise AppError("VERSION_NOT_FOUND", "Version not found", 404)
+
+
+async def has_text_of(session: AsyncSession, post: Post, version_id: UUID) -> bool:
+    current = await posts.get_version(session, post.organization_id, post)
+    version = await versions_repo.get_version(session, post.organization_id, post.id, version_id)
+    return current is not None and version is not None and current.text == version.text
 
 
 async def restore(
@@ -146,7 +211,7 @@ def _to_day(value: str | None) -> date | None:
     return date.fromisoformat(value) if value else None
 
 
-def _to_entry(row: PostVersion | PostEvent) -> HistoryEntry:
+def _to_entry(row: PostVersion | PostEvent, texts: dict[int, str]) -> HistoryEntry:
     if isinstance(row, PostVersion):
         return HistoryEntry(
             id=row.id,
@@ -157,6 +222,7 @@ def _to_entry(row: PostVersion | PostEvent) -> HistoryEntry:
             made_by=row.made_by,
             request=row.request,
             based_on=row.based_on,
+            is_restored=row.based_on is not None and texts.get(row.based_on) == row.text,
         )
     return HistoryEntry(
         id=row.id,
@@ -189,4 +255,6 @@ async def list_history(
     rows = await versions_repo.list_history(
         session, organization_id, post_id, cursor=cursor, limit=limit
     )
-    return cut_page([_to_entry(row) for row in rows], limit, lambda entry: entry.id)
+    sources = [row.based_on for row in rows if isinstance(row, PostVersion) and row.based_on]
+    texts = await versions_repo.list_texts(session, organization_id, post_id, sources)
+    return cut_page([_to_entry(row, texts) for row in rows], limit, lambda entry: entry.id)

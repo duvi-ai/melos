@@ -28,7 +28,7 @@ export function EditorBar({
   onUndo: (() => void) | null;
   onRedo: (() => void) | null;
   onToggle: () => void;
-  onCopy: () => void;
+  onCopy: (() => void) | null;
   onPosted: (() => void) | null;
 }) {
   const left = MOST_POST_CHARACTERS - text.length;
@@ -70,6 +70,7 @@ export function EditorBar({
         {editing ? 'Done' : 'Edit text'}
       </Button>
       {!editing &&
+        onCopy &&
         (onPosted ? (
           <Button variant="primary" pending={pending} onClick={onPosted}>
             <Check aria-hidden="true" />

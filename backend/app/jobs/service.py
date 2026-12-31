@@ -144,6 +144,13 @@ async def list_stopped(
     return await jobs_repo.list_stopped_keys(session, organization_id, once_keys)
 
 
+async def list_active_locks(
+    session: AsyncSession, organization_id: UUID, kind: str, lock_keys: list[str]
+) -> set[str]:
+    lane = registry.get(kind).lane.value
+    return await jobs_repo.list_active_locks(session, organization_id, kind, lane, lock_keys)
+
+
 async def reclaim_expired(session: AsyncSession) -> int:
     tries = {lane.value: most for lane, most in registry.LANE_TRIES.items()}
     stopped = await jobs_repo.stop_expired_everywhere(session, tries)

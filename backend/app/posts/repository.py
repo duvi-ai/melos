@@ -39,6 +39,8 @@ class PostFilters:
     first_day: date | None = None
     last_day: date | None = None
     deleted_of: UUID | None = None
+    not_of: UUID | None = None
+    newer_than: timedelta | None = None
 
 
 def _select_rows(*conditions: ColumnElement[bool]) -> Select[Post, User, Feature]:
@@ -78,6 +80,12 @@ def _filter(organization_id: UUID, filters: PostFilters) -> list[ColumnElement[b
         conditions.append(Post.day >= filters.first_day)
     if filters.last_day is not None:
         conditions.append(Post.day <= filters.last_day)
+    if filters.not_of is not None:
+        conditions.append(Post.user_id != filters.not_of)
+    if filters.newer_than is not None:
+        conditions.append(
+            func.coalesce(Post.posted_at, Post.created_at) > func.now() - filters.newer_than
+        )
     return conditions
 
 

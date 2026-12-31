@@ -2,10 +2,9 @@ import { AvatarSkeleton } from '@/shared/ui/data/Avatar';
 import { TabsSkeleton } from '@/shared/ui/layout/Tabs';
 import { SkeletonText } from '@/shared/ui/status/SkeletonText';
 import { PostFrame } from './PostFrame';
+import { PostLines } from './PostLines';
 import side from './side.module.css';
 import styles from './write.module.css';
-
-const LINES = ['90%', '96%', '72%', '94%', '48%'];
 
 export function PostSkeleton() {
   return (
@@ -16,9 +15,7 @@ export function PostSkeleton() {
             <AvatarSkeleton />
             <SkeletonText width="7rem" size="small" />
           </div>
-          {LINES.map((width) => (
-            <SkeletonText key={width} width={width} />
-          ))}
+          <PostLines />
         </div>
       </PostFrame>
       <div className={side.side}>

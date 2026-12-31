@@ -13,8 +13,8 @@ class BellPostOut(Out):
 
 class BellEntryOut(Out):
     id: UUID
-    thread_id: UUID
-    author: PersonOut
+    thread_id: UUID | None
+    author: PersonOut | None
     text: str
     is_reply: bool
     created_at: datetime

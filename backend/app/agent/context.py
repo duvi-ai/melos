@@ -43,7 +43,7 @@ def read_chat_share(room: int) -> int:
     return min(MOST_CHAT_TOKENS, room // CHAT_SHARE)
 
 
-def _join(parts: Sequence[str]) -> str:
+def join(parts: Sequence[str]) -> str:
     return "\n\n".join(part for part in parts if part)
 
 
@@ -72,9 +72,9 @@ def write_turn(turn: Turn, zone: ZoneInfo, *, words_only: bool = False) -> list[
     return [*written, FromModel(turn.reply.text)]
 
 
-async def _write_organization(session: AsyncSession, work: Work) -> str:
+async def write_organization(session: AsyncSession, work: Work) -> str:
     organization = await orgs.get_organization(session, work.organization_id)
-    return _join(
+    return join(
         [
             f"# The organization\n\n{organization.name}",
             f"Its rules for writing posts:\n{organization.writing_rules}"
@@ -87,10 +87,10 @@ async def _write_organization(session: AsyncSession, work: Work) -> str:
     )
 
 
-async def _write_person(session: AsyncSession, work: Work, name: str) -> str:
+async def write_person(session: AsyncSession, work: Work, name: str) -> str:
     member = await orgs.get_member(session, work.organization_id, work.user_id)
     kept = await notes.list_notes(session, work.organization_id, work.user_id)
-    return _join(
+    return join(
         [
             f"# The person you work for\n\n{name}",
             f"Their job: {member.job_title}" if member.job_title else "",
@@ -137,7 +137,7 @@ async def _write_open_post(session: AsyncSession, work: Work, post_id: UUID | No
         opened = await describe_open_post(session, work.organization_id, work.user_id, post_id)
     except AppError:
         return ""
-    return _join(
+    return join(
         [
             mark_material("the post open on their screen", opened),
             f"Your guide for this is open:\n\n{read_skill('editing')}",
@@ -205,11 +205,11 @@ async def build(
 
     rules = Rules(read_prompt("rules"))
     known = FromPerson(
-        _join(
+        join(
             [
                 f"# Your guides, to open with open_skill\n\n{list_skills()}",
-                await _write_organization(session, work),
-                await _write_person(session, work, person.name),
+                await write_organization(session, work),
+                await write_person(session, work, person.name),
                 mark_material("your memory of the older part of this chat", summary)
                 if summary
                 else "",
@@ -217,7 +217,7 @@ async def build(
         )
     )
     today = FromPerson(
-        _join(
+        join(
             [
                 f"It is {describe_day(now.date())}, {now:%H:%M} in {person.time_zone}.",
                 await _write_calendar(session, work, now.date()),
@@ -234,5 +234,5 @@ async def build(
         session, work, zone, after=summary_until, share=share
     )
     if has_left_out:
-        today = FromPerson(_join([OLDER_CHAT, today.text]))
+        today = FromPerson(join([OLDER_CHAT, today.text]))
     return Page([rules, *_mark_reused([known, *said]), today], tokens, has_left_out)

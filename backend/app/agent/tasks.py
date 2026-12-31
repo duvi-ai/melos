@@ -1,13 +1,14 @@
 import logging
 from uuid import UUID
 
-from app.agent import reply, summary
+from app.agent import drafts, reply, summary
 from app.agent import service as agent
 from app.agent.tools import Work
 from app.chat import service as chat
 from app.database import AsyncSession, transaction
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles
+from app.posts.service import DRAFT_KIND
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,21 @@ async def reply_in_chat(job: Job) -> None:
         return
     work = Work(job.organization_id, job.user_id, job.id)
     await reply.answer(work, UUID(str(job.payload["message_id"])), job.held_by)
+
+
+async def _tell_not_written(session: AsyncSession, job: Job) -> None:
+    if job.organization_id is not None and job.user_id is not None:
+        work = Work(job.organization_id, job.user_id, job.id)
+        await drafts.give_up(session, work, UUID(job.payload["post_id"]))
+
+
+@handles(DRAFT_KIND, lane=Lane.WRITE, on_stop=_tell_not_written)
+async def write_draft(job: Job) -> None:
+    if job.organization_id is None or job.user_id is None or job.held_by is None:
+        return
+    work = Work(job.organization_id, job.user_id, job.id)
+    post_id = UUID(job.payload["post_id"])
+    await drafts.write(work, post_id, job.held_by, answered=job.payload["answered"])
 
 
 @handles(summary.SUMMARIZE_KIND, lane=Lane.PLAN, repeats=True)

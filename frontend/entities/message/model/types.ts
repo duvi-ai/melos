@@ -1,11 +1,33 @@
 import type { CursorPage } from '@/shared/api/cursor';
 
-export type Action = {
-  id: string;
+type ActionBase = { id: string; target_id: string; undone_at: string | null };
+
+export type NoteAction = ActionBase & {
   kind: 'note_added' | 'note_changed' | 'note_forgotten';
   before: { text: string } | null;
   after: { text: string } | null;
 };
+
+export type PostWritten = ActionBase & {
+  kind: 'post_written';
+  before: { topic: string; version_id: string | null };
+  after: {
+    outcome: 'written' | 'asked' | 'kept_aside' | 'failed';
+    version_id?: string;
+  } | null;
+};
+
+export type PostChanged = ActionBase & {
+  kind: 'post_changed';
+  before: { topic: string; version_id: string };
+  after: {
+    summary: string;
+    version_id: string;
+    changes: { find: string; replace: string }[];
+  };
+};
+
+export type Action = NoteAction | PostWritten | PostChanged;
 
 export type Message = {
   id: string;

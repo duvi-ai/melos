@@ -28,9 +28,11 @@ class MessageIn(Body):
 
 class ActionOut(Out):
     id: UUID
-    kind: Literal["note_added", "note_changed", "note_forgotten"]
+    kind: Literal["note_added", "note_changed", "note_forgotten", "post_written", "post_changed"]
+    target_id: UUID
     before: dict[str, Any] | None
     after: dict[str, Any] | None
+    undone_at: datetime | None
 
 
 class MessageOut(Out):

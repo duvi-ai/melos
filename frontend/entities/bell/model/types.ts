@@ -2,8 +2,8 @@ import type { CursorPage } from '@/shared/api/cursor';
 
 export type BellEntry = {
   id: string;
-  thread_id: string;
-  author: { id: string; name: string };
+  thread_id: string | null;
+  author: { id: string; name: string } | null;
   text: string;
   is_reply: boolean;
   created_at: string;

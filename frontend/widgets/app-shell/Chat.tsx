@@ -6,11 +6,11 @@ import {
   type Message,
 } from '@/entities/message';
 import {
-  ActionCard,
   ChatPanel,
   ChatTurn,
   Composer,
   FailedTurn,
+  TurnTools,
 } from '@/features/chat';
 import { byDay } from '@/shared/lib/by-day';
 import { useDisplayTimeZone } from '@/shared/lib/use-clock';
@@ -18,13 +18,16 @@ import { DayDivider } from '@/shared/ui/data/DayDivider';
 import { EmptyState } from '@/shared/ui/layout/EmptyState';
 import { ThreadScroll } from '@/shared/ui/layout/ThreadScroll';
 import styles from './Chat.module.css';
+import { DoneCard } from './DoneCard';
 import { useMessages } from './messages-context';
 
-const DID: Record<Action['kind'], string> = {
-  note_added: 'Kept a note',
-  note_changed: 'Changed a note',
-  note_forgotten: 'Forgot a note',
-};
+function canUndo({ kind, before, after, undone_at }: Action): boolean {
+  return (
+    (kind === 'post_written' || kind === 'post_changed') &&
+    Boolean(before.version_id && after?.version_id) &&
+    !undone_at
+  );
+}
 
 function replyKeys(items: Message[]): Map<string, string> {
   const keys = new Map<string, string>();
@@ -40,6 +43,11 @@ function Thread() {
   const answering = chat.writing?.message_id ?? chat.waitsFor?.id;
   const isWaiting =
     Boolean(answering) || chat.sends.some(({ failed }) => !failed);
+
+  function undoIn(messageId: string, actions: Action[]) {
+    const last = actions.findLast(canUndo);
+    return last ? () => void chat.undo(messageId, last.id) : null;
+  }
 
   const turns = byDay(chat.items, zone)
     .reverse()
@@ -62,14 +70,15 @@ function Thread() {
             role="agent"
             content={text}
           >
-            {actions.map(({ id: actionId, kind, before, after }) => (
-              <ActionCard
-                key={actionId}
-                title={DID[kind]}
-                text={(after ?? before)?.text ?? ''}
-                href="/profile"
-              />
+            {actions.map((action) => (
+              <DoneCard key={action.id} action={action} />
             ))}
+            <TurnTools
+              text={text}
+              pending={chat.undoing}
+              error={chat.undoFailed?.id === id ? chat.undoFailed.text : null}
+              onUndo={undoIn(id, actions)}
+            />
           </ChatTurn>
         ),
       ),

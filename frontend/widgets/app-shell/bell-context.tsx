@@ -31,6 +31,7 @@ function useBellState(organizationId: string, first: BellPage) {
     timeOf(entry.created_at) > moment;
 
   useSignal('comment', revalidate);
+  useSignal('post', revalidate);
 
   function markSeen() {
     if (!items.some(isAfter(openedAt))) return;

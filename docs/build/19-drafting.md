@@ -45,12 +45,12 @@ With a real model, on ten real sets of updates from at least two people:
 
 - [ ] Each person reads their five drafts and marks every sentence they would not say. Put the counts in the pull request. This is where we start from, and every later change is compared with it.
 - [ ] No draft says something the updates don't. If one does, the fresh reader caught it.
-- [ ] Updates without enough in them give a question, not a made-up post.
-- [ ] A private word in an update never reaches a draft that is Ready.
-- [ ] "Make the second paragraph shorter" changes only that one. Show the difference.
-- [ ] Type while it writes. Your text stays, and its version is in History.
-- [ ] Undo a change, then try to undo one after typing.
-- [ ] Kill the worker in a draft run. It starts over and leaves one version.
+- [x] Updates without enough in them give a question, not a made-up post.
+- [x] A private word in an update never reaches a draft that is Ready.
+- [x] "Make the second paragraph shorter" changes only that one. Show the difference.
+- [x] Type while it writes. Your text stays, and its version is in History.
+- [x] Undo a change, then try to undo one after typing.
+- [x] Kill the worker in a draft run. It starts over and leaves one version.
 
 ::: tip Then compare
 The draft run is a bet: a clean page should write better than a long chat. Ask for five of the same posts in the chat, without a run, and let the people pick without knowing which is which. Write the result in [Open Questions](/architecture/open-questions).

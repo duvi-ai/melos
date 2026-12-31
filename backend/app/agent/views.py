@@ -1,15 +1,26 @@
 from datetime import date
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from app.comments import service as comments
 from app.database import AsyncSession
 from app.posts import service as posts
+from app.updates.service import UpdateRow
 
 MOST_THREADS = 20
 
 
 def describe_day(day: date) -> str:
     return f"{day:%A} {day.isoformat()}"
+
+
+def describe_update(row: UpdateRow, zone: ZoneInfo) -> str:
+    update, feature, sender = row
+    return (
+        f"{describe_day(update.created_at.astimezone(zone).date())} | {sender.name}"
+        f" | {feature.name}: {update.headline} {update.detail}".rstrip()
+        + f" | id {update.id}"
+    )
 
 
 async def describe_open_post(
@@ -22,6 +33,8 @@ async def describe_open_post(
         f"id {post.id}",
         f"Author: {opened.person.name}",
         f"State: {'deleted' if post.deleted_at else post.state}",
+        "You are writing this one right now." if opened.is_writing else "",
+        f"You asked them, and wait for the answer: {post.question}" if post.question else "",
         f"Topic: {post.topic or 'none yet'}",
         f"Day: {describe_day(post.day) if post.day else 'none yet'}",
         *(f"Written from: {update.headline} {update.detail}".rstrip() for update in opened.updates),
