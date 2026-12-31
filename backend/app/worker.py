@@ -2,7 +2,7 @@ import asyncio
 import logging
 import signal
 
-from app.clients import redis
+from app.clients import redis, sentry
 from app.database import engine
 from app.jobs import registry, runner
 
@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 
 async def main() -> None:
     logging.basicConfig(level=logging.INFO)
+    sentry.start("worker")
     registry.load_handlers()
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()

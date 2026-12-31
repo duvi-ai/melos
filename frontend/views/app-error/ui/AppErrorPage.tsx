@@ -1,5 +1,6 @@
 'use client';
 
+import { useReportError } from '@/shared/lib/report-error';
 import { Button } from '@/shared/ui/action/Button';
 import {
   AuthShell,
@@ -15,6 +16,8 @@ export function AppErrorPage({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  useReportError(error);
+
   return (
     <AuthShell
       badge={<StatusCode code="Error" />}

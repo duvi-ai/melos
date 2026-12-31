@@ -9,7 +9,8 @@ import {
   clearCurrentOrganization,
   writeCurrentOrganization,
 } from '@/entities/session/server';
-import { toResult, type ActionResult } from '@/shared/api/action';
+import type { ActionResult } from '@/shared/api/action';
+import { toResult } from '@/shared/api/to-result';
 import { fetchBackend } from '@/shared/api/upstream';
 import { safeNext } from '@/shared/lib/safe-next';
 import {

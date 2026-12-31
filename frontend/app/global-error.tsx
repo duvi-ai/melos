@@ -1,11 +1,20 @@
 'use client';
 
+import { useReportError } from '@/shared/lib/report-error';
 import { ThemeSync } from '@/shared/ui/theme/ThemeSync';
 import './tokens/index.css';
 import './globals.css';
 import styles from './global-error.module.css';
 
-export default function GlobalError({ retry }: { retry: () => void }) {
+export default function GlobalError({
+  error,
+  retry,
+}: {
+  error: Error & { digest?: string };
+  retry: () => void;
+}) {
+  useReportError(error);
+
   return (
     <html lang="en" className={styles.root}>
       <body className={styles.body}>

@@ -83,7 +83,8 @@ async def _retry_or_stop(job: Job, token: str, lane: Lane, error: Exception) -> 
     message = f"{type(error).__name__}: {error}"
     if isinstance(error, Final) or job.attempts >= LANE_TRIES[lane]:
         await _stop(job, token, message)
-        logger.error("job stopped job_id=%s kind=%s", job.id, job.kind, exc_info=error)
+        level = logging.WARNING if isinstance(error, TryLater) else logging.ERROR
+        logger.log(level, "job stopped job_id=%s kind=%s", job.id, job.kind, exc_info=error)
         return
     delay = _retry_delay(lane, job.attempts)
     await _release_safely(

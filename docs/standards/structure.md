@@ -45,7 +45,7 @@ backend/
 │   ├── mcp/            the server and its three tools
 │   ├── oauth/          sign-in for coding agents
 │   ├── jobs/           the queue
-│   └── clients/        everything outside: model, embeddings, mail, web, Redis
+│   └── clients/        everything outside: model, embeddings, mail, web, Redis, Sentry
 ├── alembic/versions/   0001_extensions.py, 0002_...
 ├── scripts/
 └── tests/
@@ -194,7 +194,7 @@ agent/
 frontend/
 ├── app/                routes and layouts only
 ├── views/<page>/       one folder per page
-├── widgets/            app-shell, auth-shell
+├── widgets/            app-shell, auth-shell, error-reports
 ├── features/<action>/  one thing a person does
 ├── entities/<thing>/   post, update, person
 └── shared/             ui, lib, api, session, config

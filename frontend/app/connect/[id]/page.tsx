@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { toResult } from '@/shared/api/action';
+import { toResult } from '@/shared/api/to-result';
 import { fetchAsPerson } from '@/shared/session';
 import { ConnectView, type AgentRequest } from '@/views/connect';
 

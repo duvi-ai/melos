@@ -32,7 +32,7 @@ FOLDERS_FROM = 3
 ACROSS_ORGANIZATIONS = "_everywhere"
 CLIENT_PACKAGES = {
     "aiosmtplib", "anthropic", "fastembed", "google", "httpx", "httpx2", "langchain", "ollama",
-    "openai", "openrouter", "redis",
+    "openai", "openrouter", "redis", "sentry",
 }  # fmt: skip
 ALLOWED_COMMENTS = ("# pyright: ignore[", "# noqa: ", "# fmt: skip")
 

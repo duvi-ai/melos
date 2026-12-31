@@ -27,6 +27,8 @@ Environment variables, read once at the start. Nothing else may be configurable 
 | `EMBEDDING_MODEL`                | No                       | `local:BAAI/bge-small-en-v1.5` if missing. Also `openai:...`, or `local:` and [another one FastEmbed has](https://qdrant.github.io/fastembed/examples/Supported_Models/), which is then downloaded at the first use. After a change, run `python -m app.cli reembed` |
 | `EMBEDDING_API_KEY`              | For OpenAI               | The key for an `openai:` model                                                                                                                                                                                                                                       |
 | `EMBEDDING_BASE_URL`             | No                       | Another server that speaks like OpenAI, for an `openai:` model. For Ollama: `http://ollama:11434/v1`. The key may then be empty                                                                                                                                      |
+| `SENTRY_BACKEND_DSN`             | No                       | The DSN of a Python project in your own Sentry. The API and the worker then report their errors to it, [without any text people wrote](/self-hosting/#see-errors-in-sentry). Empty, they report to nobody                                                            |
+| `SENTRY_FRONTEND_DSN`            | No                       | The same for the website, with the DSN of a Next.js project. Browsers can read it, which is normal for a DSN                                                                                                                                                         |
 
 ## Between the containers
 
