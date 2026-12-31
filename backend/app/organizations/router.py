@@ -6,6 +6,7 @@ from fastapi import APIRouter, Query, Response
 from app.auth.dependencies import CurrentUser
 from app.database import Session
 from app.health import service as health
+from app.oauth import service as oauth
 from app.organizations import service as orgs
 from app.organizations import service_invites as invites
 from app.organizations.dependencies import AdminMember, CurrentMember, OwnerMember
@@ -51,7 +52,7 @@ async def _organization(session: Session, member: CurrentMember) -> Data[Organiz
     )
 
 
-def _member(member: CurrentMember, user: CurrentUser) -> MemberOut:
+def _member(member: CurrentMember, user: CurrentUser, agents: list[str]) -> MemberOut:
     return MemberOut(
         user_id=user.id,
         email=user.email,
@@ -59,6 +60,7 @@ def _member(member: CurrentMember, user: CurrentUser) -> MemberOut:
         role=member.role,
         team_id=member.team_id,
         job_title=member.job_title,
+        agents=agents,
         created_at=member.created_at,
     )
 
@@ -156,9 +158,10 @@ async def list_members(
         offset_id=offset_id,
         limit=limit,
     )
+    agents = await oauth.list_names(session, member.organization_id, [user.id for _, user in rows])
     return Data(
         data=MemberListOut(
-            members=[_member(row, user) for row, user in rows],
+            members=[_member(row, user, agents.get(user.id, [])) for row, user in rows],
             has_more=has_more,
             next_offset_id=next_offset_id,
         )
@@ -179,7 +182,8 @@ async def patch_member(
         target_user_id=user_id,
         changes=body.model_dump(exclude_unset=True),
     )
-    return Data(data=_member(updated, user))
+    agents = await oauth.list_names(session, member.organization_id, [user.id])
+    return Data(data=_member(updated, user, agents.get(user.id, [])))
 
 
 @router.delete("/organizations/{organization_id}/members/{user_id}", status_code=204)

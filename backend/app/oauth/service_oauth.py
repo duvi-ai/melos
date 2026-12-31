@@ -10,6 +10,7 @@ from app.auth.service import hash_token
 from app.clients import web
 from app.database import AsyncSession, transaction
 from app.errors import AppError
+from app.events import service as events
 from app.oauth import repository as connections_repo
 from app.oauth import repository_oauth as oauth_repo
 from app.oauth.models import OAuthClient, OAuthCode, OAuthRequest, OAuthTokenRow
@@ -141,6 +142,7 @@ async def allow(
     await oauth_repo.insert_code(
         session, code_hash=hash_token(code), connection=connection, request=request
     )
+    events.tell_organization(session, organization_id, "member", user_id)
     return request, code
 
 
@@ -194,7 +196,9 @@ async def swap_refresh(session: AsyncSession, token: str, client_id: str) -> Tok
 
 
 async def end_connection(session: AsyncSession, connection_id: UUID) -> None:
-    await connections_repo.end_connection_everywhere(session, connection_id)
+    ended = await connections_repo.end_connection_everywhere(session, connection_id)
+    if ended is not None:
+        events.tell_organization(session, ended.organization_id, "member", ended.user_id)
 
 
 async def clean(session: AsyncSession) -> None:

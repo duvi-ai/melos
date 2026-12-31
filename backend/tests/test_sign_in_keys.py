@@ -163,6 +163,36 @@ async def test_nobody_sees_or_changes_the_keys_of_a_teammate(client: AsyncClient
     assert (await client.delete(path, headers=owner)).status_code == 404
 
 
+async def test_people_shows_the_names_of_connected_agents(client: AsyncClient) -> None:
+    owner_id, owner, org_id = await _make_person(client)
+    member_id, member, other_org_id = await _make_person(client)
+    async with transaction() as session:
+        await orgs_repo.add_membership(session, org_id, member_id, role=Role.MEMBER)
+
+    async def shown() -> dict[UUID, list[str]]:
+        listed = await client.get(f"/organizations/{org_id}/members", headers=owner)
+        return {UUID(row["user_id"]): row["agents"] for row in listed.json()["data"]["members"]}
+
+    await _make_key(client, member, other_org_id)
+    assert await shown() == {owner_id: [], member_id: []}
+
+    first, _ = await _make_key(client, member, org_id)
+    second, _ = await _make_key(client, member, org_id)
+    assert await shown() == {owner_id: [], member_id: ["Laptop"]}
+
+    path = f"/organizations/{org_id}/connections"
+    await client.patch(f"{path}/{second}", headers=member, json={"name": "Codex"})
+    assert await shown() == {owner_id: [], member_id: ["Laptop", "Codex"]}
+
+    changed = await client.patch(
+        f"/organizations/{org_id}/members/{member_id}", headers=member, json={"job_title": "Lead"}
+    )
+    assert changed.json()["data"]["agents"] == ["Laptop", "Codex"]
+
+    await client.delete(f"{path}/{first}", headers=member)
+    assert await shown() == {owner_id: [], member_id: ["Codex"]}
+
+
 async def test_last_used_changes_at_most_once_a_minute(client: AsyncClient) -> None:
     _, headers, org_id = await _make_person(client)
     connection_id, key = await _make_key(client, headers, org_id)

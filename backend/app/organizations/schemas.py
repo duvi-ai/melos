@@ -87,6 +87,7 @@ class MemberOut(Out):
     role: RoleLiteral
     team_id: UUID | None
     job_title: str
+    agents: list[str]
     created_at: datetime
 
 

@@ -8,6 +8,7 @@ export type Member = {
   role: Role;
   team_id: string | null;
   job_title: string;
+  agents: string[];
   created_at: string;
 };
 

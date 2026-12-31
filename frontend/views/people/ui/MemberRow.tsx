@@ -17,6 +17,7 @@ import { Row } from '@/shared/ui/data/Row';
 import { Select } from '@/shared/ui/field/Select';
 import { FormError } from '@/shared/ui/form/FormError';
 import { OverlayPresence } from '@/shared/ui/overlay/OverlayPresence';
+import { MemberDetail } from './MemberDetail';
 import { MoveDialog } from './MoveDialog';
 import styles from './people.module.css';
 
@@ -37,9 +38,6 @@ export function MemberRow({
   const roles = rolesGivenBy(organization.role);
   const manages = !self && roles.includes(member.role);
   const team = teams.find(({ id }) => id === member.team_id);
-  const detail = [member.job_title || member.email, team?.name]
-    .filter(Boolean)
-    .join(' · ');
 
   const items: RowMenuItem[] = [];
   if (teams.length > 0)
@@ -66,7 +64,7 @@ export function MemberRow({
       <Row
         mark={<Avatar id={member.user_id} name={member.name} />}
         name={member.name}
-        detail={detail}
+        detail={<MemberDetail member={member} team={team?.name} />}
       >
         {manages ? (
           <Select
