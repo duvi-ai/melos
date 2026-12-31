@@ -2,6 +2,12 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
+## 0.1.2
+
+- Posts on Write are easier to read: the topic, with its day at the end of the line, and the state under it.
+- A tab that was open before an update loads the new version when it has to. Before, "Sign out" did nothing there.
+- Calendar and Launches open at once.
+
 ## 0.1.1
 
 - Opening a post, and the tabs beside it, no longer wait for the server each time. The tabs on People don't either.
