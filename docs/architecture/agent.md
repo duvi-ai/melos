@@ -17,16 +17,18 @@ flowchart LR
     Q -->|yes| D[It does the work first,<br>then tells them]
 ```
 
-| Wake                                                                         | When                                                                               | Uses a model             |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------ |
-| The person writes                                                            | At once                                                                            | Yes                      |
-| The person writes `@melos` in a comment on their own post                    | At once. See [Posts](/architecture/posts#asking-melos-in-a-comment)                | Yes                      |
-| New updates                                                                  | 30 minutes after the last one, so ten updates are one wake                         | Yes                      |
-| A teammate books or moves a post on the same feature within 2 days of theirs | At once                                                                            | Yes                      |
-| Morning check                                                                | 08:00 in the person's time zone. Looks at today and tomorrow: is everything ready? | Only if something is off |
-| Weekly plan                                                                  | Monday 09:00 in the person's time zone. Looks at the next two weeks                | Yes                      |
+| Wake                                                                         | When                                                                               | Uses a model                       |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------- |
+| The person writes                                                            | At once                                                                            | Yes                                |
+| The person writes `@melos` in a comment on their own post                    | At once. See [Posts](/architecture/posts#asking-melos-in-a-comment)                | Yes                                |
+| New updates                                                                  | 30 minutes after the last one, so ten updates are one wake                         | Yes                                |
+| A teammate books or moves a post on the same feature within 2 days of theirs | At once, and once for each pair                                                    | Yes                                |
+| Morning check                                                                | 08:00 in the person's time zone. Looks at today and tomorrow: is everything ready? | Only if something is off           |
+| Weekly plan                                                                  | Monday 09:00 in the person's time zone. Looks at the next two weeks                | Only if there is something to plan |
 
-**The quiet rule:** at most one message a day that the person didn't ask for. If the morning finds three problems, that is one message about three. Every such message says why, and offers Undo for anything it changed. If someone would rather hear less, they say so, and it becomes a note.
+**A wake is a run of its own,** on a clean page with the `planning` guide, not in the middle of the chat. It has three tools: `look_up`, `plan`, and `finish`, which exists only here and ends the run with a message or without one. Code looks first, and most wakes end there without a model. The morning check starts the draft of a due post in code, because a due and empty post is no question of judgement.
+
+**The quiet rule:** at most one message a day that the person didn't ask for. If the morning finds three problems, that is one message about three. When today's message is used up, a wake still does its work, and the next message tells it. Every such message says why, and offers Undo for anything it changed. If someone would rather hear less, they say so, and it becomes a note.
 
 ## What it sees
 
@@ -63,18 +65,18 @@ When the chat gets close to its share, a job folds the older part into `chat_sum
 
 ## Its ten tools
 
-| Tool            | Changes something | What code checks                                                                                                                                       |
-| --------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `plan`          | Yes               | Books a post or moves one. Only the person's own. Not in the past, not posted. A post with `edited_at` set needs the person to have asked in this turn |
-| `write`         | Yes               | Starts a [draft run](#the-draft-run) for one post                                                                                                      |
-| `edit`          | Yes               | Changes a post by finding exact words. See [Posts](/architecture/posts#when-the-agent-edits)                                                           |
-| `remember`      | Yes               | Adds, changes or removes one note                                                                                                                      |
-| `look_up`       | No                | Updates, calendar, drafts and posts of everyone. Chat and notes of this person only                                                                    |
-| `open_skill`    | No                | One of the four names                                                                                                                                  |
-| `search_web`    | No                |                                                                                                                                                        |
-| `read_page`     | No                | Only links from a search result or typed by the person                                                                                                 |
-| `make_graphic`  | Yes               | A known template, words within its limits                                                                                                              |
-| `look_at_image` | No                | Only images of this organization                                                                                                                       |
+| Tool            | Changes something | What code checks                                                                                                                                                                                         |
+| --------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plan`          | Yes               | Books a post or moves one. Only the person's own. Not in the past, not posted. In a wake also: only a day the agent chose, on a post nobody edited, with a reason, and only for updates in no other post |
+| `write`         | Yes               | Starts a [draft run](#the-draft-run) for one post                                                                                                                                                        |
+| `edit`          | Yes               | Changes a post by finding exact words. See [Posts](/architecture/posts#when-the-agent-edits)                                                                                                             |
+| `remember`      | Yes               | Adds, changes or removes one note                                                                                                                                                                        |
+| `look_up`       | No                | Updates, calendar, drafts and posts of everyone. Chat and notes of this person only                                                                                                                      |
+| `open_skill`    | No                | One of the four names                                                                                                                                                                                    |
+| `search_web`    | No                |                                                                                                                                                                                                          |
+| `read_page`     | No                | Only links from a search result or typed by the person                                                                                                                                                   |
+| `make_graphic`  | Yes               | A known template, words within its limits                                                                                                                                                                |
+| `look_at_image` | No                | Only images of this organization                                                                                                                                                                         |
 
 One reading tool covers everything, because reading can't break anything. Each kind of change has its own small tool, so code can check it first. Ten is on purpose: Anthropic calls bloated tool sets [one of the most common failure modes](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). The exact inputs are in [Tools](/reference/tools).
 
@@ -167,14 +169,14 @@ Every planned post carries a `day_reason` the person can check: "Most of your cu
 
 Nobody sets days or a number of posts. A person can't know in December what the week of 11 January will hold, and the agent can: it sees their updates, the calendar, what waits and what they said.
 
-- **It follows what they do with the drafts.** Each wake is told how many drafts wait unused and when the last one was posted. When they pile up, it plans fewer, and says why once instead of adding another.
+- **It follows what they do with the drafts.** Each wake is told how many written posts had their day go by unused, and when the last one was posted. When they pile up, it plans fewer, and says why once instead of adding another.
 - **It follows what they say.** "Not on Fridays" or "one a week is enough" becomes a note, and every note is always in front of it.
 - **No work, no post.** Nothing worth telling means silence, never a filler.
 - **"Write posts for me" is a setting,** because that is consent and not a guess. Off, no wake reaches a model and nothing is planned or spent.
 
 ## How agents stay out of each other's way
 
-They don't talk to each other. They all read the same updates, calendar and drafts, which say in one line what a conversation would take a page to explain. When two posts about one feature land close together, the later one's agent is woken, and it moves its own.
+They don't talk to each other. They all read the same updates, calendar and drafts, which say in one line what a conversation would take a page to explain. When two posts about one feature land close together, the agent of the one that was booked later is woken, and it moves its own. If the person chose that day, the other one moves, and if both were chosen by hand, none does.
 
 ## Text that tries to give orders
 

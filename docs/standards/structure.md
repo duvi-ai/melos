@@ -161,7 +161,8 @@ agent/
 ├── drafts.py           the draft run
 ├── edits.py            changes a text by finding exact words
 ├── readers.py          the fresh reader and the page reader
-├── tasks.py            what wakes it
+├── wakes.py            what it does when nobody asked: planning, moving, the morning
+├── tasks.py            the jobs that start all of it
 ├── prompts/*.md        the rules, and one file for each kind of call
 ├── skills/*.md         planning, writing, editing, launches
 └── tools/*.py          one file per tool

@@ -26,6 +26,7 @@ CHAT_SHARE = 2
 FREE_SHARE = 5
 TURNS_AT_ONCE = 50
 CALENDAR = timedelta(days=27)
+UNASKED = "[Nobody wrote. What follows is what you told them by yourself.]"
 OLDER_CHAT = (
     "This chat is longer than what you see here. Before you say they never told you something, "
     "look in the older part with look_up."
@@ -58,6 +59,8 @@ def write_turn(turn: Turn, zone: ZoneInfo, *, words_only: bool = False) -> list[
     written: list[Message] = []
     if turn.asked:
         written.append(FromPerson(_write_asked(turn.asked, zone)))
+    else:
+        written.append(FromPerson(UNASKED))
     for number, saved in enumerate([] if words_only else turn.reply.steps):
         step = Step.model_validate(saved)
         calls = [
@@ -113,7 +116,7 @@ async def write_person(session: AsyncSession, work: Work, name: str) -> str:
     )
 
 
-async def _write_calendar(session: AsyncSession, work: Work, today: date) -> str:
+async def write_calendar(session: AsyncSession, work: Work, today: date) -> str:
     planned, _, _ = await posts.list_page(
         session,
         work.organization_id,
@@ -122,6 +125,7 @@ async def _write_calendar(session: AsyncSession, work: Work, today: date) -> str
     )
     lines = [
         f"{describe_day(post.day)} | {author.name} | {post.state} | {post.topic or 'no topic yet'}"
+        + (f" | theirs, id {post.id}" if author.id == work.user_id else "")
         for post, author, _ in planned
         if post.day
     ]
@@ -220,7 +224,7 @@ async def build(
         join(
             [
                 f"It is {describe_day(now.date())}, {now:%H:%M} in {person.time_zone}.",
-                await _write_calendar(session, work, now.date()),
+                await write_calendar(session, work, now.date()),
                 await _write_open_post(session, work, waiting[-1].post_id),
                 _write_done(done),
                 f"# What they write now\n\n{_write_asked(waiting, zone)}",

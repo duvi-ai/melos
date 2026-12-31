@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -52,6 +52,7 @@ async def push_back(
     run_at: datetime | None = None,
     lock_key: str | None = None,
     once_key: str,
+    longest: timedelta | None = None,
 ) -> Job | None:
     handler = registry.get(kind)
     job = await jobs_repo.push_back_job(
@@ -64,6 +65,7 @@ async def push_back(
         run_at=run_at,
         lock_key=lock_key,
         once_key=once_key,
+        longest=longest,
     )
     if job is not None:
         await jobs_repo.notify(session, handler.lane.value)
@@ -169,6 +171,21 @@ async def enqueue_clock_jobs(session: AsyncSession) -> int:
         await add(session, kind, once_key=f"{kind}:{today.isoformat()}")
         for kind in registry.daily_kinds()
     ]
+    for kind, find_due in registry.list_timed():
+        due = await find_due(session)
+        known = await jobs_repo.list_known_keys_everywhere(session, [one.once_key for one in due])
+        added += [
+            await add(
+                session,
+                kind,
+                organization_id=one.organization_id,
+                user_id=one.user_id,
+                lock_key=one.lock_key,
+                once_key=one.once_key,
+            )
+            for one in due
+            if one.once_key not in known
+        ]
     return sum(job is not None for job in added)
 
 

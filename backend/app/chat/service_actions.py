@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -8,6 +8,7 @@ from app.database import AsyncSession
 from app.errors import AppError
 from app.events import service as events
 from app.posts import service as posts
+from app.posts import service_planning as planning
 from app.posts import service_versions as versions
 
 
@@ -35,14 +36,8 @@ async def finish(
     events.tell_person(session, organization_id, user_id, "message", action_id)
 
 
-async def undo(
-    session: AsyncSession, organization_id: UUID, user_id: UUID, action_id: UUID
-) -> AgentAction:
-    action = await actions_repo.get_action(session, organization_id, user_id, action_id)
-    if action is None:
-        raise AppError("ACTION_NOT_FOUND", "Action not found", 404)
-    if action.undone_at is not None:
-        raise AppError("ALREADY_UNDONE", "This is already undone", 409)
+async def _put_text_back(session: AsyncSession, action: AgentAction) -> None:
+    organization_id, user_id = action.organization_id, action.user_id
     before = (action.before or {}).get("version_id")
     after = (action.after or {}).get("version_id")
     if before is None or after is None:
@@ -51,6 +46,36 @@ async def undo(
     if post.state == "posted" or not await versions.has_text_of(session, post, UUID(after)):
         raise AppError("CANNOT_UNDO", "The post changed since, so undoing would lose that", 409)
     await versions.restore(session, organization_id, user_id, post.id, UUID(before))
+
+
+async def _move_back(session: AsyncSession, action: AgentAction) -> None:
+    before, after = action.before or {}, action.after or {}
+    await planning.undo_move(
+        session,
+        action.organization_id,
+        action.user_id,
+        action.target_id,
+        moved_to=date.fromisoformat(after["day"]),
+        day=date.fromisoformat(before["day"]) if before["day"] else None,
+        reason=before["reason"],
+    )
+
+
+async def undo(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, action_id: UUID
+) -> AgentAction:
+    action = await actions_repo.get_action(session, organization_id, user_id, action_id)
+    if action is None:
+        raise AppError("ACTION_NOT_FOUND", "Action not found", 404)
+    if action.undone_at is not None:
+        raise AppError("ALREADY_UNDONE", "This is already undone", 409)
+    match action.kind:
+        case "post_planned":
+            await planning.undo_plan(session, organization_id, user_id, action.target_id)
+        case "post_moved":
+            await _move_back(session, action)
+        case _:
+            await _put_text_back(session, action)
     await actions_repo.update_action(
         session, organization_id, user_id, action_id, undone_at=datetime.now(UTC)
     )

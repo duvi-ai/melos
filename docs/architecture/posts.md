@@ -24,7 +24,7 @@ stateDiagram-v2
 
 The person's own typing decides between the first and the third: a post with text is `ready`, and one emptied again is `planned`. Editing a posted one leaves it posted, and `posted_text` keeps what went out.
 
-A day can only be today or later, by the author's own clock. When the author moves a post, the old reason for its day goes away.
+A day can only be today or later, by the author's own clock. When the author moves a post, the old reason for its day goes away. A day with a reason was chosen by their agent, which may move it again. A day without one was chosen by a person and stays.
 
 A deleted post has `deleted_at` set and keeps its state, so bringing it back returns it to where it was. "Being written" is not a state. It is shown while a job for that post is running, so a crashed worker can't leave a post stuck.
 

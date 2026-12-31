@@ -1,11 +1,12 @@
 import type {
   Action,
   NoteAction,
-  PostChanged,
+  PostAction,
   PostWritten,
 } from '@/entities/message';
 import { topicOf } from '@/entities/post';
 import { ActionCard } from '@/features/chat';
+import { longDayLabel } from '@/shared/lib/date-range';
 import { withSearchParams } from '@/shared/lib/search-param';
 import { WordChanges } from '@/shared/ui/data/WordChanges';
 
@@ -25,34 +26,59 @@ const WRITTEN_TITLES: Record<
   failed: 'Unable to write this post',
 };
 
-function titleOf(action: PostWritten | PostChanged): string {
+function titleOf(action: PostAction): string {
   if (action.undone_at) return 'Undone';
-  if (action.kind === 'post_changed') return action.after.summary;
-  return action.after ? WRITTEN_TITLES[action.after.outcome] : 'Writing a post';
+  switch (action.kind) {
+    case 'post_changed':
+      return action.after.summary;
+    case 'post_planned':
+      return `Planned for ${longDayLabel(action.after.day)}`;
+    case 'post_moved':
+      return `Moved to ${longDayLabel(action.after.day)}`;
+    case 'post_written':
+      return action.after
+        ? WRITTEN_TITLES[action.after.outcome]
+        : 'Writing a post';
+  }
 }
 
-function PostDone({ action }: { action: PostWritten | PostChanged }) {
-  const topic = topicOf(action.before);
-  if (action.undone_at) return `“${topic}” is back as it was.`;
-  if (action.kind === 'post_written') return topic;
+function undoneWords(action: PostAction, topic: string): string {
+  if (action.kind === 'post_planned') return `“${topic}” is deleted.`;
+  if (action.kind !== 'post_moved') return `“${topic}” is back as it was.`;
+  return action.before.day
+    ? `“${topic}” is back on ${longDayLabel(action.before.day)}.`
+    : `“${topic}” has no day again.`;
+}
+
+function PostDone({ action }: { action: PostAction }) {
+  const topic = topicOf(
+    action.kind === 'post_planned' ? action.after : action.before,
+  );
+  if (action.undone_at) return undoneWords(action, topic);
+  if (action.kind !== 'post_changed') return topic;
   return action.after.changes.map(({ find, replace }, index) => (
     <WordChanges key={index} before={find} after={replace} />
   ));
 }
 
 export function DoneCard({ action }: { action: Action }) {
-  if (action.kind === 'post_written' || action.kind === 'post_changed')
-    return (
-      <ActionCard
-        title={titleOf(action)}
-        href={withSearchParams('/write', { post: action.target_id })}
-      >
-        <PostDone action={action} />
-      </ActionCard>
-    );
-  return (
-    <ActionCard title={NOTE_TITLES[action.kind]} href="/profile">
-      {(action.after ?? action.before)?.text}
-    </ActionCard>
-  );
+  switch (action.kind) {
+    case 'note_added':
+    case 'note_changed':
+    case 'note_forgotten':
+      return (
+        <ActionCard title={NOTE_TITLES[action.kind]} href="/profile">
+          {(action.after ?? action.before)?.text}
+        </ActionCard>
+      );
+    default:
+      return (
+        <ActionCard
+          title={titleOf(action)}
+          href={withSearchParams('/write', { post: action.target_id })}
+        >
+          <PostDone action={action} />
+        </ActionCard>
+      );
+  }
 }

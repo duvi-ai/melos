@@ -107,6 +107,7 @@ async def push_back_job(
     run_at: datetime | None,
     lock_key: str | None,
     once_key: str,
+    longest: timedelta | None,
 ) -> Job | None:
     statement = _new_job(
         kind=kind,
@@ -119,6 +120,8 @@ async def push_back_job(
         once_key=once_key,
     )
     next_run_at = statement.excluded.run_at if run_at is not None else func.now()
+    if longest is not None:
+        next_run_at = func.least(next_run_at, Job.created_at + longest)
     statement = statement.on_conflict_do_update(
         index_elements=["once_key"],
         set_={
@@ -264,6 +267,17 @@ async def list_stopped_keys(
             Job.organization_id == organization_id,
             Job.once_key.in_(once_keys),
             Job.state == "stopped",
+        )
+    )
+    return {key for key in result if key is not None}
+
+
+async def list_known_keys_everywhere(session: AsyncSession, once_keys: list[str]) -> set[str]:
+    if not once_keys:
+        return set()
+    result = await session.scalars(
+        select(Job.once_key).where(
+            Job.once_key == func.any(bindparam("keys", once_keys, type_=ARRAY(Text)))
         )
     )
     return {key for key in result if key is not None}

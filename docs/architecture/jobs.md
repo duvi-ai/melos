@@ -41,13 +41,13 @@ Inside a lane, the oldest due job goes first, and in each worker one organizatio
 | `lock_key` | What the job touches: `person:<organization>:<user>` or `post:<post>` | Only one job with this key runs at a time. The next one waits |
 | `once_key` | What the job is: `weekly:<organization>:<user>:2027-01-04`            | Unique. A second one is not added                             |
 
-Every wake and reply of a person's agent uses the same `person:` key, so an agent never talks over itself. A draft run uses `post:`, so a draft that takes a minute never holds up the chat.
+Every reply of a person's agent uses the same `person:` key, and every wake the same `wake:` key, so two wakes can't both think they are the first message today, and a wake that takes a minute never holds up the chat. A draft run uses `post:` for the same reason.
 
 A job that waits for another try doesn't block newer ones with its key. Only jobs that are due count.
 
 ## Jobs by the clock
 
-There is no separate scheduler. Once a minute, each worker adds the morning checks and weekly plans that are due in each person's time zone. A job marked `daily=True`, such as cleaning up, is added once a day. The `once_key` lets only one through. A run missed by up to 12 hours is added late, and an older one is skipped.
+There is no separate scheduler. Once a minute, each worker adds the morning checks and weekly plans that are due in each person's time zone. Such a job is registered with `find_due`, which says for whom it is time. A job marked `daily=True`, such as cleaning up, is added once a day. The `once_key` holds the day and lets only one through, also when the clocks change. A run missed by up to 12 hours is added late, and an older one is skipped.
 
 ## When a job fails
 

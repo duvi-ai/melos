@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 from app.database import AsyncSession
@@ -15,6 +15,9 @@ from app.updates.models import Update
 from app.updates.repository import UpdateFilters, UpdateRow
 
 EMBED_KIND = "search.embed"
+NEW_WORK_KIND = "agent.new_work"
+QUIET_FOR = timedelta(minutes=30)
+WAIT_AT_MOST = timedelta(hours=2)
 SAME_UPDATE_WITHIN = timedelta(hours=24)
 
 
@@ -55,6 +58,17 @@ async def send(
         organization_id=organization_id,
         payload={"update_id": str(sent.id)},
     )
+    if (await orgs.get_member(session, organization_id, user_id)).writes_posts:
+        await jobs.push_back(
+            session,
+            NEW_WORK_KIND,
+            organization_id=organization_id,
+            user_id=user_id,
+            run_at=datetime.now(UTC) + QUIET_FOR,
+            lock_key=f"wake:{organization_id}:{user_id}",
+            once_key=f"new_work:{organization_id}:{user_id}",
+            longest=WAIT_AT_MOST,
+        )
     events.tell_organization(session, organization_id, "update", sent.id)
     return sent, sent_to
 

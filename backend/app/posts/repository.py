@@ -95,14 +95,18 @@ async def add_post(
     user_id: UUID,
     *,
     topic: str,
+    angle: str,
     day: date | None,
+    day_reason: str,
     feature_id: UUID | None,
 ) -> Post:
     post = Post(
         organization_id=organization_id,
         user_id=user_id,
         topic=topic,
+        angle=angle,
         day=day,
+        day_reason=day_reason,
         feature_id=feature_id,
     )
     session.add(post)

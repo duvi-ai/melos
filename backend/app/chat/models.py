@@ -20,7 +20,15 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base, Timestamped, link_in_organization, unique_in_organization
 
 MessageRole = Literal["person", "agent"]
-ActionKind = Literal["note_added", "note_changed", "note_forgotten", "post_written", "post_changed"]
+ActionKind = Literal[
+    "note_added",
+    "note_changed",
+    "note_forgotten",
+    "post_written",
+    "post_changed",
+    "post_planned",
+    "post_moved",
+]
 
 _SEARCH_EXPR = "to_tsvector('simple', text) || to_tsvector('english', text)"
 
@@ -95,8 +103,8 @@ class AgentAction(Timestamped, Base):
         ),
         link_in_organization("agent_actions", "message_id", "messages", ondelete="SET NULL"),
         CheckConstraint(
-            "kind IN ('note_added', 'note_changed', 'note_forgotten', "
-            "'post_written', 'post_changed')",
+            "kind IN ('note_added', 'note_changed', 'note_forgotten', 'post_written', "
+            "'post_changed', 'post_planned', 'post_moved')",
             name="ck_agent_actions_kind",
         ),
         UniqueConstraint("key", name="uq_agent_actions_key"),

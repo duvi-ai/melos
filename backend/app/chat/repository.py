@@ -7,7 +7,7 @@ from uuid import UUID
 from sqlalchemy import ColumnElement, exists, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import undefer
+from sqlalchemy.orm import aliased, undefer
 
 from app.chat.models import Message
 
@@ -171,6 +171,23 @@ async def link_reply(
         .where(*_own(organization_id, user_id), Message.id.in_(message_ids))
         .values(reply_id=reply_id, updated_at=func.now())
     )
+
+
+async def list_unasked(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, *, limit: int
+) -> list[Message]:
+    asked = aliased(Message)
+    result = await session.scalars(
+        select(Message)
+        .where(
+            *_own(organization_id, user_id),
+            Message.role == "agent",
+            ~exists().where(asked.reply_id == Message.id),
+        )
+        .order_by(Message.id.desc())
+        .limit(limit)
+    )
+    return list(result)
 
 
 async def set_refused(

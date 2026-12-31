@@ -2,7 +2,7 @@
 
 Every task for version 1, in order. Each stands on the ones before it, and ends with something you can run and look at.
 
-**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People and Updates change by themselves when someone else changes them. Coding agents connect from Connections, through the browser or with a personal key, and what they finish shows up in Updates, where search also finds it by its meaning. People write, discuss and copy posts by hand on Write. In the chat at the side, each person asks Melos what was done, tells it what to remember and gets words for a post. It doesn't write or plan posts by itself yet.
+**Today:** people sign in by email, make an organization, invite others, and manage people, teams and settings. People and Updates change by themselves when someone else changes them. Coding agents connect from Connections, through the browser or with a personal key, and what they finish shows up in Updates, where search also finds it by its meaning. People write, discuss and copy posts by hand on Write. In the chat at the side, each person asks Melos what was done, tells it what to remember and has it write or move a post. Melos also looks at finished work by itself, picks a day, writes the draft and says so in one message.
 
 ## How to take one
 

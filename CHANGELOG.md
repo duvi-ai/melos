@@ -2,6 +2,11 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
+## 0.1.4
+
+- **Melos plans by itself.** Half an hour after the last update it looks whether there is a story in the work, books a day, writes the draft and tells you in the chat, with Undo. It also looks every morning at 08:00 and every Monday at 09:00, in each person's own time zone. Most of the time it says nothing, and never more than once a day. When two teammates have posts about the same feature within two days, one of them moves. "Write posts for me" in Profile turns all of it off.
+- In the chat you can ask Melos to book a post for a day or move one.
+
 ## 0.1.3
 
 - People shows which coding agents each person has connected, or "No agent yet".

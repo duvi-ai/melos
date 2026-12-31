@@ -4,6 +4,7 @@ from enum import StrEnum
 from importlib import import_module
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from uuid import UUID
 
 if TYPE_CHECKING:
     from app.database import AsyncSession
@@ -32,6 +33,17 @@ LANE_TRIES: dict[Lane, int] = {
 }
 
 type Handler = Callable[["Job"], Coroutine[Any, Any, None]]
+
+
+@dataclass(frozen=True)
+class Due:
+    organization_id: UUID
+    user_id: UUID
+    lock_key: str
+    once_key: str
+
+
+type FindDue = Callable[["AsyncSession"], Coroutine[Any, Any, list[Due]]]
 type StopHandler = Callable[["AsyncSession", "Job"], Coroutine[Any, Any, None]]
 
 
@@ -43,6 +55,7 @@ class RegisteredHandler:
     daily: bool
     function: Handler
     on_stop: StopHandler | None
+    find_due: FindDue | None
 
 
 APP = Path(__file__).parent.parent
@@ -62,6 +75,7 @@ def handles(
     repeats: bool = False,
     daily: bool = False,
     on_stop: StopHandler | None = None,
+    find_due: FindDue | None = None,
 ) -> Callable[[Handler], Handler]:
     def decorator(function: Handler) -> Handler:
         existing = _HANDLERS.get(kind)
@@ -74,6 +88,7 @@ def handles(
             daily=daily,
             function=function,
             on_stop=on_stop,
+            find_due=find_due,
         )
         return function
 
@@ -97,3 +112,7 @@ def repeating_kinds() -> list[str]:
 
 def daily_kinds() -> list[str]:
     return [entry.kind for entry in _HANDLERS.values() if entry.daily]
+
+
+def list_timed() -> list[tuple[str, FindDue]]:
+    return [(entry.kind, entry.find_due) for entry in _HANDLERS.values() if entry.find_due]
