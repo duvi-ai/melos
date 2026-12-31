@@ -19,6 +19,10 @@ export function isAdminRole(role: Role): boolean {
   return role === 'admin' || role === 'owner';
 }
 
+export function runsLaunches(role: Role): boolean {
+  return role !== 'member';
+}
+
 export function rolesGivenBy(role: Role): Role[] {
   if (role === 'owner') return ['member', 'lead', 'admin', 'owner'];
   return role === 'admin' ? ['member', 'lead'] : [];

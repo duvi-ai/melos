@@ -1,5 +1,5 @@
 ---
-description: 'How Melos keeps posts: states, versions, two changes at once, edits by the agent, and comments.'
+description: 'How Melos keeps posts: states, versions, two changes at once, edits by the agent, comments, and launches.'
 ---
 
 # Posts
@@ -120,6 +120,26 @@ The author writes `@melos` and what they want, and the answer comes as a reply i
 - **It works on a clean page without the private chat,** because everyone reads its replies. A `look_up` of the chat is refused in code, and the rules tell it to keep the person's notes to itself.
 - **Several requests of one person** are done one after another, in the same line as their chat, so two changes never meet.
 - **A worker that dies** leaves the request to the next one. If the post was already changed by then, the reply says so and nothing is changed twice.
+
+## Launches
+
+A launch is one announcement that several people tell, each from their own side. A lead, an admin or the owner gives it a name, a day and the facts, which is everything that is true about it. Melos looks for the people whose updates are close to it and gives each of them a different part. [The agent](/architecture/agent#sharing-out-a-launch) says how.
+
+**A part is a normal post** with a `launch_id`. It belongs to its author like any other, shows up in Write and Calendar, and gets a normal draft run that also reads the facts. There is no second table for the people, because the posts already say who takes part, what they tell and when.
+
+| What happens                                  | A post its author never edited   | A post its author edited                   |
+| --------------------------------------------- | -------------------------------- | ------------------------------------------ |
+| The name or the facts change                  | Written again                    | Left alone, and the author is told         |
+| Someone's part changes                        | Written again                    | Gets the new topic. The text is left alone |
+| The launch moves                              | Moves along                      | Moves along                                |
+| Someone is left out, or the launch is deleted | Deleted, and can be brought back | Stays as a normal post                     |
+
+- **"Edited"** means by hand, the same as for a day the agent wants to move. What a rewrite replaces is still in History. A posted one is never touched.
+- **Whoever runs the launch changes the part and the day, never the text.** That is a right of its own, so `launches/` has its own routes for it, and the routes of a post stay with its author.
+- **The posts are spread** over the day of the launch and the five working days after it. When someone already has a post on a day, they get another free one. When the launch moves, each post keeps its distance to it.
+- **Each author hears about it in the chat,** in one message with fixed words. These don't count as the one unasked message of the day, because a person caused them. Their History shows who planned and moved the post.
+- **Someone who leaves the organization** takes their drafts along, so their part is free again.
+- **"Write posts for me" switched off** means no part either.
 
 ## What it learns from
 

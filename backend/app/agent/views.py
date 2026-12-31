@@ -6,7 +6,10 @@ from zoneinfo import ZoneInfo
 from app.comments import service as comments
 from app.comments.service import Said, Thread
 from app.database import AsyncSession
+from app.launches import service as launches
+from app.launches.service import OpenLaunch
 from app.posts import service as posts
+from app.posts.models import Post
 from app.updates.service import UpdateRow
 
 MOST_THREADS = 20
@@ -25,6 +28,29 @@ def describe_update(row: UpdateRow, zone: ZoneInfo) -> str:
     )
 
 
+def describe_launch(opened: OpenLaunch, *, without: UUID | None = None) -> str:
+    launch = opened.launch
+    others = [
+        f"- {author.name}: {post.topic} {post.angle}".rstrip()
+        for post, author, _ in opened.posts
+        if post.id != without and post.topic
+    ]
+    return "\n".join(
+        [
+            f"Launch: {launch.name}, on {describe_day(launch.day)}",
+            f"What is true about it:\n{launch.facts}",
+            *(["Parts others tell already:", *others] if others else []),
+        ]
+    )
+
+
+async def write_launch(session: AsyncSession, organization_id: UUID, post: Post) -> str:
+    if post.launch_id is None:
+        return ""
+    opened = await launches.get(session, organization_id, post.launch_id)
+    return describe_launch(opened, without=post.id)
+
+
 async def describe_post(
     session: AsyncSession, organization_id: UUID, user_id: UUID, post_id: UUID
 ) -> str:
@@ -39,6 +65,7 @@ async def describe_post(
         f"You asked them, and wait for the answer: {post.question}" if post.question else "",
         f"Topic: {post.topic or 'none yet'}",
         f"Day: {describe_day(post.day) if post.day else 'none yet'}",
+        await write_launch(session, organization_id, post),
         *(f"Written from: {update.headline} {update.detail}".rstrip() for update in opened.updates),
         f"Text, {posts.count_characters(text)} characters:" if text else "Text: nothing yet",
         text,

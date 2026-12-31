@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import Field, model_validator
 
 from app.agent.tools import AgentTool, Work
-from app.posts.schemas import MAX_SAVED_LENGTH, MOST_UPDATES
+from app.posts.schemas import MAX_SAVED_LENGTH, MOST_UPDATES, Topic
 from app.schemas import Body
 
 
@@ -13,6 +13,7 @@ from app.schemas import Body
 class Handed:
     text: str = ""
     question: str = ""
+    topic: str = ""
     update_ids: list[UUID] = field(default_factory=list)
 
     def is_done(self) -> bool:
@@ -21,6 +22,7 @@ class Handed:
     def clear(self) -> None:
         self.text = ""
         self.question = ""
+        self.topic = ""
         self.update_ids = []
 
 
@@ -37,6 +39,13 @@ class SaveDraft(Body):
         max_length=MOST_UPDATES,
         description="The updates the post is told from",
     )
+    topic: Annotated[
+        Topic,
+        Field(
+            description="Only when the post has no topic yet: what it is about, in three to "
+            "eight words"
+        ),
+    ] = ""
     question: Annotated[
         str,
         Field(
@@ -56,6 +65,7 @@ def offer_save_draft(handed: Handed) -> AgentTool[SaveDraft]:
     async def save(_: Work, given: SaveDraft) -> str:
         handed.text = given.text
         handed.question = given.question
+        handed.topic = given.topic
         handed.update_ids = given.update_ids
         return "Handed in."
 

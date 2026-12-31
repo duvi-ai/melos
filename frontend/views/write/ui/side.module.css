@@ -33,30 +33,6 @@
   color: var(--color-text-subtle);
 }
 
-.day {
-  justify-self: start;
-  min-height: var(--layout-control-height-small);
-  margin-left: calc(var(--space-2) * -1);
-  padding-inline: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-ui);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: var(--font-weight-medium);
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--motion-duration-hover) var(--motion-ease-out);
-}
-
-.day:hover {
-  background: var(--color-state-hover);
-}
-
-.dayValue {
-  position: relative;
-}
-
 .reason {
   grid-column: 2;
   color: var(--color-text-muted);

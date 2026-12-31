@@ -77,3 +77,21 @@ async def list_near(
         .order_by(Post.created_at, Post.id)
     )
     return list(result)
+
+
+async def lock_open_parts(
+    session: AsyncSession, organization_id: UUID, launch_id: UUID
+) -> list[Post]:
+    result = await session.scalars(
+        select(Post)
+        .where(
+            Post.organization_id == organization_id,
+            Post.launch_id == launch_id,
+            Post.state != "posted",
+            Post.deleted_at.is_(None),
+        )
+        .order_by(Post.day, Post.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    return list(result)

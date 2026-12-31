@@ -19,7 +19,12 @@ MOST_UNTOLD = 50
 
 
 def is_movable(post: Post) -> bool:
-    return post.edited_at is None and post.state != "posted" and bool(post.day_reason)
+    return (
+        post.edited_at is None
+        and post.state != "posted"
+        and post.launch_id is None
+        and bool(post.day_reason)
+    )
 
 
 async def move(

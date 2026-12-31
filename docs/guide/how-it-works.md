@@ -43,6 +43,12 @@ Tomas didn't write any code, so no coding agent sent an update for him. He tells
 
 One piece of work has become three posts by three people, on different days and from different sides. The agents don't talk to each other to arrange this. They all read the same updates, planned posts and drafts, and each looks after its own person.
 
+## A launch
+
+Some news is too big for one post. In February Harbour opens its supplier list to every customer, and Maya, who leads the team, adds a **launch** with its name, the day and what is true about it.
+
+Melos looks at who worked on it and gives each of them the part only they can tell: Riya what was hard to build, Dev why it is fast. Tomas doesn't have a coding agent, so Maya adds him herself, and he tells what customers had asked for. The posts are spread over that week, and none of them claims more than Maya wrote down. If the day moves, all of them move. The text still belongs to each author, so Maya can change who tells what and when, but not their words.
+
 ## Next steps
 
 [Getting started](./getting-started) takes you from the invite to your first post. [Roles and privacy](./roles-and-privacy) lists who can see and do what.

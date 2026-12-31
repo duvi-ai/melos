@@ -55,7 +55,7 @@ Every route of the API. The browser reaches them at `/api/backend/...`.
 
 ## Posts
 
-Only the author changes a post. Everyone in the organization reads it and comments.
+Only the author changes a post. Everyone in the organization reads it and comments. For a post in a launch, see [Launches](#launches).
 
 | Route                                                                 | Does                                                                                                                                                                         |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@ Only the author changes a post. Everyone in the organization reads it and commen
 | `GET O/posts/{post_id}`, `PATCH`, `DELETE`                            | `PATCH` changes the topic or the day                                                                                                                                         |
 | `PUT O/posts/{post_id}/text`                                          | Saves the text. `based_on` is the `version_id` and `updated_at` the page last saw, or `null` before the first text.                                                          |
 | `POST O/posts/{post_id}/copied`, `/posted`, `/not-posted`, `/recover` |                                                                                                                                                                              |
-| `GET O/posts/{post_id}/history`                                       | The author only. Versions and what happened to the post in one list, newest first, in pages                                                                                  |
+| `GET O/posts/{post_id}/history`                                       | The author only. Versions and what happened to the post in one list, newest first, in pages, each with who did it                                                            |
 | `POST O/posts/{post_id}/versions/{version_id}/restore`                |                                                                                                                                                                              |
 | `GET O/posts/{post_id}/comments`, `POST`                              | The first comments, newest first, in pages. Each brings all its replies, oldest first, and the reactions with who made them. `@melos` in the author's own comment asks Melos |
 | `POST O/comments/{comment_id}/replies`                                | Also opens it again                                                                                                                                                          |
@@ -74,6 +74,18 @@ Only the author changes a post. Everyone in the organization reads it and commen
 | `POST O/comments/{comment_id}/done`, `/reopen`                        | The author of the post, on a first comment                                                                                                                                   |
 | `GET O/bell`                                                          | What waits for you, newest first, in pages, and `opened_at`                                                                                                                  |
 | `POST O/bell/opened`                                                  | Clears the count                                                                                                                                                             |
+
+## Launches
+
+Everyone reads them. A lead, an admin or the owner changes them. Every answer is the whole launch with its posts, and whether Melos `is_planning` or `has_failed`.
+
+| Route                                                    | Does                                                                                                         |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `GET O/launches`, `POST`                                 | By day, the latest first, in pages. `POST` takes `name`, `day` and `facts`, and Melos starts to share it out |
+| `GET O/launches/{launch_id}`, `PATCH`, `DELETE`          | `PATCH` changes the name, the day or the facts                                                               |
+| `POST O/launches/{launch_id}/plan`                       | Shares it out again after that failed. Twice is the same as once                                             |
+| `POST O/launches/{launch_id}/people`                     | Adds one `user_id` on their first free day                                                                   |
+| `PATCH O/launches/{launch_id}/posts/{post_id}`, `DELETE` | Changes what someone tells (`topic`) or the `day`, or leaves them out                                        |
 
 ## You and your agent
 

@@ -141,6 +141,16 @@ Code checks every draft in `agent/checks.py`:
 | Too close     | Not nearly the same as a teammate's post from the last 30 days, by the measure in [Search](/architecture/search) |
 | Sources       | Every update it names is real and in this organization                                                           |
 
+## Sharing out a launch
+
+When someone adds a [launch](/architecture/posts#launches), `agent/launching.py` decides who tells what. Code searches the updates with its name and facts, and takes up to eight people who have one close to it, each with the days they are free. One model call with the `launches` guide then gives every person who has a story a topic, an angle, a day and the updates behind it.
+
+Code checks the answer: only people and days from the list, only a person's own updates, and no topic twice. If something doesn't fit, the model is told what and tries once more. If it still doesn't fit, the page says so and offers "Try again". While the provider is away, the job waits like a draft. If nobody has a story, nobody gets a part, and whoever runs the launch can add people by hand.
+
+If only one person is close to the launch, they may get two parts on two days. Someone who is added later gets a post without a topic, and its draft run finds the part and names it.
+
+The draft run and the fresh reader also get the facts and what the others tell. A claim about the launch that the facts don't give is marked, and so is a story that someone else already tells.
+
 ## A request in a comment
 
 When the author writes `@melos` in a comment, `agent/mentions.py` does it on a clean page, with the `editing` guide, the post and its open comments. It has the usual tools without `open_skill`, and `answer`, which exists only here and ends the run with a sentence for the comment. `edit` works once in a run, so that one Undo takes everything back. [Posts](/architecture/posts#asking-melos-in-a-comment) says what the people see.

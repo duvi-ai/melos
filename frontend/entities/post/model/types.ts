@@ -55,6 +55,7 @@ export type PostEvent = HistoryEntryBase & {
     | 'deleted'
     | 'recovered'
     | 'comment_done';
+  person: { id: string; name: string } | null;
   from_day: string | null;
   to_day: string | null;
 };

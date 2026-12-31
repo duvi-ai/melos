@@ -12,7 +12,7 @@ from app.notes.schemas import MAX_NOTE_LENGTH
 from app.posts import repository as posts_repo
 from app.posts import service as posts
 from app.posts import service_versions as versions
-from app.posts.models import PostVersion
+from app.posts.models import Post, PostVersion
 from app.posts.service import DRAFT_KIND, OpenPost
 from app.posts.service_versions import Seen
 
@@ -23,6 +23,18 @@ COULD_NOT_WRITE = "I couldn't write this one. What should it say above all?"
 class Saved:
     version: PostVersion
     is_current: bool
+
+
+async def write_again(session: AsyncSession, post: Post, *, answered: str | None = None) -> None:
+    await jobs.add(
+        session,
+        DRAFT_KIND,
+        organization_id=post.organization_id,
+        user_id=post.user_id,
+        payload={"post_id": str(post.id), "answered": answered},
+        lock_key=posts.get_lock_key(post.id),
+    )
+    events.tell_organization(session, post.organization_id, "post", post.id)
 
 
 async def start(
@@ -38,15 +50,7 @@ async def start(
         raise AppError("ALREADY_POSTED", "This post is already on LinkedIn", 409)
     if await posts.list_writing(session, organization_id, [post_id]):
         raise AppError("ALREADY_WRITING", "Melos is already writing this post", 409)
-    await jobs.add(
-        session,
-        DRAFT_KIND,
-        organization_id=organization_id,
-        user_id=user_id,
-        payload={"post_id": str(post_id), "answered": answered},
-        lock_key=posts.get_lock_key(post_id),
-    )
-    events.tell_organization(session, organization_id, "post", post_id)
+    await write_again(session, post, answered=answered)
     return await posts.get(session, organization_id, user_id, post_id)
 
 
@@ -77,10 +81,14 @@ async def save(
     post_id: UUID,
     text: str,
     *,
+    topic: str,
     update_ids: Sequence[UUID],
     based_on: Seen | None,
     question: str | None,
 ) -> Saved:
+    post = await posts.lock_own(session, organization_id, user_id, post_id)
+    if topic and not post.topic:
+        await posts_repo.update_post(session, organization_id, post_id, topic=topic)
     version, is_current = await versions.save_from_melos(
         session,
         organization_id,

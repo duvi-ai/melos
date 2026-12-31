@@ -67,9 +67,15 @@ export function SavedInput({
 
 export function SavedTextarea({
   placeholder,
+  description,
+  missing = null,
   ...props
-}: SavedTextProps & { placeholder: string }) {
-  const { id, field, control } = useText(props, null);
+}: SavedTextProps & {
+  placeholder: string;
+  description?: string;
+  missing?: string | null;
+}) {
+  const { id, field, control } = useText(props, missing);
   const input = useRef<HTMLTextAreaElement>(null);
   useAutosize(input, field.value);
 
@@ -78,6 +84,7 @@ export function SavedTextarea({
       stacked
       id={id}
       label={props.label}
+      description={description}
       saves={field.saves}
       error={field.error}
     >

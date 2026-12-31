@@ -38,7 +38,7 @@ backend/
 │   ├── request_id.py   gives each request an id
 │   │
 │   ├── auth/ users/ organizations/ profiles/
-│   ├── features/ updates/ posts/ comments/ bell/
+│   ├── features/ updates/ posts/ launches/ comments/ bell/
 │   ├── chat/ notes/ search/ events/ health/
 │   │
 │   ├── agent/          loop, context, checks, prompts, skills, tools, tasks
@@ -100,6 +100,7 @@ Only its owner writes to a table.
 | `profiles/`                                    | `voice_samples`. For the profile in `memberships` it calls `organizations/`     |
 | `features/`, `updates/`, `notes/`, `comments/` | The table of the same name                                                      |
 | `posts/`                                       | `posts`, `post_versions`, `post_events`, `post_updates`                         |
+| `launches/`                                    | `launches`                                                                      |
 | `chat/`                                        | `messages`, `agent_actions`                                                     |
 | `search/`                                      | `embedding_model`                                                               |
 | `oauth/`                                       | `connections`, `oauth_clients`, `oauth_requests`, `oauth_codes`, `oauth_tokens` |
@@ -146,6 +147,7 @@ Two services must never import each other, and a function import doesn't hide th
 - `organizations/` calls `auth/`, `users/`, `posts/` and `jobs/`. None of them calls it back.
 - `posts/` calls neither `organizations/` nor `updates/`, because both lead back to it. What it needs from their tables, its repository reads.
 - `comments/` calls `posts/`, which knows nothing about comments.
+- `launches/` calls `posts/`, `chat/` and `organizations/`. A part is a post, so `posts/` keeps the rules for it in `service_launches.py` and knows a launch only by its id.
 - `bell/` has no table. Its repository reads comments and posts, and `organizations/` saves when it was opened. Nothing calls it.
 - `search/` calls `updates/` and `posts/`. Neither calls it back: they add a job, and `search/tasks.py` handles it.
 - `profiles/` calls `organizations/`. What is private goes with the membership in the database, so leaving needs no call to `profiles/`, `notes/` or `chat/`.
@@ -165,6 +167,7 @@ agent/
 ├── edits.py            changes a text by finding exact words
 ├── readers.py          the fresh reader
 ├── wakes.py            what it does when nobody asked: planning, moving, the morning
+├── launching.py        shares out a launch
 ├── tasks.py            the jobs that start all of it
 ├── prompts/*.md        the rules, and one file for each kind of call
 ├── skills/*.md         planning, writing, editing, launches

@@ -14,6 +14,7 @@ Every number in one place. In code, each is a constant with a name, next to what
 | Update: headline, detail                           | 160, 600                                                                                    |
 | Feature's name                                     | 60                                                                                          |
 | Topic, angle, reason for a day                     | 80, 200, 200                                                                                |
+| Launch: name, facts                                | 80, 2,000                                                                                   |
 | Comment, quoted words                              | 400, 160                                                                                    |
 | Note                                               | 280                                                                                         |
 | Chat message                                       | 4,000                                                                                       |
@@ -66,6 +67,7 @@ A post may be saved while it is too long, up to 10,000 characters, so nobody los
 | Tries of a failing job, in `now`                                    | 5, 2                                                                  |
 | Sign-in links for one address                                       | 5 an hour                                                             |
 | Replies under one comment                                           | 100                                                                   |
+| Posts in one launch                                                 | 8, on its day and the 5 working days after it                         |
 | Notes of one person, because the agent reads all of them every time | 100                                                                   |
 | What a model may write in one call, for a draft                     | 8,000 tokens, 16,000, thinking included                               |
 | What a model in Ollama gets to read and write                       | 32,768 tokens, or less if it can't. `MODEL_CONTEXT_TOKENS` changes it |

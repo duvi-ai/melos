@@ -16,28 +16,6 @@
   border-top: var(--border-hairline-width) solid var(--color-border-soft);
 }
 
-a.line {
-  padding-inline: var(--space-3);
-  margin-inline: calc(var(--space-3) * -1);
-  border-radius: var(--radius-ui);
-  color: inherit;
-  transition: background var(--motion-duration-hover) var(--motion-ease-out);
-}
-
-a.line:hover,
-a.line:focus-visible {
-  background: var(--color-state-subtle);
-}
-
-a.line:active {
-  background: var(--color-state-hover);
-}
-
-a.line:focus-visible {
-  outline: var(--border-emphasis-width) solid var(--color-focus-ring);
-  outline-offset: calc(var(--border-emphasis-width) * -1);
-}
-
 .line:has(> .lineMain .lineOpen) {
   position: relative;
   padding-inline: var(--space-3);
@@ -48,6 +26,10 @@ a.line:focus-visible {
 
 .line:has(> .lineMain .lineOpen:hover) {
   background: var(--color-state-subtle);
+}
+
+.line:has(> .lineMain .lineOpen:active) {
+  background: var(--color-state-hover);
 }
 
 .lineOpen {

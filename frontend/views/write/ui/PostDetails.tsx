@@ -1,12 +1,11 @@
 'use client';
 
 import { Activity } from 'lucide-react';
-import { useRef } from 'react';
 
 import type { Post } from '@/entities/post';
 import { longDayLabel } from '@/shared/lib/date-range';
 import { useRequest } from '@/shared/lib/use-request';
-import { DayPicker } from '@/shared/ui/field/DayPicker';
+import { DayButton, NO_DAY } from '@/shared/ui/field/DayButton';
 import styles from './side.module.css';
 
 export function PostDetails({
@@ -18,9 +17,7 @@ export function PostDetails({
   today: string;
   onMove: ((day: string) => Promise<void>) | null;
 }) {
-  const input = useRef<HTMLInputElement>(null);
   const { pending, error, run } = useRequest();
-  const label = post.day ? longDayLabel(post.day) : 'No day';
 
   function move(day: string) {
     if (onMove)
@@ -32,20 +29,14 @@ export function PostDetails({
       <div className={styles.property}>
         <span className={styles.label}>Day</span>
         {onMove && post.state !== 'posted' ? (
-          <span className={styles.dayValue}>
-            <button
-              type="button"
-              className={styles.day}
-              disabled={pending}
-              aria-label={`Day: ${label}. Change`}
-              onClick={() => input.current?.showPicker()}
-            >
-              {label}
-            </button>
-            <DayPicker ref={input} value={post.day} min={today} onPick={move} />
-          </span>
+          <DayButton
+            value={post.day}
+            min={today}
+            disabled={pending}
+            onPick={move}
+          />
         ) : (
-          <span>{label}</span>
+          <span>{post.day ? longDayLabel(post.day) : NO_DAY}</span>
         )}
         {post.day_reason && <p className={styles.reason}>{post.day_reason}</p>}
       </div>

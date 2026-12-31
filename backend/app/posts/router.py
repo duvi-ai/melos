@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -47,6 +48,18 @@ def _row(row: posts.PostRow, *, is_writing: bool, comment_count: int) -> dict[st
     }
 
 
+async def write_rows(
+    session: Session, organization_id: UUID, rows: Sequence[posts.PostRow]
+) -> list[PostRowOut]:
+    post_ids = [row[0].id for row in rows]
+    writing = await posts.list_writing(session, organization_id, post_ids)
+    counts = await posts.count_comments(session, organization_id, post_ids)
+    return [
+        PostRowOut(**_row(row, is_writing=row[0].id in writing, comment_count=counts[row[0].id]))
+        for row in rows
+    ]
+
+
 def _post(opened: posts.OpenPost) -> Data[PostOut]:
     post = opened.post
     return Data(
@@ -90,21 +103,9 @@ async def list_posts(
     rows, has_more, next_offset_id = await search.list_posts(
         session, member.organization_id, question, filters, offset_id=offset_id, limit=limit
     )
-    post_ids = [row[0].id for row in rows]
-    writing = await posts.list_writing(session, member.organization_id, post_ids)
-    counts = await posts.count_comments(session, member.organization_id, post_ids)
     return Data(
         data=PostListOut(
-            posts=[
-                PostRowOut(
-                    **_row(
-                        row,
-                        is_writing=row[0].id in writing,
-                        comment_count=counts[row[0].id],
-                    )
-                )
-                for row in rows
-            ],
+            posts=await write_rows(session, member.organization_id, rows),
             has_more=has_more,
             next_offset_id=next_offset_id,
         )

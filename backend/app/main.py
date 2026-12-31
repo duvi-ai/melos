@@ -16,6 +16,7 @@ from app.events.router import router as events_router
 from app.features.router import router as features_router
 from app.health.router import router as health_router
 from app.jobs import registry
+from app.launches.router import router as launches_router
 from app.mcp.server import mcp_app
 from app.mcp.server import server as mcp_server
 from app.notes.router import router as notes_router
@@ -52,6 +53,7 @@ app.include_router(events_router)
 app.include_router(features_router)
 app.include_router(updates_router)
 app.include_router(posts_router)
+app.include_router(launches_router)
 app.include_router(comments_router)
 app.include_router(bell_router)
 app.include_router(profiles_router)

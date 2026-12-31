@@ -31,12 +31,16 @@ export function Row({
   mono?: boolean;
   children?: ReactNode;
 }) {
-  const content = (
-    <>
+  return (
+    <div className={styles.line}>
       {mark}
       <span className={styles.lineMain}>
         <span className={styles.lineTop}>
-          {onOpen ? (
+          {href ? (
+            <Link className={styles.lineOpen} href={href}>
+              {name}
+            </Link>
+          ) : onOpen ? (
             <button
               className={styles.lineOpen}
               data-mono={mono || undefined}
@@ -56,18 +60,8 @@ export function Row({
         {detail && <span className={styles.lineMeta}>{detail}</span>}
       </span>
       {children && <span className={styles.lineEnd}>{children}</span>}
-    </>
+    </div>
   );
-
-  if (href) {
-    return (
-      <Link className={styles.line} href={href}>
-        {content}
-      </Link>
-    );
-  }
-
-  return <div className={styles.line}>{content}</div>;
 }
 
 export function RowSkeleton({

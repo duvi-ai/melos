@@ -36,6 +36,7 @@ type PostRow = tuple[Post, User, Feature | None]
 class PostFilters:
     user_ids: list[UUID] | None = None
     team_id: UUID | None = None
+    launch_ids: Sequence[UUID] | None = None
     state: PostState | None = None
     first_day: date | None = None
     last_day: date | None = None
@@ -50,6 +51,7 @@ def _select_rows(*conditions: ColumnElement[bool]) -> Select[Post, User, Feature
         .join(User, User.id == Post.user_id)
         .outerjoin(Feature, Feature.id == Post.feature_id)
         .where(*conditions)
+        .execution_options(populate_existing=True)
     )
 
 
@@ -75,6 +77,8 @@ def _filter(organization_id: UUID, filters: PostFilters) -> list[ColumnElement[b
                 )
             )
         )
+    if filters.launch_ids is not None:
+        conditions.append(Post.launch_id.in_(filters.launch_ids))
     if filters.state is not None:
         conditions.append(Post.state == filters.state)
     if filters.first_day is not None:
@@ -100,6 +104,7 @@ async def add_post(
     day: date | None,
     day_reason: str,
     feature_id: UUID | None,
+    launch_id: UUID | None,
 ) -> Post:
     post = Post(
         organization_id=organization_id,
@@ -109,6 +114,7 @@ async def add_post(
         day=day,
         day_reason=day_reason,
         feature_id=feature_id,
+        launch_id=launch_id,
     )
     session.add(post)
     await session.flush()
@@ -175,9 +181,7 @@ async def lock_post(session: AsyncSession, organization_id: UUID, post_id: UUID)
 
 async def get_post(session: AsyncSession, organization_id: UUID, post_id: UUID) -> PostRow | None:
     result = await session.execute(
-        _select_rows(Post.organization_id == organization_id, Post.id == post_id).execution_options(
-            populate_existing=True
-        )
+        _select_rows(Post.organization_id == organization_id, Post.id == post_id)
     )
     row = result.one_or_none()
     return (row[0], row[1], row[2]) if row else None

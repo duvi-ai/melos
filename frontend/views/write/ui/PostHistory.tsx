@@ -58,15 +58,18 @@ export function PostHistory({
 
   function content(entry: HistoryEntry) {
     const byMelos = entry.kind === 'version' && entry.made_by === 'melos';
+    const by = (entry.kind !== 'version' && entry.person) || person;
     return (
       <>
         {byMelos ? (
           <MelosFace />
         ) : (
-          <Avatar id={person.id} name={person.name} size="small" />
+          <Avatar id={by.id} name={by.name} size="small" />
         )}
         <span className={styles.who}>
-          <strong>{byMelos ? 'Melos' : 'You'}</strong>
+          <strong>
+            {byMelos ? 'Melos' : by.id === person.id ? 'You' : by.name}
+          </strong>
           <DateTime value={entry.created_at} clock />
         </span>
         <span className={styles.what}>

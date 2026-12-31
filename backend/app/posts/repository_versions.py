@@ -7,6 +7,7 @@ from sqlalchemy import func, select, tuple_, union_all, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.posts.models import EventKind, Maker, Post, PostEvent, PostVersion
+from app.users.models import User
 
 
 async def get_version(
@@ -173,6 +174,21 @@ async def get_entry(
         if entry is not None:
             return entry
     return None
+
+
+async def list_people(
+    session: AsyncSession, organization_id: UUID, post_id: UUID
+) -> dict[UUID, User]:
+    result = await session.scalars(
+        select(User).where(
+            User.id.in_(
+                select(PostEvent.user_id).where(
+                    PostEvent.organization_id == organization_id, PostEvent.post_id == post_id
+                )
+            )
+        )
+    )
+    return {person.id: person for person in result}
 
 
 async def list_history(

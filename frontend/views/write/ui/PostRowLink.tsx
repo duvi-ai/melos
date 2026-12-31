@@ -1,6 +1,6 @@
 import { PostStatus, topicOf, type PostRow } from '@/entities/post';
-import { dayLabel, zonedTime } from '@/shared/lib/calendar';
-import { dateOfKey } from '@/shared/lib/date-range';
+import { zonedTime } from '@/shared/lib/calendar';
+import { dateOfKey, shortDayLabel } from '@/shared/lib/date-range';
 import { InPageLink } from '@/shared/ui/action/InPageLink';
 import styles from './write.module.css';
 
@@ -20,7 +20,7 @@ function PostDay({
     <time className={styles.rowDay} dateTime={day}>
       {inWeek && day !== today
         ? `${time.weekday} ${time.day}`
-        : dayLabel(time, zonedTime(dateOfKey(today), 'UTC'))}
+        : shortDayLabel(day, today)}
     </time>
   );
 }

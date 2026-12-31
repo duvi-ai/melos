@@ -1,16 +1,21 @@
-import { EmptyState } from '@/shared/ui/layout/EmptyState';
-import { PageBody, SiteHeader } from '@/widgets/app-shell';
+import { readLaunches } from '@/entities/launch/server';
+import { runsLaunches } from '@/entities/session';
+import { readCurrent } from '@/entities/session/server';
+import { todayKey } from '@/shared/lib/date-range';
+import { LaunchesView } from '@/views/launches';
 
-export default function LaunchesPage() {
+export default async function LaunchesPage() {
+  const current = await readCurrent();
+  if (!current?.organization) return null;
+
+  const { me, organization } = current;
   return (
-    <>
-      <SiteHeader title="Launches" />
-      <PageBody>
-        <EmptyState
-          title="Launches aren't here yet"
-          description="Posts that go out together will be on this page."
-        />
-      </PageBody>
-    </>
+    <LaunchesView
+      key={organization.id}
+      organizationId={organization.id}
+      manages={runsLaunches(organization.role)}
+      today={todayKey(me.time_zone)}
+      first={await readLaunches(organization.id)}
+    />
   );
 }

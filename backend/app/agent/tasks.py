@@ -1,7 +1,7 @@
 import logging
 from uuid import UUID
 
-from app.agent import drafts, mentions, reply, summary, wakes
+from app.agent import drafts, launching, mentions, reply, summary, wakes
 from app.agent import service as agent
 from app.agent.tools import Work
 from app.chat import service as chat
@@ -9,6 +9,7 @@ from app.comments.service_requests import ASK_KIND
 from app.database import AsyncSession, transaction
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles
+from app.launches import service as launches
 from app.posts.service import BOOKED_KIND, DRAFT_KIND
 from app.updates.service import NEW_WORK_KIND
 
@@ -56,6 +57,19 @@ async def write_draft(job: Job) -> None:
     work = Work(job.organization_id, job.user_id, job.id)
     post_id = UUID(job.payload["post_id"])
     await drafts.write(work, post_id, job.held_by, answered=job.payload["answered"])
+
+
+async def _tell_not_planned(session: AsyncSession, job: Job) -> None:
+    if job.organization_id is not None:
+        launches.tell(session, job.organization_id, UUID(job.payload["launch_id"]))
+
+
+@handles(launches.PLAN_KIND, lane=Lane.PLAN, on_stop=_tell_not_planned)
+async def plan_launch(job: Job) -> None:
+    if job.organization_id is None or job.user_id is None or job.held_by is None:
+        return
+    work = Work(job.organization_id, job.user_id, job.id)
+    await launching.plan(work, UUID(job.payload["launch_id"]), job.held_by)
 
 
 async def _wake(job: Job, find: wakes.FindReason) -> None:
