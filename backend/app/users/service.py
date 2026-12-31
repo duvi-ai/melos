@@ -1,4 +1,6 @@
+from datetime import UTC, date, datetime
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from app.database import AsyncSession
 from app.errors import AppError
@@ -12,6 +14,11 @@ def normalize_email(email: str) -> str:
 
 async def get_by_id(session: AsyncSession, user_id: UUID) -> User | None:
     return await users_repo.get_by_id(session, user_id)
+
+
+async def read_today(session: AsyncSession, user_id: UUID) -> date:
+    person = await users_repo.get_by_id(session, user_id)
+    return datetime.now(ZoneInfo(person.time_zone) if person else UTC).date()
 
 
 async def get_by_email(session: AsyncSession, email: str) -> User | None:

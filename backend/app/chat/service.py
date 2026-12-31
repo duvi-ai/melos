@@ -7,6 +7,7 @@ from typing import Any
 from uuid import UUID
 
 from app.chat import repository as chat_repo
+from app.chat import repository_actions as actions_repo
 from app.chat import service_writing as writing
 from app.chat.models import ActionKind, AgentAction, Message
 from app.chat.repository import MessageFilters
@@ -95,7 +96,7 @@ async def _describe(
     )
     actions: defaultdict[UUID | None, list[AgentAction]] = defaultdict(list)
     replies = [message.id for message in messages if message.role == "agent"]
-    for action in await chat_repo.list_actions(session, organization_id, user_id, replies):
+    for action in await actions_repo.list_actions(session, organization_id, user_id, replies):
         actions[action.message_id].append(action)
     return [
         Said(message, _get_once_key(message.id) in stopped, actions[message.id])
@@ -180,8 +181,8 @@ async def save_reply(
     )
     await _follow_up(session, reply)
     await chat_repo.link_reply(session, organization_id, user_id, answers, reply.id)
-    done = await chat_repo.list_actions_of_run(session, organization_id, user_id, run)
-    await chat_repo.link_actions(
+    done = await actions_repo.list_actions_of_run(session, organization_id, user_id, run)
+    await actions_repo.link_actions(
         session, organization_id, user_id, [action.id for action in done], reply.id
     )
     after_commit(session, lambda: writing.forget(organization_id, user_id))
@@ -212,7 +213,7 @@ async def add_action(
     before: dict[str, Any] | None = None,
     after: dict[str, Any] | None = None,
 ) -> None:
-    if not await chat_repo.add_action(
+    if not await actions_repo.add_action(
         session,
         organization_id,
         user_id,
@@ -228,7 +229,7 @@ async def add_action(
 async def list_actions_of_run(
     session: AsyncSession, organization_id: UUID, user_id: UUID, run: str
 ) -> list[AgentAction]:
-    return await chat_repo.list_actions_of_run(session, organization_id, user_id, run)
+    return await actions_repo.list_actions_of_run(session, organization_id, user_id, run)
 
 
 async def read_filters(

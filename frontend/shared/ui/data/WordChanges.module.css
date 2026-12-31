@@ -1,0 +1,9 @@
+.changes ins {
+  color: var(--color-success-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.changes del {
+  color: var(--color-danger-text);
+}

@@ -80,4 +80,14 @@ A missing link hurts less than a wrong one, and at 0.35 a third of them would ha
 
 ## Too close to a teammate's post
 
-The draft check uses plain cosine on the whole text of posts from the last 30 days. Here the shared subject is part of what matters. The limit is measured in [task 19](/build/19-drafting).
+The draft check uses plain cosine on the whole text of posts from the last 30 days. Here the shared subject is part of what matters. The limit is 0.85 with the default model.
+
+**Where 0.85 comes from.** On 31 December 2026 we wrote 24 short posts about eight events: for each event the same story by two people, and a different part of the same feature.
+
+| Pairs                          | How many | Lowest | Highest |
+| ------------------------------ | -------- | ------ | ------- |
+| The same story                 | 8        | 0.82   | 0.95    |
+| Another part of the same thing | 16       | 0.65   | 0.81    |
+| Different things               | 252      | 0.38   | 0.69    |
+
+At 0.85, seven of the eight are found and nothing else is. The posts were made up, so look again once there are real ones. With another model this check is off, because its numbers mean something else.

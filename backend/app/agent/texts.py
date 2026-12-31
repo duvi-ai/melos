@@ -7,6 +7,13 @@ SkillName = Literal["planning", "writing", "editing", "launches"]
 
 FOLDER = Path(__file__).parent
 END = "</material>"
+LEVELLED = str.maketrans(
+    {
+        **dict.fromkeys("\u2018\u2019\u201a\u201b\u02bc", "'"),
+        **dict.fromkeys("\u201c\u201d\u201e\u201f", '"'),
+        **dict.fromkeys("\u00a0\u2007\u2009\u200a\u202f", " "),
+    }
+)
 
 
 @lru_cache
@@ -26,6 +33,10 @@ def list_skills() -> str:
         _, when, *_ = path.read_text().split("\n\n")
         lines.append(f"- {path.stem}: {when.strip()}")
     return "\n".join(lines)
+
+
+def level(text: str) -> str:
+    return text.translate(LEVELLED)
 
 
 def mark_material(source: str, text: str) -> str:

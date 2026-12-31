@@ -40,6 +40,11 @@ class Job(Timestamped, Base):
             postgresql_where=text("state = 'running'"),
         ),
         Index(
+            "ix_jobs_active_lock_key",
+            "lock_key",
+            postgresql_where=text("state IN ('waiting', 'running') AND lock_key IS NOT NULL"),
+        ),
+        Index(
             "uq_jobs_running_lock_key",
             "lock_key",
             unique=True,

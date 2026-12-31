@@ -27,15 +27,19 @@ Every `code` the API can return. Add a new one here with the change that adds it
 | `TOO_MANY_REPLIES`       | 409      | A comment has 100 replies                                                                                                      |
 | `TOO_MANY_VOICE_SAMPLES` | 409      | You have 5                                                                                                                     |
 | `TOO_MANY_NOTES`         | 409      | You have 100                                                                                                                   |
+| `ACTION_NOT_FOUND`       | 404      |                                                                                                                                |
+| `ALREADY_POSTED`         | 409      | A draft for a post that is on LinkedIn                                                                                         |
+| `ALREADY_UNDONE`         | 409      |                                                                                                                                |
+| `ALREADY_WRITING`        | 409      | Melos is writing this post at the moment                                                                                       |
+| `CANNOT_UNDO`            | 409      | Something changed since, so undoing would lose it                                                                              |
+| `NOTHING_ASKED`          | 409      | The question of this post was already answered                                                                                 |
 
 The website itself adds `UNAUTHORIZED` (401) when there is no session, and `UNEXPECTED_RESPONSE` when the answer isn't ours.
 
 ## Planned
 
-| Code                  | Status | When                                               | Task                     |
-| --------------------- | ------ | -------------------------------------------------- | ------------------------ |
-| `<THING>_NOT_FOUND`   | 404    | `MEDIA_`, `LAUNCH_`                                | Each                     |
-| `MEDIA_NOT_SUPPORTED` | 422    | Not a kind of file we take, whatever its name says | [15](/build/15-media)    |
-| `MEDIA_TOO_LARGE`     | 413    |                                                    | [15](/build/15-media)    |
-| `ALREADY_UNDONE`      | 409    |                                                    | [19](/build/19-drafting) |
-| `CANNOT_UNDO`         | 409    | Something changed since, so undoing would lose it  | [19](/build/19-drafting) |
+| Code                  | Status | When                                               | Task                  |
+| --------------------- | ------ | -------------------------------------------------- | --------------------- |
+| `<THING>_NOT_FOUND`   | 404    | `MEDIA_`, `LAUNCH_`                                | Each                  |
+| `MEDIA_NOT_SUPPORTED` | 422    | Not a kind of file we take, whatever its name says | [15](/build/15-media) |
+| `MEDIA_TOO_LARGE`     | 413    |                                                    | [15](/build/15-media) |

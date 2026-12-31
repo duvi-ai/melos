@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { BellEntry } from '@/entities/bell';
 import { topicOf } from '@/entities/post';
 import { withSearchParams } from '@/shared/lib/search-param';
+import { MelosFace } from '@/shared/ui/brand/MelosFace';
 import { Avatar } from '@/shared/ui/data/Avatar';
 import { DateTime } from '@/shared/ui/data/DateTime';
 import styles from './Bell.module.css';
@@ -17,6 +18,7 @@ export function BellEntryLink({
   onOpen: () => void;
 }) {
   const { author, post } = entry;
+  const did = entry.is_reply ? 'replied' : 'commented';
 
   return (
     <Link
@@ -24,7 +26,7 @@ export function BellEntryLink({
       href={withSearchParams('/write', {
         who: post.is_own ? null : 'everyone',
         post: post.id,
-        tab: 'comments',
+        tab: entry.thread_id && 'comments',
         comment: entry.thread_id,
       })}
       prefetch={false}
@@ -32,12 +34,11 @@ export function BellEntryLink({
       data-new={isNew || undefined}
       onClick={onOpen}
     >
-      <Avatar id={author.id} name={author.name} />
+      {author ? <Avatar id={author.id} name={author.name} /> : <MelosFace />}
       <span className={styles.body}>
         <span className={styles.top}>
           <span className={styles.who}>
-            <strong>{author.name}</strong>{' '}
-            {entry.is_reply ? 'replied' : 'commented'}
+            <strong>{author?.name ?? 'Melos'}</strong> {author ? did : 'asked'}
           </span>
           <span className={styles.when}>
             <DateTime value={entry.created_at} recent />

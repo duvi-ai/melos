@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from contextlib import aclosing
 from dataclasses import dataclass
 from time import monotonic
@@ -17,12 +18,21 @@ MOST_RESULT_TOKENS = 12_000
 RESULTS_THAT_FIT = 10
 OUT_OF_TIME = "Not done, because there was no time left."
 NO_WORDS = "The model gave no answer in words, twice"
+NOT_HANDED_IN = "The model didn't hand in its work"
+LAST_ROUNDS = 3
 
 
 @dataclass(frozen=True)
 class Answer:
     text: str
     steps: list[Step]
+    sent: list[Message]
+
+
+@dataclass(frozen=True)
+class Ending:
+    prompt: str
+    is_reached: Callable[[], bool]
 
 
 async def _ask(
@@ -60,15 +70,17 @@ async def run(
     *,
     room: int,
     seconds: int,
+    ending: Ending | None = None,
 ) -> Answer:
     sent = list(messages)
     offers = [tool.offer for tool in tools]
     inputs = [tool.input for tool in tools]
-    answer_now = FromPerson(read_prompt("answer_now"))
+    answer_now = FromPerson(read_prompt(ending.prompt if ending else "answer_now"))
     most_result = min(MOST_RESULT_TOKENS, room // RESULTS_THAT_FIT)
     out_of_time_at = monotonic() + seconds
     steps: list[Step] = []
     was_empty = False
+    last_rounds = 0
 
     while True:
         left = room - model.estimate_tokens(sent, inputs)
@@ -79,13 +91,19 @@ async def run(
         )
         if must_answer and sent[-1] != answer_now:
             sent.append(answer_now)
-        answered = await _ask(work, purpose, sent, offers, audience, may_use_tools=not must_answer)
-        calls = answered.tool_calls if answered and not must_answer else []
+        last_rounds += must_answer
+        if ending and last_rounds > LAST_ROUNDS:
+            raise model.Unfit(NOT_HANDED_IN, Usage())
+        may_use_tools = ending is not None or not must_answer
+        answered = await _ask(work, purpose, sent, offers, audience, may_use_tools=may_use_tools)
+        calls = answered.tool_calls if answered and may_use_tools else []
         if answered is None or not calls:
             if answered and answered.text.strip():
-                return Answer(answered.text.strip(), steps)
+                if ending is None:
+                    return Answer(answered.text.strip(), steps, sent)
+                sent.append(answered)
             if was_empty:
-                raise model.Unfit(NO_WORDS, Usage())
+                raise model.Unfit(NOT_HANDED_IN if ending else NO_WORDS, Usage())
             was_empty = True
             sent.append(answer_now)
             continue
@@ -93,7 +111,7 @@ async def run(
         most_bytes = min(most_result, left // (2 * len(calls))) * BYTES_PER_TOKEN
         results = [
             await use(tools, work, call, audience, most_bytes=most_bytes)
-            if monotonic() < out_of_time_at
+            if ending or monotonic() < out_of_time_at
             else OUT_OF_TIME
             for call in calls
         ]
@@ -109,3 +127,5 @@ async def run(
                 ],
             )
         )
+        if ending and ending.is_reached():
+            return Answer(answered.text.strip(), steps, sent)

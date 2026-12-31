@@ -11,7 +11,7 @@ function SaveWords({
 }) {
   if (save.request) return save.request;
   if (save.based_on === null) return 'Wrote the text';
-  if (save.based_on === save.version_number - 1) return 'Edited the text';
+  if (!save.is_restored) return 'Edited the text';
   if (!source) return 'Went back to an earlier text';
   return (
     <>

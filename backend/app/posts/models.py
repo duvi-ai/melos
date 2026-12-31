@@ -82,6 +82,7 @@ class Post(Timestamped, Base):
     day_reason: Mapped[str] = mapped_column(Text, server_default=text("''"), nullable=False)
     state: Mapped[PostState] = mapped_column(Text, server_default=text("'planned'"), nullable=False)
     question: Mapped[str | None] = mapped_column(Text)
+    asked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     version_id: Mapped[UUID | None]
     edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     posted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

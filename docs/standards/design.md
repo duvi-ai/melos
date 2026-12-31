@@ -117,7 +117,7 @@ Hover and press change the colour, never the size or place.
 - **A longer text of your own,** such as a note, is a row of two lines at most. Pressing it opens it in a dialog, with Delete on the left.
 - **No setting for what the agent can judge itself,** such as days and pace. Consent is a setting, because it is never a guess.
 
-**The editor** is the one raised card on Write. The post looks like it will on LinkedIn, and the tools around it are clearly not part of it. A box under it asks for a change, so writing by hand and asking never mix. Details, Comments and History sit at the side.
+**The editor** is the one raised card on Write. The post looks like it will on LinkedIn, and the tools around it are clearly not part of it. A change is asked for in the chat. While Melos writes the first text, the card shows grey lines and "Melos is writing this", and "Edit text" still works. A question of Melos stands in the card with a field for the answer. Details, Comments and History sit at the side.
 
 - "Edit text" puts the cursor in the post and turns into "Done". Never hide editing behind a hover.
 - The character count shows only in the last 300. Over the limit, "Copy post" is off.
@@ -126,7 +126,7 @@ Hover and press change the colour, never the size or place.
 - **Delete post** is under "More" beside the topic, never a button on the page.
 - History underlines added words and strikes out removed ones, so it works without colour.
 
-**The bell** opens a short list under itself: who, the first two lines of what they said, and the post. A blue dot marks what is new. Pressing a line opens that comment. No tabs, filters, "Mark as read" or archive, because a line leaves when it is dealt with.
+**The bell** opens a short list under itself: who, the first two lines of what they said, and the post. A blue dot marks what is new. A question from Melos stands there too, until it is answered. Pressing a line opens that comment or post. No tabs, filters, "Mark as read" or archive, because a line leaves when it is dealt with.
 
 **Comments** are one card for each, with its replies inside. Modelled on [Linear](https://linear.app/docs/comment-on-issues) and [Vercel](https://vercel.com/docs/comments/using-comments).
 

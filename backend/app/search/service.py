@@ -31,6 +31,8 @@ MOST_FOUND = 20
 MOST_RANKED = 50
 RANK_OFFSET = 60
 LEAST_MEANING = {DEFAULT_EMBEDDING_MODEL: 0.60}
+LEAST_SAME_POST = {DEFAULT_EMBEDDING_MODEL: 0.85}
+SAME_POST_AGE = timedelta(days=30)
 
 MOST_CLOSE = 8
 MOST_CLOSE_FROM_ONE_PERSON = 3
@@ -196,6 +198,30 @@ async def list_posts(
         raise AppError("VALIDATION_FAILED", "A search has one page", 422)
     found = await _rank(ranked_posts, session, organization_id, question, filters)
     return await posts.list_by_ids(session, organization_id, found), False, None
+
+
+async def find_same_post(organization_id: UUID, user_id: UUID, text: str) -> PostRow | None:
+    least = LEAST_SAME_POST.get(get_settings().embedding_model)
+    if least is None:
+        return None
+    try:
+        [vector] = await embeddings.embed_texts([text])
+    except (Blocked, Outside, TryLater) as error:
+        logger.warning("Not compared with the posts of others reason=%s", error)
+        return None
+    async with transaction() as session:
+        if not await _can_compare(session):
+            return None
+        found = await ranked_posts.rank_by_meaning(
+            session,
+            organization_id,
+            PostFilters(not_of=user_id, newer_than=SAME_POST_AGE),
+            vector=vector,
+            least=least,
+            limit=1,
+        )
+        rows = await posts.list_by_ids(session, organization_id, found)
+    return rows[0] if rows else None
 
 
 async def list_messages(

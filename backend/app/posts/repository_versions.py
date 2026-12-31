@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import timedelta
 from typing import Any
 from uuid import UUID
@@ -5,7 +6,7 @@ from uuid import UUID
 from sqlalchemy import func, select, tuple_, union_all, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.posts.models import EventKind, Maker, PostEvent, PostVersion
+from app.posts.models import EventKind, Maker, Post, PostEvent, PostVersion
 
 
 async def get_version(
@@ -41,6 +42,7 @@ async def add_version(
     media_ids: list[UUID],
     made_by: Maker,
     based_on: int | None,
+    request: str | None = None,
 ) -> PostVersion:
     version = PostVersion(
         organization_id=organization_id,
@@ -50,10 +52,52 @@ async def add_version(
         media_ids=media_ids,
         made_by=made_by,
         based_on=based_on,
+        request=request,
     )
     session.add(version)
     await session.flush()
     return version
+
+
+async def list_texts(
+    session: AsyncSession, organization_id: UUID, post_id: UUID, numbers: Sequence[int]
+) -> dict[int, str]:
+    result = await session.execute(
+        select(PostVersion.number, PostVersion.text).where(
+            PostVersion.organization_id == organization_id,
+            PostVersion.post_id == post_id,
+            PostVersion.number.in_(numbers),
+        )
+    )
+    return {number: text for number, text in result}
+
+
+async def list_posted(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, *, limit: int
+) -> list[tuple[str, str | None]]:
+    drafted = (
+        select(PostVersion.text)
+        .where(
+            PostVersion.organization_id == organization_id,
+            PostVersion.post_id == Post.id,
+            PostVersion.made_by == "melos",
+        )
+        .order_by(PostVersion.number.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+    result = await session.execute(
+        select(func.coalesce(Post.posted_text, ""), drafted)
+        .where(
+            Post.organization_id == organization_id,
+            Post.user_id == user_id,
+            Post.state == "posted",
+            Post.deleted_at.is_(None),
+        )
+        .order_by(Post.posted_at.desc())
+        .limit(limit)
+    )
+    return [(row[0], row[1]) for row in result]
 
 
 async def change_text(

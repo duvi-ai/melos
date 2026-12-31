@@ -1,20 +1,21 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import styles from './thread.module.css';
 
 export function ActionCard({
   title,
-  text,
   href,
+  children,
 }: {
   title: string;
-  text: string;
   href: string;
+  children: ReactNode;
 }) {
   return (
     <Link className={styles.action} href={href}>
       <strong>{title}</strong>
-      {text}
+      {children}
     </Link>
   );
 }

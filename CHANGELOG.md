@@ -2,9 +2,11 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
-## Unreleased
+## 0.1.3
 
 - People shows which coding agents each person has connected, or "No agent yet".
+- **Melos writes posts.** Ask in the chat, and the draft appears in Write a minute later, checked for facts, private words and words you never use. When a fact is missing, it asks one question in the post and in the bell, and your answer starts the draft again.
+- **Melos changes posts.** Ask for a change, and only that part changes. The chat shows what is different, with Copy and Undo under the reply. What you type yourself is never replaced.
 
 ## 0.1.2
 

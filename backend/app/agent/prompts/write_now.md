@@ -1,0 +1,1 @@
+Write it now. Before you hand it in, read it as somebody who has never heard of this product: do they know who is in it, what those people saw, and why it happened? Where a sentence could stand in the update as it is, tell it instead.

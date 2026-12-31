@@ -16,8 +16,16 @@ async def list_page(
 ) -> tuple[list[BellRow], bool, UUID | None]:
     cursor = None
     if offset_id is not None:
-        cursor = check_cursor(await bell_repo.get_comment(session, organization_id, offset_id))
-    found = await bell_repo.list_waiting(
-        session, organization_id, user_id, cursor=cursor, limit=limit
-    )
-    return cut_page(found, limit, lambda row: row[0].id)
+        cursor = check_cursor(
+            await bell_repo.get_cursor(session, organization_id, user_id, offset_id)
+        )
+    found = [
+        *await bell_repo.list_comments(
+            session, organization_id, user_id, cursor=cursor, limit=limit
+        ),
+        *await bell_repo.list_questions(
+            session, organization_id, user_id, cursor=cursor, limit=limit
+        ),
+    ]
+    found.sort(key=lambda row: (row.created_at, row.id), reverse=True)
+    return cut_page(found[: limit + 1], limit, lambda row: row.id)

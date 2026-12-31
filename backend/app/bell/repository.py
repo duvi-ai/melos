@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import func, select, tuple_
@@ -8,23 +10,69 @@ from app.comments.models import Comment
 from app.posts.models import Post
 from app.users.models import User
 
-type BellRow = tuple[Comment, User, Post]
+
+@dataclass(frozen=True)
+class BellRow:
+    id: UUID
+    created_at: datetime
+    text: str
+    post: Post
+    author: User | None = None
+    thread_id: UUID | None = None
+    is_reply: bool = False
 
 
-async def get_comment(
-    session: AsyncSession, organization_id: UUID, comment_id: UUID
-) -> Comment | None:
-    return await session.scalar(
-        select(Comment).where(Comment.organization_id == organization_id, Comment.id == comment_id)
+type Cursor = tuple[datetime, UUID]
+
+
+async def get_cursor(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, entry_id: UUID
+) -> Cursor | None:
+    comment = select(Comment.created_at).where(
+        Comment.organization_id == organization_id, Comment.id == entry_id
     )
+    question = select(Post.asked_at).where(
+        Post.organization_id == organization_id, Post.user_id == user_id, Post.id == entry_id
+    )
+    created_at = await session.scalar(comment) or await session.scalar(question)
+    return (created_at, entry_id) if created_at else None
 
 
-async def list_waiting(
+async def list_questions(
     session: AsyncSession,
     organization_id: UUID,
     user_id: UUID,
     *,
-    cursor: Comment | None,
+    cursor: Cursor | None,
+    limit: int,
+) -> list[BellRow]:
+    statement = (
+        select(Post, Post.asked_at)
+        .where(
+            Post.organization_id == organization_id,
+            Post.user_id == user_id,
+            Post.state == "question",
+            Post.asked_at.is_not(None),
+            Post.deleted_at.is_(None),
+        )
+        .order_by(Post.asked_at.desc(), Post.id.desc())
+        .limit(limit + 1)
+    )
+    if cursor is not None:
+        statement = statement.where(tuple_(Post.asked_at, Post.id) < tuple_(*cursor))
+    return [
+        BellRow(id=post.id, created_at=moment, text=post.question or "", post=post)
+        for post, moment in (await session.execute(statement)).all()
+        if moment is not None
+    ]
+
+
+async def list_comments(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+    *,
+    cursor: Cursor | None,
     limit: int,
 ) -> list[BellRow]:
     on_own_posts = (
@@ -67,7 +115,16 @@ async def list_waiting(
         .limit(limit + 1)
     )
     if cursor is not None:
-        statement = statement.where(
-            tuple_(Comment.created_at, Comment.id) < tuple_(cursor.created_at, cursor.id)
+        statement = statement.where(tuple_(Comment.created_at, Comment.id) < tuple_(*cursor))
+    return [
+        BellRow(
+            id=comment.id,
+            created_at=comment.created_at,
+            text=comment.text,
+            post=post,
+            author=author,
+            thread_id=comment.parent_id or comment.id,
+            is_reply=comment.parent_id is not None,
         )
-    return [(row[0], row[1], row[2]) for row in (await session.execute(statement)).all()]
+        for comment, author, post in (await session.execute(statement)).all()
+    ]

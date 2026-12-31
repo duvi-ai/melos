@@ -40,10 +40,10 @@ Rules:
 
 ## The bell
 
-It lists what waits for this person: a comment on their post, and a reply under a comment they wrote or answered. A reaction is not in it. Questions from Melos join it with [drafting](/build/19-drafting) and [asking in comments](/build/20-ask-in-comments).
+It lists what waits for this person: a comment on their post, and a reply under a comment they wrote or answered. A reaction is not in it. A question Melos has about one of their posts is in it too, until it is answered. Questions from [asking in comments](/build/20-ask-in-comments) come later.
 
 - **One entry for each open comment,** with the last thing said under it, newest first. It is there while someone else had the last word.
 - **It goes away by itself** when they answer, when the comment is done, or when the post is deleted. So there is nothing to mark as read or to clear.
 - **Opening the bell clears the count.** What is new since the last time keeps a dot while the list is open. Only `bell_opened_at` is saved for this, set by the database's own clock, because it is compared with `created_at`.
-- **It has no table.** The list is read from comments and posts each time. A table would hold a second copy that every reply, "Done" and deletion has to keep right, and it earns that only when each entry has a read mark or can be put off, as in Outline and Plane. Measured with 252,000 comments: 9 ms for someone with 2,000 posts and 1,100 entries. An index on who wrote a comment changed nothing, so there is none.
+- **It has no table.** The list is read from comments and posts each time. A question has its own `asked_at`, so moving the post doesn't make it new again. A table would hold a second copy that every reply, "Done" and deletion has to keep right, and it earns that only when each entry has a read mark or can be put off, as in Outline and Plane. Measured with 252,000 comments: 9 ms for someone with 2,000 posts and 1,100 entries. An index on who wrote a comment changed nothing, so there is none.
 - **Pressing an entry** opens the post with `comment=<id>` in the address. The Write page loads older comments until it finds that one, shows it, and takes the parameter out again.

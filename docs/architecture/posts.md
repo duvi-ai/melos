@@ -69,7 +69,11 @@ It never sends the whole post back. It sends the exact words to find and the wor
 
 A rewrite of the whole post is a draft run, and happens only when the person asks for one.
 
-After any change by the agent, code runs the same checks as for a draft.
+Quotes and spaces are compared without their differences, because models change `’` to `'`, but the text around them stays as it was.
+
+After any change by the agent, code runs the same checks as for a draft. Only what the change made worse counts. A change that fails is kept in History as "Tried: ...", isn't made current, and the agent hears why.
+
+**Undo** stands under the reply in the chat. It works while the post still has the text that change left behind. After that it is refused with `CANNOT_UNDO`, because it would throw away something newer.
 
 ## Comments
 

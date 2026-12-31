@@ -7,8 +7,10 @@ from app.database import Session
 from app.features.schemas import FeatureNameOut
 from app.organizations.dependencies import CurrentMember
 from app.posts import service as posts
+from app.posts import service_drafts as drafts
 from app.posts import service_versions as versions
 from app.posts.schemas import (
+    AnswerIn,
     HistoryEntryOut,
     HistoryOut,
     PostCreateIn,
@@ -29,7 +31,7 @@ from app.users.schemas import PersonOut
 router = APIRouter(tags=["posts"])
 
 
-def _row(row: posts.PostRow) -> dict[str, Any]:
+def _row(row: posts.PostRow, *, is_writing: bool) -> dict[str, Any]:
     post, person, feature = row
     return {
         "id": post.id,
@@ -38,6 +40,7 @@ def _row(row: posts.PostRow) -> dict[str, Any]:
         "topic": post.topic,
         "day": post.day,
         "state": post.state,
+        "is_writing": is_writing,
         "posted_at": post.posted_at,
         "created_at": post.created_at,
     }
@@ -47,7 +50,7 @@ def _post(opened: posts.OpenPost) -> Data[PostOut]:
     post = opened.post
     return Data(
         data=PostOut(
-            **_row((post, opened.person, opened.feature)),
+            **_row((post, opened.person, opened.feature), is_writing=opened.is_writing),
             angle=post.angle,
             day_reason=post.day_reason,
             question=post.question,
@@ -82,9 +85,10 @@ async def list_posts(
     rows, has_more, next_offset_id = await search.list_posts(
         session, member.organization_id, question, filters, offset_id=offset_id, limit=limit
     )
+    writing = await posts.list_writing(session, member.organization_id, [row[0].id for row in rows])
     return Data(
         data=PostListOut(
-            posts=[PostRowOut(**_row(row)) for row in rows],
+            posts=[PostRowOut(**_row(row, is_writing=row[0].id in writing)) for row in rows],
             has_more=has_more,
             next_offset_id=next_offset_id,
         )
@@ -144,6 +148,17 @@ async def save_post_text(
             post_id,
             body.text,
             based_on=versions.Seen(seen.version_id, seen.updated_at) if seen else None,
+        )
+    )
+
+
+@router.post("/organizations/{organization_id}/posts/{post_id}/answer")
+async def answer_post_question(
+    session: Session, member: CurrentMember, post_id: UUID, body: AnswerIn
+) -> Data[PostOut]:
+    return _post(
+        await drafts.answer(
+            session, member.organization_id, member.user_id, post_id, text=body.text
         )
     )
 

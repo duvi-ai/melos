@@ -4,12 +4,12 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from typing import Literal
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from app.database import AsyncSession
 from app.errors import AppError
 from app.events import service as events
 from app.features.models import Feature
+from app.jobs import service as jobs
 from app.paging import check_cursor, cut_page
 from app.posts import repository as posts_repo
 from app.posts import repository_versions as versions_repo
@@ -19,6 +19,7 @@ from app.updates.models import Update
 from app.users import service as users
 from app.users.models import User
 
+DRAFT_KIND = "agent.draft"
 MOST_CHARACTERS = 3000
 MOST_DAYS = 42
 
@@ -30,6 +31,7 @@ class OpenPost:
     feature: Feature | None
     version: PostVersion | None
     updates: list[Update]
+    is_writing: bool
 
 
 def count_characters(text: str) -> int:
@@ -110,6 +112,30 @@ async def get_version(
     return await versions_repo.get_version(session, organization_id, post.id, post.version_id)
 
 
+def get_lock_key(post_id: UUID) -> str:
+    return f"post:{post_id}"
+
+
+async def list_writing(
+    session: AsyncSession, organization_id: UUID, post_ids: Sequence[UUID]
+) -> set[UUID]:
+    keys = {get_lock_key(post_id): post_id for post_id in post_ids}
+    active = await jobs.list_active_locks(session, organization_id, DRAFT_KIND, list(keys))
+    return {keys[key] for key in active}
+
+
+async def add_updates(
+    session: AsyncSession, organization_id: UUID, post_id: UUID, update_ids: Sequence[UUID]
+) -> None:
+    known = {
+        update.id for update in await posts_repo.list_updates(session, organization_id, post_id)
+    }
+    added = [update_id for update_id in dict.fromkeys(update_ids) if update_id not in known]
+    if added:
+        await _choose_feature(session, organization_id, added)
+        await posts_repo.add_updates(session, organization_id, post_id, added)
+
+
 async def get(
     session: AsyncSession, organization_id: UUID, user_id: UUID, post_id: UUID
 ) -> OpenPost:
@@ -123,6 +149,7 @@ async def get(
         feature=feature,
         version=await get_version(session, organization_id, post),
         updates=await posts_repo.list_updates(session, organization_id, post_id),
+        is_writing=post_id in await list_writing(session, organization_id, [post_id]),
     )
 
 
@@ -168,9 +195,7 @@ async def add_event(
 
 
 async def _check_day(session: AsyncSession, user_id: UUID, day: date) -> None:
-    person = await users.get_by_id(session, user_id)
-    zone = ZoneInfo(person.time_zone) if person else UTC
-    if day < datetime.now(zone).date():
+    if day < await users.read_today(session, user_id):
         raise AppError("VALIDATION_FAILED", "Choose today or a later day", 422)
 
 

@@ -269,6 +269,21 @@ async def list_stopped_keys(
     return {key for key in result if key is not None}
 
 
+async def list_active_locks(
+    session: AsyncSession, organization_id: UUID, kind: str, lane: str, lock_keys: list[str]
+) -> set[str]:
+    result = await session.scalars(
+        select(Job.lock_key).where(
+            Job.organization_id == organization_id,
+            Job.kind == kind,
+            Job.lane == lane,
+            Job.lock_key.in_(lock_keys),
+            Job.state.in_(("waiting", "running")),
+        )
+    )
+    return {key for key in result if key is not None}
+
+
 async def stop_expired_everywhere(session: AsyncSession, tries: dict[str, int]) -> list[Job]:
     result = await session.scalars(
         update(Job)

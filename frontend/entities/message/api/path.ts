@@ -12,3 +12,7 @@ export function messagePagePath(
 ): string {
   return `${messagesPath(organizationId)}${cursorQuery({ limit: PAGE_SIZE, cursor })}`;
 }
+
+export function undoPath(organizationId: string, actionId: string): string {
+  return `/organizations/${organizationId}/actions/${actionId}/undo`;
+}

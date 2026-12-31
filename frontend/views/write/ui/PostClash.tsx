@@ -1,7 +1,7 @@
 import type { Post } from '@/entities/post';
 import { PanelButton } from '@/shared/ui/action/PanelButton';
 import { DateTime } from '@/shared/ui/data/DateTime';
-import { WordChanges } from './WordChanges';
+import { WordChanges } from '@/shared/ui/data/WordChanges';
 import styles from './write.module.css';
 
 export function PostClash({
@@ -33,7 +33,9 @@ export function PostClash({
       <div className={styles.versions}>
         <article className={styles.card}>
           <h3 className={styles.versionName}>What you wrote here</h3>
-          <WordChanges before={before} after={mine} />
+          <p className={styles.text}>
+            <WordChanges before={before} after={mine} />
+          </p>
           <PanelButton onClick={onMine}>Use this one</PanelButton>
         </article>
         <article className={styles.card}>
@@ -45,7 +47,9 @@ export function PostClash({
               </>
             )}
           </h3>
-          <WordChanges before={before} after={version?.text ?? ''} />
+          <p className={styles.text}>
+            <WordChanges before={before} after={version?.text ?? ''} />
+          </p>
           <PanelButton onClick={onOther}>Use this one</PanelButton>
         </article>
       </div>
