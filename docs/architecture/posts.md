@@ -105,16 +105,18 @@ A comment is between people, until the author writes `@melos` in one. The agent 
 
 The author writes `@melos` and what they want, and the answer comes as a reply in the same place. Only the author's words start anything. When a colleague writes `@melos`, it is an ordinary comment, and the author can answer "@melos yes, do that".
 
-| `request_state` | What the screen says   |
-| --------------- | ---------------------- |
-| `seen`          | Seen by Melos          |
-| `working`       | Melos is working on it |
-| `changed`       | Changed                |
-| `answered`      | Nothing more           |
-| `question`      | Needs your answer      |
-| `failed`        | Couldn't do it         |
+| `request_state` | On the comment    | The words behind the emoji |
+| --------------- | ----------------- | -------------------------- |
+| `seen`          | 👀                | Seen by Melos              |
+| `working`       | 👀                | Melos is working on it     |
+| `changed`       | ✅                | Changed by Melos           |
+| `answered`      | Nothing more      |                            |
+| `question`      | Needs your answer |                            |
+| `failed`        | Couldn't do it    |                            |
 
-- **The comment and its job are saved together,** so "Seen by Melos" is never an empty promise.
+Melos reacts the way a teammate would. The words show on hover and are read out by a screen reader. A question and a failure stay in words, because the author has to do something.
+
+- **The comment and its job are saved together,** so 👀 is never an empty promise.
 - **After a question, the author just answers.** Their next reply under that comment goes on without a second `@melos`.
 - **One request makes one change,** and one Undo takes all of it back. "@melos handle all of these" changes the post once and leaves a sentence under each comment it dealt with.
 - **It works on a clean page without the private chat,** because everyone reads its replies. A `look_up` of the chat is refused in code, and the rules tell it to keep the person's notes to itself.

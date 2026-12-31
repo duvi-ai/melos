@@ -2,6 +2,10 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
+## 0.1.7
+
+- Melos reacts to a comment that asks it something: 👀 while it works, ✅ when it changed the post. A question for you, or something it couldn't do, is still in words.
+
 ## 0.1.6
 
 - **Calendar shows who posts what, and when.** One column for each day, with the person, the topic and the status, for any week. Drag a post of yours to another day, or use "Move to" in its menu, which also works on a phone and with the keyboard. Everyone else sees it move at once.

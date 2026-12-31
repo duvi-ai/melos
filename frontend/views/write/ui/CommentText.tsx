@@ -5,7 +5,7 @@ import { useId, useRef, useState } from 'react';
 
 import {
   commentPath,
-  REQUEST_LABELS,
+  REQUEST_MARKS,
   type Comment,
   type ReactionKind,
   type Thread,
@@ -49,7 +49,7 @@ export function CommentText({
   const { pending, error, run } = useRequest();
   const path = commentPath(comments.organizationId, comment.id);
   const byMelos = comment.made_by === 'melos';
-  const state = comment.request_state && REQUEST_LABELS[comment.request_state];
+  const mark = comment.request_state && REQUEST_MARKS[comment.request_state];
   const isFirst = comment.id === thread.id;
   const settles = isFirst && canSettle;
   const done = thread.done_at !== null;
@@ -207,9 +207,9 @@ export function CommentText({
       ) : (
         <p className={styles.words}>{comment.text}</p>
       )}
-      {state && (
+      {mark && !mark.emoji && (
         <small className={styles.state} data-state={comment.request_state}>
-          {state}
+          {mark.label}
         </small>
       )}
       {comment.change?.undone_at && (
@@ -226,14 +226,26 @@ export function CommentText({
           Undo
         </button>
       )}
-      <ReactionPill
-        personId={personId}
-        reactions={comment.reactions}
-        pickerId={pickerId}
-        onOpen={(pill) => {
-          trigger.current = pill;
-        }}
-      />
+      <div className={styles.reactions}>
+        {mark?.emoji && (
+          <span
+            className={styles.mark}
+            role="img"
+            aria-label={mark.label}
+            title={mark.label}
+          >
+            {mark.emoji}
+          </span>
+        )}
+        <ReactionPill
+          personId={personId}
+          reactions={comment.reactions}
+          pickerId={pickerId}
+          onOpen={(pill) => {
+            trigger.current = pill;
+          }}
+        />
+      </div>
       {error && (
         <p className={styles.failed} role="alert">
           {error}

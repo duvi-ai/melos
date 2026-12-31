@@ -3,7 +3,7 @@ export {
   MOST_COMMENT_CHARACTERS,
   MOST_QUOTE_CHARACTERS,
   REACTIONS,
-  REQUEST_LABELS,
+  REQUEST_MARKS,
   type Comment,
   type Reaction,
   type ReactionKind,
