@@ -60,7 +60,7 @@ export function Composer({
       )}
       <div className={styles.composerSurface}>
         {about && (
-          <p className={styles.about} title={about}>
+          <p className={styles.about} data-hint={about}>
             About: {about}
           </p>
         )}

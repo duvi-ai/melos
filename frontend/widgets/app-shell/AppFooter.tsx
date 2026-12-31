@@ -23,7 +23,7 @@ export function AppFooter() {
         aria-controls={CHAT_PANEL_ID}
         aria-haspopup="dialog"
         aria-label={hasNew ? 'Chat, new message' : undefined}
-        title={`Chat (${modifier}J)`}
+        data-hint={`Chat (${modifier}J)`}
       >
         <span className={styles.chatIcon} data-new={hasNew || undefined}>
           <MessageCircle size={14} aria-hidden="true" />

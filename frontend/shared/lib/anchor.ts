@@ -37,6 +37,15 @@ export function anchorBelowStart(
   panel.style.left = `${Math.max(GAP, Math.min(rect.left, furthest))}px`;
 }
 
+export function anchorBelowCenter(panel: HTMLElement, trigger: HTMLElement) {
+  const rect = trigger.getBoundingClientRect();
+  const { width, height } = sizeOf(panel);
+  const furthest = window.innerWidth - width - GAP;
+  const left = rect.left + (rect.width - width) / 2;
+  placeBelow(panel, rect, height);
+  panel.style.left = `${Math.max(GAP, Math.min(left, furthest))}px`;
+}
+
 export function anchorBelow(panel: HTMLElement, trigger: HTMLElement | null) {
   const rect = trigger?.getBoundingClientRect();
   if (!rect) return;

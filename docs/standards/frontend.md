@@ -29,15 +29,15 @@ Look here before you build anything.
 | `overlay/`     | `Modal`, `Drawer`, `ConfirmDialog`, `FormDialog`, `OverlayPresence`                                                                                                                                  |
 | `status/`      | `Badge`, `Count`, `Callout`, `NoValue`, `Skeleton`, `SkeletonText`, `SkeletonControl`, `Spinner`                                                                                                     |
 
-| Elsewhere                | Has                                                                                                                                                                                                                                                                                                |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared/lib`             | `useWrite`, `useAutosave`, `useSaves`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, `useAnchored`, `serial`, `diffWords`, `byDay`, `isPlainPress`, days and weeks, the clock and time zone, `format`, `safeNext`, `isUuid`, `pushSearchParams` |
-| `shared/api`             | `apiFetch` and `openEvents` for the browser, `fetchBackend` for the server, `toResult` and `unpack` for Server Actions, `cursorQuery`                                                                                                                                                              |
-| `shared/session`         | `fetchAsPerson`, `readSession`, `writeSession`, `clearSession`                                                                                                                                                                                                                                     |
-| `widgets/app-shell`      | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                                                                                                                                                             |
-| `widgets/auth-shell`     | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                                                                                                                                                          |
-| `features/agent-connect` | `ConnectDialog`, how to connect each coding agent                                                                                                                                                                                                                                                  |
-| `features/chat`          | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the chat at the side of every page                                                                                                                                                                                                                |
+| Elsewhere                | Has                                                                                                                                                                                                                                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/lib`             | `useWrite`, `useAutosave`, `useSaves`, `useRequest`, `useCursorPage`, `useWhenVisible`, `useAutosize`, `useFileDrop`, `useModifierKey`, `useAnchored`, `useSteadyScroll`, `serial`, `diffWords`, `byDay`, `isPlainPress`, days and weeks, the clock and time zone, `format`, `safeNext`, `isUuid`, `pushSearchParams` |
+| `shared/api`             | `apiFetch` and `openEvents` for the browser, `fetchBackend` for the server, `toResult` and `unpack` for Server Actions, `cursorQuery`                                                                                                                                                                                 |
+| `shared/session`         | `fetchAsPerson`, `readSession`, `writeSession`, `clearSession`                                                                                                                                                                                                                                                        |
+| `widgets/app-shell`      | `AppShell`, `SiteHeader`, `PageBody`, `OrganizationSwitcher`, the sidebar and its keys                                                                                                                                                                                                                                |
+| `widgets/auth-shell`     | `AuthShell` and `StatusBadge` for sign-in and setup pages                                                                                                                                                                                                                                                             |
+| `features/agent-connect` | `ConnectDialog`, how to connect each coding agent                                                                                                                                                                                                                                                                     |
+| `features/chat`          | `ChatDock`, `ChatPanel`, `ChatTurn`, `Composer`: the chat at the side of every page                                                                                                                                                                                                                                   |
 
 If something is nearly right, change it for everyone or ask. Don't copy it.
 
@@ -57,6 +57,12 @@ export async function UpdatesPage() {
 The page and the layout both call `readCurrent()` for the person and their organization. It asks the backend once per request.
 
 Every page has a `loading.tsx` with its real title and layout. The browser has it before the press, so the page opens at once and fills in after. Without one, the old page stays until the server answers. A page that reads nothing exports itself there.
+
+Next keeps the last pages you opened, hidden, so Back finds them as they were. Three things follow:
+
+- **Each page scrolls by itself,** inside `PageBody`. A scroll that pages share would be lost.
+- **A popover closes when its page hides.** `useAnchored` does it. A dialog that leads to another page calls `onClose` first, or Back finds it still open.
+- **Someone who isn't signed in is sent away in `proxy.ts`,** before a page starts. A redirect inside a page comes too late to be a real one. A new page inside the app goes in its list.
 
 The list then keeps going in the browser with `useCursorPage`, and `ListMore` loads the next page when it scrolls into view.
 
@@ -85,7 +91,7 @@ await run(
 - `useWrite` stops double presses, shows the error, and refreshes the page's data.
 - The error stays beside the button that failed. Give a message of its own to a code people can do something about, such as `POST_CHANGED`.
 - A field that saves by itself is a `SavedInput`, `SavedTextarea` or `SavedWords`. They save in order, keep the text when it fails, and never replace what someone is typing.
-- Never show something as saved before it is.
+- Never show something as saved before it is. A comment, a reply or a reaction may show early, through `showEarly`, because it goes away again and gives the text back when it fails.
 - Server Actions get new ids in every build, so a tab from before an update can't call them. `useRequest` loads the new version when that happens. Call an action through it, or pass what it throws to `reloadIfUpdated`.
 
 ## The browser and the token
@@ -101,6 +107,8 @@ Everything goes to `/api/backend/...` on the same site. The route there adds the
 - One `Name.module.css` beside `Name.tsx`.
 - Every colour, font, radius, duration and gap comes from a token: `var(--space-4)`, never `1rem`. Only the size of one part, such as an icon or a column, or a nudge smaller than `--space-1`, may be plain in its own file. `npm run check:tokens` checks that the tokens you use exist and that the colours have enough contrast. The rest is read in review.
 - Sizes in `rem`, so text size settings work.
+- Everything you can press has a `:hover` and an `:active` look. [Every press answers](./design#every-press-answers)
+- A short label for an icon is `data-hint`, never `title`. `Hints` in the root layout shows it.
 - Animate only `transform`, `opacity` and colour, with the motion tokens.
 
 ## TypeScript

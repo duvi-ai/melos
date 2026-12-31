@@ -32,7 +32,6 @@ export function WriteSkeleton() {
       <PageBody flush layout="workspace">
         <div
           className={styles.columns}
-          data-fill
           data-asked={asked || undefined}
           aria-busy="true"
         >

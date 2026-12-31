@@ -19,7 +19,7 @@ export function Count({
     <span
       className={styles.count}
       data-highlight={highlight || undefined}
-      title={title}
+      data-hint={title}
     >
       {value > most ? `${most}+` : value}
     </span>

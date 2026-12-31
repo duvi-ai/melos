@@ -1,5 +1,5 @@
 import { StatusPage } from '@/views/status';
 
-export const dynamic = 'force-dynamic';
+export const instant = false;
 
 export default StatusPage;

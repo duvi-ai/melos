@@ -96,6 +96,18 @@ export function pointsOf(
   ]);
 }
 
+export function joinedTo(
+  updateId: string,
+  placed: PlacedUpdate[],
+): Set<string> {
+  return new Set(
+    placed.flatMap(({ update: { id }, linked }) => {
+      if (id === updateId) return [id, ...linked];
+      return linked.includes(updateId) ? [id] : [];
+    }),
+  );
+}
+
 export function placeAround(
   { update: { id }, close }: UpdateMap,
   shown: { updateId: string; placed: PlacedUpdate[] } | null,

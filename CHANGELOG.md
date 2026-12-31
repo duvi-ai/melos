@@ -2,6 +2,14 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
+## 0.1.8
+
+- **Back brings you back.** Going back to a page finds it where you left it, with the rows you had loaded.
+- **Comments don't make the page jump.** When someone else comments or your reply grows, what you are reading stays where it is. This was worst in Safari.
+- Comments, replies and reactions show at once. If one can't be sent, your text is back in the field. A comment you just sent no longer disappears for a moment while others are writing.
+- Everything you can press now changes when you point at it and when you press it. Icons say their name sooner, and also with the keyboard.
+- The map of updates shows what an update is close to when you point at it, and walks there without waiting.
+
 ## 0.1.7
 
 - Melos reacts to a comment that asks it something: 👀 while it works, ✅ when it changed the post. A question for you, or something it couldn't do, is still in words.

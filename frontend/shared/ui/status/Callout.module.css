@@ -73,6 +73,10 @@
 .action:hover {
   background: var(--color-state-subtle);
 }
+
+.action:active {
+  background: var(--color-state-hover);
+}
 @container workspace (max-width: 40rem) {
   .callout {
     flex-wrap: wrap;

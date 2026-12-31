@@ -4,7 +4,7 @@ import { readCurrent } from '@/entities/session/server';
 import { safeNext } from '@/shared/lib/safe-next';
 import { SignInView } from '@/views/sign-in';
 
-export const dynamic = 'force-dynamic';
+export const instant = false;
 
 export default async function SignInPage({
   searchParams,

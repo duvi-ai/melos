@@ -114,7 +114,7 @@ export function Sidebar({
           href="/profile"
           onClick={() => setOpenMobile(false)}
           aria-label={collapsed ? `Profile of ${name}` : undefined}
-          title={collapsed ? name : undefined}
+          data-hint={collapsed ? name : undefined}
         >
           <Avatar id={personId} name={name} />
           <span className={styles.identity}>

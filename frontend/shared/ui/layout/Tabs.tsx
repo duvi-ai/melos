@@ -37,7 +37,7 @@ export function Tabs({
           href={tab.href}
           aria-current={tab.key === current ? 'page' : undefined}
           aria-label={tab.icon ? tab.label : undefined}
-          title={tab.icon ? tab.label : undefined}
+          data-hint={tab.icon ? tab.label : undefined}
           data-icon={tab.icon ? '' : undefined}
         >
           {tab.icon ?? tab.label}

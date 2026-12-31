@@ -21,6 +21,14 @@
   cursor: pointer;
 }
 
+.done summary:hover {
+  color: var(--color-text-primary);
+}
+
+.done summary:active {
+  color: var(--color-text-subtle);
+}
+
 .done > .card {
   margin-top: var(--space-2);
 }
@@ -31,10 +39,25 @@
   border-radius: var(--radius-panel);
   background: var(--color-bg-raised);
   cursor: pointer;
+  transition:
+    opacity var(--motion-duration-reveal) var(--motion-ease-out),
+    background var(--motion-duration-hover) var(--motion-ease-out),
+    border-color var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+[data-ready] .card[data-theirs] {
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .card:hover {
   border-color: var(--color-border);
+}
+
+.card:active:not([data-selected], :has(:is(button, a, textarea):active)) {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-sunken);
 }
 
 .card[data-selected] {
@@ -148,6 +171,10 @@
   color: var(--color-text-primary);
 }
 
+.undo:active {
+  color: var(--color-text-subtle);
+}
+
 .undo svg {
   width: 0.875rem;
   height: 0.875rem;
@@ -238,9 +265,33 @@
   background: var(--color-state-active);
 }
 
+.pill:active {
+  color: var(--color-text-primary);
+}
+
 .pill[data-mine] {
   background: var(--color-accent-wash-strong);
   color: var(--color-accent-text);
+}
+
+.pill[data-mine]:hover,
+.picker button[aria-pressed='true']:hover {
+  box-shadow: inset 0 0 0 var(--border-hairline-width) var(--color-accent);
+}
+
+.pill[data-mine]:active,
+.picker button[aria-pressed='true']:active {
+  background: var(--color-accent-line);
+}
+
+.pill > span {
+  transition: scale var(--motion-duration-reveal) var(--motion-ease-out);
+}
+
+[data-ready] .pill > span {
+  @starting-style {
+    scale: 0.4;
+  }
 }
 
 .picker {
@@ -267,6 +318,10 @@
   background: var(--color-state-hover);
 }
 
+.picker button:active {
+  background: var(--color-state-active);
+}
+
 .picker button[aria-pressed='true'] {
   background: var(--color-accent-wash-strong);
 }
@@ -280,6 +335,10 @@
 
 .field:focus-within {
   border-color: var(--color-focus-ring);
+}
+
+.foot .field:hover:not(:focus-within) {
+  border-color: var(--color-border-strong);
 }
 
 .field > .quote {
@@ -323,6 +382,14 @@
   background: var(--color-action-primary);
   color: var(--color-action-primary-text);
   cursor: pointer;
+}
+
+.field .send:hover:not(:disabled) {
+  background: var(--color-action-primary-hover);
+}
+
+.field .send:active:not(:disabled) {
+  background: var(--color-action-primary-active);
 }
 
 .field .send:disabled {
@@ -402,6 +469,10 @@
 }
 
 @container workspace (max-width: 70rem) {
+  .scroll {
+    overflow-anchor: auto;
+  }
+
   .threads {
     padding-inline: 0;
   }

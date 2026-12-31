@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { commentsPath, type Thread } from '@/entities/comment';
 import { apiFetch } from '@/shared/api/browser';
 import { useRequest } from '@/shared/lib/use-request';
 import { ThreadScroll } from '@/shared/ui/layout/ThreadScroll';
+import { earlyThread } from '../model/show-early';
 import type { Comments } from '../model/use-comments';
 import { CommentCard } from './CommentCard';
 import { CommentField } from './CommentField';
@@ -30,6 +31,7 @@ export function CommentList({
 }) {
   const list = useRef<HTMLDivElement>(null);
   const sought = useRef<{ id: string; takesFocus: boolean } | null>(null);
+  const [cardKeys] = useState(() => new Map<string, string>());
   const { pending, error, run } = useRequest();
   const { threads, picked, drafts, asked, answer, more, loadMore } = comments;
   const quote = versionNumber === null ? null : picked;
@@ -56,7 +58,16 @@ export function CommentList({
   });
   useEffect(() => seek(), [threads, asked]);
 
-  async function add(content: string) {
+  function add(content: string) {
+    const thread = earlyThread(comments.me, content, quote);
+    sought.current = { id: thread.id, takesFocus: false };
+    return comments.showEarly(
+      (threads) => [thread, ...threads],
+      () => send(content, thread.id),
+    );
+  }
+
+  async function send(content: string, earlyId: string) {
     const result = await run(
       () =>
         apiFetch<Thread>(
@@ -76,7 +87,7 @@ export function CommentList({
       'Unable to send your comment. Try again.',
     );
     if (!result.ok) return false;
-    sought.current = { id: result.value.id, takesFocus: false };
+    cardKeys.set(result.value.id, earlyId);
     comments.receive(result.value);
     comments.pick(null);
     return true;
@@ -84,7 +95,7 @@ export function CommentList({
 
   const card = (thread: Thread) => (
     <CommentCard
-      key={thread.id}
+      key={cardKeys.get(thread.id) ?? thread.id}
       thread={thread}
       personId={personId}
       own={own}

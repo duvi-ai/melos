@@ -95,6 +95,10 @@
   line-height: var(--line-height-small);
 }
 
+.open:active {
+  background: var(--color-state-subtle);
+}
+
 .person {
   display: flex;
   align-items: center;

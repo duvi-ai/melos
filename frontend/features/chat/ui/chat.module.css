@@ -65,6 +65,10 @@
   background: var(--color-state-hover);
 }
 
+.close:active {
+  background: var(--color-state-active);
+}
+
 .body {
   flex: 1;
   min-height: 0;
@@ -106,6 +110,10 @@
   border: var(--border-hairline-width) solid var(--color-border-soft);
   border-radius: var(--radius-control);
   background: var(--color-bg-plane);
+}
+
+.composerSurface:hover {
+  border-color: var(--color-border);
 }
 
 .composerSurface:has(.input:focus) {
@@ -159,11 +167,15 @@
   background: var(--color-action-primary);
   color: var(--color-action-primary-text);
   cursor: pointer;
-  transition: opacity var(--motion-duration-hover) var(--motion-ease-out);
+  transition: background var(--motion-duration-hover) var(--motion-ease-out);
 }
 
 .send:hover:not(:disabled) {
-  opacity: 0.85;
+  background: var(--color-action-primary-hover);
+}
+
+.send:active:not(:disabled) {
+  background: var(--color-action-primary-active);
 }
 
 .send:disabled {

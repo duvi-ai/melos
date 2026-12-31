@@ -142,7 +142,6 @@ export function CalendarView({
         <div
           ref={week}
           className={styles.calendar}
-          data-fill
           aria-busy={loading || undefined}
         >
           <WeekBar

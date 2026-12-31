@@ -103,6 +103,14 @@
   cursor: pointer;
 }
 
+.failed button:hover {
+  text-decoration-thickness: 0.125em;
+}
+
+.failed button:active {
+  color: var(--color-text-primary);
+}
+
 .dots i {
   width: var(--space-1);
   height: var(--space-1);

@@ -41,6 +41,10 @@
   background: var(--color-state-hover);
 }
 
+.item:active {
+  background: var(--color-state-active);
+}
+
 .item:focus-visible {
   outline-offset: calc(var(--border-emphasis-width) * -1);
 }

@@ -1,7 +1,8 @@
 'use client';
 
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
+import { useSteadyScroll } from '@/shared/lib/use-steady-scroll';
 import { useWhenVisible } from '@/shared/lib/use-when-visible';
 import { PanelButton } from '@/shared/ui/action/PanelButton';
 import { Callout } from '@/shared/ui/status/Callout';
@@ -29,7 +30,12 @@ export function ThreadScroll({
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
+  useSteadyScroll(scroller);
   useWhenVisible(sentinel, onMore, more && !pending && !error, scroller);
+
+  useEffect(() => {
+    scroller.current?.setAttribute('data-ready', '');
+  }, []);
 
   useLayoutEffect(() => {
     if (jump) scroller.current?.scrollTo({ top: 0 });

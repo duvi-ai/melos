@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Manrope } from 'next/font/google';
 
 import { SITE_DESCRIPTION, SITE_NAME } from '@/shared/config/site';
 import { THEME_BOOT_SCRIPT } from '@/shared/lib/theme';
+import { Hints } from '@/shared/ui/overlay/Hints';
 import { ThemeSync } from '@/shared/ui/theme/ThemeSync';
 import './tokens/index.css';
 import './globals.css';
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body>
         <ThemeSync />
         {children}
+        <Hints />
       </body>
     </html>
   );

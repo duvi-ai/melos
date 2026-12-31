@@ -10,6 +10,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -89,6 +90,16 @@ textarea {
   line-height: var(--line-height-control);
 }
 
+a,
+button,
+input,
+label,
+select,
+summary,
+textarea {
+  touch-action: manipulation;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -98,6 +109,8 @@ a {
 button {
   color: inherit;
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 :focus-visible {
@@ -121,37 +134,7 @@ button {
   transition: none !important;
 }
 
-::view-transition {
-  pointer-events: none;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-group(app-header) {
-  animation: none;
-  z-index: 20;
-}
-
-::view-transition-old(app-header) {
-  display: none;
-}
-
-::view-transition-new(app-header) {
-  animation: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-
   *,
   *::before,
   *::after {

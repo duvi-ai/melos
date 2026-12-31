@@ -19,6 +19,7 @@ import { RowMenu, type RowMenuItem } from '@/shared/ui/action/RowMenu';
 import { MelosFace } from '@/shared/ui/brand/MelosFace';
 import { Avatar } from '@/shared/ui/data/Avatar';
 import { DateTime } from '@/shared/ui/data/DateTime';
+import { isEarly, withReaction } from '../model/show-early';
 import type { Comments } from '../model/use-comments';
 import { CommentField } from './CommentField';
 import { ReactionPicker, ReactionPill } from './Reactions';
@@ -64,12 +65,16 @@ export function CommentText({
   }
 
   function react(kind: ReactionKind, reacted: boolean) {
-    void send(
+    void comments.showEarly(
+      withReaction(comment.id, kind, comments.me, reacted),
       () =>
-        apiFetch(`${path}/reactions/${kind}`, {
-          method: reacted ? 'DELETE' : 'PUT',
-        }),
-      'Unable to react. Try again.',
+        send(
+          () =>
+            apiFetch(`${path}/reactions/${kind}`, {
+              method: reacted ? 'DELETE' : 'PUT',
+            }),
+          'Unable to react. Try again.',
+        ),
     );
   }
 
@@ -155,7 +160,7 @@ export function CommentText({
           {comment.edited_at && ', edited'}
         </small>
       </p>
-      {!changing && (
+      {!changing && !isEarly(comment) && (
         <div className={styles.tools}>
           <IconButton
             label="React"
@@ -232,7 +237,7 @@ export function CommentText({
             className={styles.mark}
             role="img"
             aria-label={mark.label}
-            title={mark.label}
+            data-hint={mark.label}
           >
             {mark.emoji}
           </span>

@@ -22,6 +22,10 @@
   background: var(--color-state-hover);
 }
 
+.day:active {
+  background: var(--color-state-active);
+}
+
 .framed {
   composes: control from './field.module.css';
   text-align: left;

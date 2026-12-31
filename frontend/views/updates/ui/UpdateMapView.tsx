@@ -15,7 +15,7 @@ import { parseTimestamp } from '@/shared/lib/calendar';
 import { isPlainClick } from '@/shared/lib/plain-click';
 import { Avatar } from '@/shared/ui/data/Avatar';
 import { DayLabel } from '@/shared/ui/data/DayLabel';
-import { closenessLabel, pointsOf } from '../model/map-layout';
+import { closenessLabel, joinedTo, pointsOf } from '../model/map-layout';
 import { useWalk } from '../model/use-walk';
 import { MapCard } from './MapCard';
 import styles from './map.module.css';
@@ -33,11 +33,13 @@ export function UpdateMapView({
   personId,
   map,
   hrefOf,
+  onPoint,
   onWalk,
 }: {
   personId: string;
   map: UpdateMap;
   hrefOf: (updateId: string) => string;
+  onPoint: (updateId: string) => void;
   onWalk: (updateId: string) => void;
 }) {
   const area = useRef<HTMLDivElement>(null);
@@ -50,6 +52,7 @@ export function UpdateMapView({
   }, [update.id]);
 
   const points = pointsOf(update.id, placed);
+  const joined = pointed ? joinedTo(pointed, placed) : null;
 
   function lineBetween(from: string, to: string) {
     const start = points.get(from);
@@ -66,6 +69,11 @@ export function UpdateMapView({
 
   const nameOf = ({ person }: Update) =>
     person.id === personId ? 'You' : person.name;
+
+  function point(updateId: string) {
+    setPointed(updateId);
+    onPoint(updateId);
+  }
 
   function walkTo(event: MouseEvent, updateId: string) {
     if (!isPlainClick(event)) return;
@@ -129,6 +137,7 @@ export function UpdateMapView({
                   className={styles.place}
                   data-side={spot.side}
                   data-update={other.id}
+                  data-joined={joined?.has(other.id)}
                   style={
                     {
                       '--x': `${spot.x}%`,
@@ -143,9 +152,9 @@ export function UpdateMapView({
                     href={hrefOf(other.id)}
                     prefetch={false}
                     onClick={(event) => walkTo(event, other.id)}
-                    onPointerEnter={() => setPointed(other.id)}
+                    onPointerEnter={() => point(other.id)}
                     onPointerLeave={() => setPointed(null)}
-                    onFocus={() => setPointed(other.id)}
+                    onFocus={() => point(other.id)}
                     onBlur={() => setPointed(null)}
                   >
                     <Avatar id={other.person.id} name={other.person.name} />
@@ -189,8 +198,9 @@ export function UpdateMapView({
                         href={hrefOf(further.id)}
                         prefetch={false}
                         tabIndex={-1}
-                        title={`${nameOf(further)}: ${further.headline}`}
+                        data-hint={`${nameOf(further)}: ${further.headline}`}
                         onClick={(event) => walkTo(event, further.id)}
+                        onPointerEnter={() => onPoint(further.id)}
                       >
                         <Avatar
                           id={further.person.id}

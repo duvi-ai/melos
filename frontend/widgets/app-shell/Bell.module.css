@@ -81,6 +81,10 @@
   background: var(--color-state-hover);
 }
 
+.entry:active {
+  background: var(--color-state-active);
+}
+
 .entry:focus-visible {
   outline-offset: calc(var(--border-emphasis-width) * -1);
 }

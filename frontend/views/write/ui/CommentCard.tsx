@@ -5,6 +5,7 @@ import { apiFetch } from '@/shared/api/browser';
 import { isPlainPress } from '@/shared/lib/plain-press';
 import { useRequest } from '@/shared/lib/use-request';
 import { findQuote } from '../model/quote';
+import { withReply } from '../model/show-early';
 import { quoteOf, type Comments } from '../model/use-comments';
 import { CommentField } from './CommentField';
 import { CommentText } from './CommentText';
@@ -34,7 +35,13 @@ export function CommentCard({
     if (!selected) onSelect(thread.id);
   }
 
-  async function reply(content: string) {
+  function reply(content: string) {
+    return comments.showEarly(withReply(thread.id, comments.me, content), () =>
+      send(content),
+    );
+  }
+
+  async function send(content: string) {
     const result = await run(
       () =>
         apiFetch<Thread>(
@@ -53,6 +60,7 @@ export function CommentCard({
       tabIndex={-1}
       data-thread={thread.id}
       data-selected={selected || undefined}
+      data-theirs={thread.author.id !== personId || undefined}
       aria-label={`Comment by ${thread.author.name}`}
       onClick={(event) => {
         if (isPlainPress(event)) open();
@@ -60,7 +68,7 @@ export function CommentCard({
     >
       {[thread, ...thread.replies].map((comment) => (
         <CommentText
-          key={comment.id}
+          key={comment.id === thread.id ? 'first' : comment.id}
           comment={comment}
           thread={thread}
           personId={personId}

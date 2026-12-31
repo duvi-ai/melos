@@ -69,7 +69,9 @@ export function CommentField({
   async function send() {
     const content = text.trim();
     if (!content || pending) return;
-    if (await onSend(content)) type('');
+    if (!saves) type('');
+    if ((await onSend(content)) || saves) return;
+    if (!field.current?.value) type(content);
   }
 
   function onSubmit(event: FormEvent) {
@@ -100,7 +102,7 @@ export function CommentField({
         aria-controls={offered ? offerId : undefined}
         maxLength={MOST_COMMENT_CHARACTERS}
         value={text}
-        readOnly={pending}
+        readOnly={saves && pending}
         onChange={(event) => {
           type(event.target.value);
           if (asksMelos) look(event.target);
@@ -135,7 +137,7 @@ export function CommentField({
         disabled={pending || !text.trim()}
         aria-busy={pending || undefined}
         aria-label={saves ? 'Save' : 'Send'}
-        title={saves ? 'Save' : 'Send'}
+        data-hint={saves ? 'Save' : 'Send'}
       >
         {saves ? <Check aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}
       </button>

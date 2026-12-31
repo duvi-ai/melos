@@ -45,7 +45,7 @@ export function ReactionPill({
         shown.some((reaction) => hasReacted(reaction, personId)) || undefined
       }
       popoverTarget={pickerId}
-      title={who}
+      data-hint={who}
       aria-label={`Reactions: ${who}`}
       onClick={(event) => onOpen(event.currentTarget)}
     >
@@ -93,7 +93,7 @@ export function ReactionPicker({
             key={kind}
             type="button"
             aria-label={label}
-            title={label}
+            data-hint={label}
             aria-pressed={reacted}
             popoverTarget={id}
             popoverTargetAction="hide"

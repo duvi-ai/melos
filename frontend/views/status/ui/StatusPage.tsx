@@ -1,3 +1,5 @@
+import { connection } from 'next/server';
+
 import { callBackend } from '@/shared/api/upstream';
 import { AuthShell, StatusBadge } from '@/widgets/auth-shell';
 
@@ -10,6 +12,7 @@ async function isBackendReady(): Promise<boolean> {
 }
 
 export async function StatusPage() {
+  await connection();
   const ready = await isBackendReady();
 
   return ready ? (

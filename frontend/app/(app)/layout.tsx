@@ -1,5 +1,4 @@
-import { cookies, headers } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 
 import { readBell } from '@/entities/bell/server';
@@ -7,8 +6,6 @@ import { readMessages } from '@/entities/message/server';
 import { readCurrent } from '@/entities/session/server';
 import { SessionExpired } from '@/features/auth';
 import { LiveUpdates } from '@/features/live-updates';
-import { safeNext } from '@/shared/lib/safe-next';
-import { readSession } from '@/shared/session';
 import { ProfileSetupView, WelcomeView } from '@/views/welcome';
 import {
   AppShell,
@@ -17,14 +14,9 @@ import {
   SIDEBAR_COOKIE,
 } from '@/widgets/app-shell';
 
-export const dynamic = 'force-dynamic';
+export const instant = false;
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  if (!(await readSession())) {
-    const next = safeNext((await headers()).get('x-melos-path'));
-    redirect(next ? `/sign-in?next=${encodeURIComponent(next)}` : '/sign-in');
-  }
-
   const current = await readCurrent();
   if (!current) return <SessionExpired />;
 

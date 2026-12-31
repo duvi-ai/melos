@@ -39,6 +39,16 @@ export function useUpdateMaps(
     [organizationId],
   );
 
+  const readAhead = useCallback(
+    async (updateId: string) => {
+      const map = await apiFetch<UpdateMap>(
+        updateMapPath(organizationId, updateId),
+      ).catch(() => null);
+      if (map) setMaps((before) => new Map(before).set(updateId, map));
+    },
+    [organizationId],
+  );
+
   useEffect(() => {
     if (openId) void load(openId);
   }, [openId, load]);
@@ -63,6 +73,9 @@ export function useUpdateMaps(
     readingId,
     shownId,
     read: setReadingId,
+    readAhead: (updateId: string) => {
+      if (!maps.has(updateId)) void readAhead(updateId);
+    },
     retry: load,
   };
 }

@@ -4,6 +4,7 @@ import { ChevronLeft } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
+import type { Person } from '@/entities/comment';
 import {
   postsPath,
   type Post,
@@ -39,7 +40,7 @@ import styles from './write.module.css';
 
 export function WriteView({
   organizationId,
-  personId,
+  me,
   filters,
   alone,
   today,
@@ -48,7 +49,7 @@ export function WriteView({
   welcome,
 }: {
   organizationId: string;
-  personId: string;
+  me: Person;
   filters: PostFilters;
   alone: boolean;
   today: string;
@@ -117,16 +118,16 @@ export function WriteView({
   }
 
   function openPost({ post, comments, history }: OpenedPost) {
-    const tab = readSideTab(params.get('tab') ?? undefined, post, personId);
+    const tab = readSideTab(params.get('tab') ?? undefined, post, me.id);
     const shared = {
       organizationId,
-      personId,
+      me,
       today,
       tab,
       comments,
       onChanged: showChange,
     };
-    if (post.person.id !== personId)
+    if (post.person.id !== me.id)
       return <PostReader key={post.id} {...shared} post={post} />;
     if (post.deleted_at)
       return (
@@ -194,7 +195,7 @@ export function WriteView({
               className={styles.back}
               href={list}
               aria-label="Back to posts"
-              title="Back to posts"
+              data-hint="Back to posts"
             >
               <ChevronLeft aria-hidden="true" />
             </InPageLink>
@@ -212,13 +213,12 @@ export function WriteView({
         <div
           ref={columns}
           className={styles.columns}
-          data-fill
           data-open={openId !== null || undefined}
           data-asked={asked || undefined}
           data-welcome={welcome !== null || undefined}
         >
           <PostList
-            personId={personId}
+            personId={me.id}
             filters={filters}
             alone={alone}
             today={today}

@@ -11,7 +11,7 @@ export function PageBody({
   flush?: boolean;
   layout?: 'settings' | 'reading' | 'workspace';
 }) {
-  return (
+  const body = (
     <div
       className={styles.body}
       data-flush={flush || undefined}
@@ -19,5 +19,10 @@ export function PageBody({
     >
       {children}
     </div>
+  );
+  return layout === 'workspace' ? (
+    body
+  ) : (
+    <div className={styles.scroll}>{body}</div>
   );
 }

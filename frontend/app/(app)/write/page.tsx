@@ -43,7 +43,7 @@ export default async function WritePage({ searchParams }: PageProps<'/write'>) {
     <WriteView
       key={organization.id}
       organizationId={organization.id}
-      personId={me.id}
+      me={{ id: me.id, name: me.name }}
       filters={filters}
       alone={members.members.length < 2}
       today={today}
