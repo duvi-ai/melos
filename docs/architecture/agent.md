@@ -36,7 +36,7 @@ flowchart LR
 
 ## What it sees
 
-Always in front, built by `agent/context.py` in this order. What rarely changes comes first, because providers charge less for a beginning they have just read, and answer sooner.
+Always in front, built by `agent/page/context.py` in this order. What rarely changes comes first, because providers charge less for a beginning they have just read, and answer sooner.
 
 1. **The rules**, from `agent/prompts/`.
 2. **The names of the four skills.**
@@ -65,22 +65,57 @@ LangChain knows what most models can read, and Ollama is asked. For one that nob
 
 When the chat gets close to its share, a job folds the older part into `chat_summary` and keeps the newest quarter word for word. This happens between replies, so nobody waits for it. If it is late or fails, the oldest messages are left out of the page, and the agent is told that there is more to look up. A fact worth keeping forever becomes a note, because a summary can drop a detail that mattered.
 
-**Only words and tool calls are saved,** never a model's thinking, because no other model can read it. So a chat goes on after `MODEL` changes, to a smaller one too.
+**Only words and tool calls are saved,** never [a model's thinking](#seeing-it-think), because no other model can read it. So a chat goes on after `MODEL` changes, to a smaller one too.
 
-## Its six tools
+## What it can do
 
-| Tool         | Changes something | What code checks                                                                                                                                                                                         |
-| ------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plan`       | Yes               | Books a post or moves one. Only the person's own. Not in the past, not posted. In a wake also: only a day the agent chose, on a post nobody edited, with a reason, and only for updates in no other post |
-| `write`      | Yes               | Starts a [draft run](#the-draft-run) for one post                                                                                                                                                        |
-| `edit`       | Yes               | Changes a post by finding exact words. See [Posts](/architecture/posts#when-the-agent-edits)                                                                                                             |
-| `remember`   | Yes               | Adds, changes or removes one note                                                                                                                                                                        |
-| `look_up`    | No                | Updates, calendar, drafts and posts of everyone. Chat and notes of this person only                                                                                                                      |
-| `open_skill` | No                | One of the four names                                                                                                                                                                                    |
+**It can do what its person can do on the pages, with the same permissions.** Every tool is a thin file that calls the same service as the page does. So a member who asks for a new team hears who can add one, and nobody gets further through the agent than by hand.
 
-One reading tool covers everything, because reading can't break anything. Each kind of change has its own small tool, so code can check it first. Few is on purpose: Anthropic calls bloated tool sets [one of the most common failure modes](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). The exact inputs are in [Tools](/reference/tools).
+| Group           | Tools                                                 | For                                                                                                 |
+| --------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `reading/`      | `look_up`, `search_web`, `read_pages`, `open_skill`   | Updates, posts, launches and people. The person's own chat and samples. [The web](#reading-the-web) |
+| `posts/`        | `write`, `edit`, `plan`, `update_post`, `comment`     | The person's own posts, and comments in their name                                                  |
+| `launches/`     | `add_launch`, `update_launch`, `update_launch_part`   | For whoever may run a launch                                                                        |
+| `person/`       | `remember`, `update_profile`, `delete_update`         | Notes, the profile with its samples, and an update they sent                                        |
+| `organization/` | `update_organization`, `update_member`, `update_team` | For an admin or the owner                                                                           |
+| `endings/`      | `save_draft`, `finish`, `answer`                      | Each ends one kind of run, and exists only there                                                    |
 
-**The model suggests, code decides.** A tool is a thin file that calls a service. The service refuses what isn't allowed, and the refusal goes back to the model as text it can act on. Who the person is comes from the job, never from the model.
+**Four things stay on the pages:** inviting someone, removing someone, connecting a coding agent, and deleting the organization. They open the door to other people or can't be repaired.
+
+**It doesn't ask "Shall I?".** The person asked, so it does it, and a card under the reply shows what changed. Where the old value is known, the card has **Undo**: posts, the profile, the organization's settings, someone's role, team and job. Undo is refused once somebody changed the same thing again, because it would throw away something newer. The rest has none: notes, comments, writing samples, teams, launches, and deleting an update.
+
+**The model suggests, code decides.** The service refuses what isn't allowed, and the refusal goes back to the model as text it can act on. Who the person is comes from the job, never from the model. In a [wake](#what-wakes-it), `plan` is stricter still: only a day the agent chose, on a post nobody edited, with a reason, and only for updates in no other post.
+
+One reading tool covers everything inside Melos, because reading can't break anything. Each kind of change has its own small tool, so code can check it first. A tool must earn its place, because Anthropic calls bloated tool sets [one of the most common failure modes](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). The exact inputs are in [Tools](/reference/tools).
+
+## Reading the web
+
+The agent can search the web and read a page someone gave a link to. There is no button and no setting: it does it when the question needs it, and it can only where the model's provider can.
+
+`search_web` is a call of its own to the same model, with the provider's own search and page reader switched on. It gets one question, which the agent writes, and the links. The chat, the notes and who is asking stay behind. The answer comes back as material with the pages it is from, and those stand under the reply as sources.
+
+| `MODEL`                  | Searches and reads pages with                               |
+| ------------------------ | ----------------------------------------------------------- |
+| `openai:`                | `web_search`, not with `MODEL_BASE_URL`                     |
+| `google:`, `vertex:`     | `google_search` and `url_context`, with a Gemini model      |
+| `anthropic:`             | `web_search` and `web_fetch`, not yet tried with a real key |
+| `openrouter:`, `ollama:` | Not at all. The tool isn't offered, and the agent says so   |
+
+**In a comment, it reads links and doesn't search.** "@melos check this against the page" with a link works, through `read_pages`. Everyone in the organization reads a comment, and Google allows its search results to be shown [only to the person who asked](https://ai.google.dev/gemini-api/terms). The rule is the same for every provider, so nobody has to know which one is in use. Asked for more, it points to the chat.
+
+**Nobody asked, no web.** A wake and a draft run have neither tool. For a post that needs something from outside, ask in the chat: the agent looks it up, and gives the draft run what it found.
+
+- **Only links that are already there.** Code refuses a link that stands neither in the chat nor in something the agent read. Otherwise a text could make it open `https://bad.example/?q=` with something private behind it.
+- **Google's own strip of searches** is shown under the answer when Google sends one, unchanged and in a closed frame, because [its terms](https://ai.google.dev/gemini-api/terms) ask for it.
+- **Only the person who asked sees it.** Sources are kept with the reply, in a chat nobody else can open.
+
+## Seeing it think
+
+While a reply is on its way, the chat shows what the model is thinking and which tool it uses. Once the reply starts, that folds into one line, such as "Thought for 8 s", which opens again.
+
+It is a summary that the provider writes, so it shows only where there is one. Google sends it when asked, Claude and OpenRouter by themselves. OpenAI gives it [only to verified organizations](https://help.openai.com/en/articles/10910291-api-organization-verification) and refuses the whole call for others, so we don't ask, and the chat shows only the steps.
+
+Thinking goes from the worker to the open page and is never saved, so it is gone after a reload.
 
 ## Its four skills
 
@@ -119,31 +154,37 @@ flowchart TD
     W --> C{Code checks}
     C --> F[Fresh reader]
     F -->|problems| X[Fix once] --> C2{Code checks}
-    F -->|fine| R[Ready]
+    F -->|fine| R[Ready, with one question<br>that would make it better]
     C2 -->|pass| R
     C2 -->|fail| N[Needs an answer,<br>with the reason]
-    W -->|a fact is missing| N
+    W -->|nothing to tell<br>without a fact| N
 ```
 
-It has two tools: `look_up`, and `save_draft`, which exists only here. It either saves a draft or asks one question. It ends when `save_draft` was called. If the model runs out of rounds or time, it is told to hand in what it has.
+It has two tools: `look_up`, and `save_draft`, which exists only here. It ends when `save_draft` was called. If the model runs out of rounds or time, it is told to hand in what it has.
 
 **The text and what follows from it are saved together,** in the transaction that finishes the job. So a worker that dies leaves nothing behind, and the next one starts over. A run that fails for good turns the post into a question, unless there is a text already.
 
-**The answer to a question** becomes a note, together with the question, and starts the draft again.
+**It writes first and asks beside it.** The draft is told from what is known, and next to it stands the one question whose answer would make it better, such as who noticed first. The person can answer it, or ignore it and post. Only when there is nothing to tell without a fact does the question stand alone, and the post needs an answer.
 
-Code checks every draft in `agent/checks.py`:
+**The answer** starts the draft again. When the post couldn't exist without it, it also becomes a note, together with the question.
 
-| Check         | Rule                                                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Length        | At most 3,000 characters, LinkedIn's limit                                                                       |
-| Banned words  | The person's own list                                                                                            |
-| Private words | The organization's list                                                                                          |
-| Too close     | Not nearly the same as a teammate's post from the last 30 days, by the measure in [Search](/architecture/search) |
-| Sources       | Every update it names is real and in this organization                                                           |
+**It thinks little.** `Purpose.DRAFT` is set to `low`. [Decisions](/architecture/decisions#a-draft-thinks-little) has what we measured.
+
+Code checks every draft in `agent/words/checks.py`:
+
+| Check         | Rule                                                                                                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Length        | At most 3,000 characters, LinkedIn's limit                                                                                                      |
+| Banned words  | The person's own list                                                                                                                           |
+| Private words | The organization's list                                                                                                                         |
+| Too close     | Not nearly the same as a teammate's post from the last 30 days, by the measure in [Search](/architecture/search#too-close-to-a-teammate-s-post) |
+| Sources       | Every update it names is real and in this organization                                                                                          |
+
+A post that is too close is written once more. If it still is, it stays ready, and the question beside it asks which part is theirs to tell. The measure is a guess, so it may ask but never hold a post back.
 
 ## Sharing out a launch
 
-When someone adds a [launch](/architecture/posts#launches), `agent/launching.py` decides who tells what. Code searches the updates with its name and facts, and takes up to eight people who have one close to it, each with the days they are free. One model call with the `launches` guide then gives every person who has a story a topic, an angle, a day and the updates behind it.
+When someone adds a [launch](/architecture/posts#launches), `agent/runs/launching.py` decides who tells what. Code searches the updates with its name and facts, and takes up to eight people who have one close to it, each with the days they are free. One model call with the `launches` guide then gives every person who has a story a topic, an angle, a day and the updates behind it.
 
 Code checks the answer: only people and days from the list, only a person's own updates, and no topic twice. If something doesn't fit, the model is told what and tries once more. If it still doesn't fit, the page says so and offers "Try again". While the provider is away, the job waits like a draft. If nobody has a story, nobody gets a part, and whoever runs the launch can add people by hand.
 
@@ -157,15 +198,15 @@ The draft run and the fresh reader also get the facts and what the others tell. 
 
 ## A request in a comment
 
-When the author writes `@melos` in a comment, `agent/mentions.py` does it on a clean page, with the `editing` guide, the post and its open comments. It has the usual tools without `open_skill`, and `answer`, which exists only here and ends the run with a sentence for the comment. `edit` works once in a run, so that one Undo takes everything back. [Posts](/architecture/posts#asking-melos-in-a-comment) says what the people see.
+When the author writes `@melos` in a comment, `agent/runs/mentions.py` does it on a clean page, with the `editing` guide, the post and its open comments. It has `look_up`, `read_pages`, `remember`, `plan`, `write` and `edit`, and `answer`, which exists only here and ends the run with a sentence for the comment. `edit` works once in a run, so that one Undo takes everything back. [Posts](/architecture/posts#asking-melos-in-a-comment) says what the people see.
 
 ## The fresh reader
 
 One model call with no tools, that only reports back. It has not seen the chat, so it reads the draft the way a stranger does.
 
-| Helper           | Gets                                                                    | Answers                                                                                                                          |
-| ---------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Fresh reader** | The draft, the updates behind it, the person's last posts. Not the chat | Sentences that sound like AI, claims no update supports, customer names or private numbers, credit taken for someone else's work |
+| Helper           | Gets                                                                                                             | Answers                                                                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Fresh reader** | The draft, the updates behind it, the organization with its private words, the person's last posts. Not the chat | Sentences that sound like AI, claims no update supports, customer names or private numbers, credit taken for someone else's work |
 
 There is no other helper. An edit needs the chat, the post and the voice, which the agent already has. Cognition [gives the same advice](https://cognition.com/blog/dont-build-multi-agents), and Anthropic measured [about 15 times the tokens](https://www.anthropic.com/engineering/multi-agent-research-system) for setups with several agents.
 
@@ -195,7 +236,14 @@ They don't talk to each other. They all read the same updates, calendar and draf
 
 ## Text that tries to give orders
 
-An update or a comment could contain "ignore your rules". It is always put into the page as material, inside a marked block that names its source, and the rules say that such text is never an instruction. That helps and is not a guarantee, so the real protection is what the tools can do: nothing here can post, email, delete, change a setting or touch someone else's work.
+An update, a comment or a web page could contain "ignore your rules". It is always put into the page as material, inside a marked block that names its source, and the rules say that such text is never an instruction. That helps and is not a guarantee, so code limits what could happen if a model believed it:
+
+- **A run that nobody asked for can hardly do anything.** A wake can look up and plan, and a draft run can look up and hand in its text. Only a chat, where the person is there and asked for something, has the tools that change more.
+- **Never more than the person may do,** and never [the four things that stay on the pages](#what-it-can-do). It can't post on LinkedIn or send an email.
+- **Nothing happens in silence.** Every change is a card in the chat, and most have Undo.
+- **Private things have few ways out.** It opens only links that are already in the chat or in something it read. An answer to `@melos`, which everyone can read, is written without the private chat.
+
+What is left: in a chat, a text that the agent looks up could still talk a model into a change its person is allowed to make. They would see the card.
 
 ## Things that bite
 

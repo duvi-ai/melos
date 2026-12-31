@@ -12,7 +12,7 @@ A post belongs to one person. Their agent may plan and draft it, and from the mo
 stateDiagram-v2
     [*] --> planned: booked by the agent or the person
     planned --> ready: drafted, or typed by the person
-    planned --> question: a fact is missing, or a check failed
+    planned --> question: nothing to tell without a fact, or a check failed
     question --> ready: answered or fixed by hand
     ready --> question: rewritten, and a check failed
     ready --> posted: "I've posted it"
@@ -25,6 +25,8 @@ stateDiagram-v2
 | `question` | Needs an answer      |
 | `ready`    | Ready                |
 | `posted`   | Posted               |
+
+**A `ready` post can have a question too.** It stands beside the text, and its answer would make the post better. It is an offer: the post can be copied and posted without it.
 
 The person's own typing decides between the first and the third: a post with text is `ready`, and one emptied again is `planned`. Editing a posted one leaves it posted, and `posted_text` keeps what went out.
 
@@ -119,6 +121,7 @@ Melos reacts the way a teammate would. The words show on hover and are read out 
 - **The comment and its job are saved together,** so 👀 is never an empty promise.
 - **After a question, the author just answers.** Their next reply under that comment goes on without a second `@melos`.
 - **One request makes one change,** and one Undo takes all of it back. "@melos handle all of these" changes the post once and leaves a sentence under each comment it dealt with.
+- **It can read a page you link,** such as "@melos correct the date, see https://...". [It doesn't search](/architecture/agent#reading-the-web), because everyone reads the answer.
 - **It works on a clean page without the private chat,** because everyone reads its replies. A `look_up` of the chat is refused in code, and the rules tell it to keep the person's notes to itself.
 - **Several requests of one person** are done one after another, in the same line as their chat, so two changes never meet.
 - **A worker that dies** leaves the request to the next one. If the post was already changed by then, the reply says so and nothing is changed twice.

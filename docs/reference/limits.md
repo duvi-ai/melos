@@ -45,7 +45,7 @@ A post may be saved while it is too long, up to 10,000 characters, so nobody los
 | Stopping a worker                       | 1 minute to finish                                          |
 | One call to a model, for a draft        | 2 minutes, 5 minutes                                        |
 | Looking things up for one reply         | 2 minutes. Then it must answer                              |
-| One tool                                | 30 seconds                                                  |
+| One tool, a web search                  | 30 seconds, 60 seconds                                      |
 | The words so far of a reply             | 10 minutes, in Redis                                        |
 
 ## Amounts
@@ -63,6 +63,8 @@ A post may be saved while it is too long, up to 10,000 characters, so nobody los
 | Answer of one tool                                                  | A tenth of what the model can read, 12,000 tokens at most             |
 | One older message found by `look_up`                                | 1,000 characters                                                      |
 | Open comments the agent sees                                        | 20                                                                    |
+| Links in one web search                                             | 5                                                                     |
+| Searches and pages in one of them, with Claude                      | 4 of each                                                             |
 | Messages it sends without being asked                               | 1 a day                                                               |
 | Tries of a failing job, in `now`                                    | 5, 2                                                                  |
 | Sign-in links for one address                                       | 5 an hour                                                             |

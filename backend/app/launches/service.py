@@ -12,8 +12,8 @@ from app.jobs.models import Job
 from app.launches import repository as launches_repo
 from app.launches.models import Launch
 from app.paging import check_cursor, cut_page
-from app.posts import service_launches as launch_posts
-from app.posts.service import PostRow
+from app.posts.service import launches as launch_posts
+from app.posts.service.posts import PostRow
 from app.users import service as users
 from app.users.models import User
 

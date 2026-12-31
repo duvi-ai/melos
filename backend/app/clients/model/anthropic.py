@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Any
 
 import anthropic
 from langchain_anthropic import ChatAnthropic
@@ -12,6 +13,17 @@ from app.config import get_settings
 CACHE_MARK = {"cache_control": {"type": "ephemeral"}}
 WITH_ROUNDS = {Purpose.CHAT, Purpose.DRAFT}
 NO_TOOL_NOW = {"type": "none"}
+MOST_PAGES = 4
+SEARCH: dict[str, Any] = {
+    "type": "web_search_20250305",
+    "name": "web_search",
+    "max_uses": MOST_PAGES,
+}
+READ_PAGES: dict[str, Any] = {
+    "type": "web_fetch_20250910",
+    "name": "web_fetch",
+    "max_uses": MOST_PAGES,
+}
 
 
 @lru_cache
@@ -31,6 +43,10 @@ def connect(name: str, purpose: Purpose) -> BaseChatModel:
     if limits.thinking in (model.profile or {}).get("reasoning_effort_levels", []):
         model.reasoning_effort = limits.thinking
     return model
+
+
+def list_web_tools(_: str, *, may_search: bool) -> list[dict[str, Any]]:
+    return [SEARCH, READ_PAGES] if may_search else [READ_PAGES]
 
 
 def read_error(error: Exception) -> Exception | None:

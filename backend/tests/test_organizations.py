@@ -13,7 +13,7 @@ from app.main import app
 from app.oauth.models import Connection
 from app.organizations import repository as orgs_repo
 from app.organizations.models import Invite, Membership, Organization, Role, Team
-from app.posts import service as posts
+from app.posts.service import posts
 from app.search import service as search
 from app.updates import service as updates
 from app.updates import service_search as ranked

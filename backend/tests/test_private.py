@@ -6,14 +6,16 @@ from fastapi.routing import APIRoute, iter_route_contexts
 from httpx import AsyncClient
 from sqlalchemy import func, select
 
-from app.agent import context
-from app.agent.tools import Work
-from app.agent.tools.look_up import LOOK_UP, LookUp
+from app.agent.page import context
+from app.agent.runs import mentions
+from app.agent.tools import Unheard, Work, use
+from app.agent.tools.reading.look_up import LOOK_UP, LookUp
 from app.auth import service as auth
-from app.chat import service as chat
 from app.chat.models import AgentAction, Message
-from app.chat.schemas import Call, Step
-from app.chat.service_writing import Writing
+from app.chat.schemas import Call, Source, Step
+from app.chat.service import chat
+from app.chat.service.writing import Writing
+from app.clients.model import ToolCall
 from app.database import transaction
 from app.main import app
 from app.notes import service as notes
@@ -26,6 +28,13 @@ from app.users import service as users
 
 THEIR_WORDS = "zebra-in-the-basement"
 PRIVATE = ("notes", "voice-samples")
+FOUND = Call(
+    name="search_web",
+    arguments={},
+    result=THEIR_WORDS,
+    sources=[Source(url="https://example.com/a", title=THEIR_WORDS)],
+    suggestions=f"<p>{THEIR_WORDS}</p>",
+)
 REPLY = f"I kept {THEIR_WORDS} in mind"
 
 
@@ -62,7 +71,7 @@ async def _chat(
             *owner,
             answers=[message_id],
             text=REPLY,
-            steps=[Step(text="", calls=[Call(name="look_up", arguments={}, result=THEIR_WORDS)])],
+            steps=[Step(text="", calls=[FOUND])],
             run=f"{message_id}:",
         )
         await orgs.save_chat_summary(
@@ -151,6 +160,8 @@ async def test_nobody_else_reaches_notes_voice_samples_or_chat(client: AsyncClie
     assert said[0]["actions"][0]["after"] == {"text": THEIR_WORDS}
     assert said[1]["reply_id"] == said[0]["id"]
     assert "steps" not in said[0]
+    assert said[0]["sources"] == [{"url": "https://example.com/a", "title": THEIR_WORDS}]
+    assert said[0]["suggestions"] == [FOUND.suggestions]
     now = (await client.get(f"{path}/writing", headers=person)).json()["data"]["writing"]
     assert now["text"] == THEIR_WORDS
 
@@ -186,7 +197,7 @@ async def test_the_agent_finds_only_the_chat_of_the_person_it_works_for(
 
     async def look(user_id: UUID, **given: str) -> str:
         work = Work(UUID(organization_id), user_id, uuid4())
-        return await LOOK_UP.run(work, LookUp.model_validate({"what": "chat", **given}))
+        return str(await LOOK_UP.run(work, LookUp.model_validate({"what": "chat", **given})))
 
     for _, user in members:
         asks = [
@@ -198,6 +209,19 @@ async def test_the_agent_finds_only_the_chat_of_the_person_it_works_for(
         for given in asks:
             found = await look(user.id, **given)
             assert (THEIR_WORDS in found) is (user.id == person_id)
+        for what in ("samples", "people", "launches"):
+            is_theirs = what == "samples" and user.id == person_id
+            found = await look(user.id, what=what, person=theirs.email)
+            assert (THEIR_WORDS in found) is is_theirs
+
+
+async def test_nothing_private_goes_into_an_answer_everyone_reads(client: AsyncClient) -> None:
+    organization_id, person_id, _, _, _ = await _organization_with_private_things(client)
+    work = Work(UUID(organization_id), person_id, uuid4())
+    for what in ("chat", "samples"):
+        call = ToolCall("1", LOOK_UP.name, {"what": what})
+        told = await use(mentions.TOOLS, work, call, Unheard(), [], most_bytes=4000)
+        assert THEIR_WORDS not in told.text
 
 
 async def test_the_agent_sees_only_what_is_theirs(client: AsyncClient) -> None:

@@ -47,7 +47,7 @@ function useMessagesState(organizationId: string, first: MessagePage) {
     path: (next) => messagePagePath(organizationId, next),
     fallbackError: 'Unable to load older messages. Try again.',
   });
-  const { writing, load: loadWriting } = useWriting(organizationId);
+  const { writing, written, load: loadWriting } = useWriting(organizationId);
   const retrier = useRequest();
   const undoer = useRequest();
   const [undoOf, setUndoOf] = useState<string | null>(null);
@@ -153,6 +153,7 @@ function useMessagesState(organizationId: string, first: MessagePage) {
     error,
     loadMore,
     writing: isWriting ? writing : null,
+    written,
     waitsFor: waits ? asked : undefined,
     heard: answered?.id === answeredBefore ? undefined : answered,
     hasNew: hasNew && !open,

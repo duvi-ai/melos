@@ -38,7 +38,13 @@ Open the draft in **Write**, press **Edit text**, and change whatever doesn't so
 
 You can also ask for changes in the chat, for example "make it shorter and leave out the last line". The agent changes only that part, and there is an **Undo** under its reply.
 
-Sometimes you find a question instead of a draft. The agent was missing a fact and didn't want to make one up. Answer it, and it carries on.
+Often there is one question under the draft. It asks for the detail that would make this post better, such as who noticed the problem first. Answer it and the agent writes the post again with it, or leave it and post as it is. When the agent has nothing to tell without a fact, you find only the question.
+
+## Ask for anything else
+
+Your agent can do nearly everything you can do in Melos. Ask in the chat to change your profile, plan a post for Tuesday, reply to a comment, or mark a post as published. Each change shows as a card under the reply, most of them with **Undo**.
+
+You can also give it a link or ask about something outside your company, such as what a competitor charges. It shows which pages the answer is from. In a comment, `@melos` reads the links you give it, but doesn't search. With a few AI providers it can't read the web at all, and then it tells you.
 
 ## Publish it
 

@@ -29,6 +29,7 @@ ActionKind = Literal[
     "post_planned",
     "post_moved",
     "launch_added",
+    "changed",
 ]
 
 _SEARCH_EXPR = "to_tsvector('simple', text) || to_tsvector('english', text)"
@@ -105,7 +106,7 @@ class AgentAction(Timestamped, Base):
         link_in_organization("agent_actions", "message_id", "messages", ondelete="SET NULL"),
         CheckConstraint(
             "kind IN ('note_added', 'note_changed', 'note_forgotten', 'post_written', "
-            "'post_changed', 'post_planned', 'post_moved', 'launch_added')",
+            "'post_changed', 'post_planned', 'post_moved', 'launch_added', 'changed')",
             name="ck_agent_actions_kind",
         ),
         UniqueConstraint("key", name="uq_agent_actions_key"),

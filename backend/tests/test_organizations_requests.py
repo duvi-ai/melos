@@ -4,9 +4,9 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
 
-from app.agent import mentions
+from app.agent.runs import mentions
 from app.agent.tools import Work
-from app.agent.tools.edit import EDIT, Edit
+from app.agent.tools.posts.edit import EDIT, Edit
 from app.auth import service as auth
 from app.comments import service_requests as requests
 from app.comments.service_requests import MENTION
@@ -156,7 +156,7 @@ async def test_a_request_that_was_cut_off_keeps_its_change_and_its_undo(
             "summary": "Made the first line shorter",
         }
     )
-    assert (await EDIT.run(work, given)).startswith("Changed")
+    assert str(await EDIT.run(work, given)).startswith("Changed")
     for _ in range(2):
         async with transaction() as session:
             await mentions.give_up(session, work, UUID(comment_id))

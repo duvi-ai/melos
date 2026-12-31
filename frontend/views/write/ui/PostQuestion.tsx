@@ -9,10 +9,12 @@ import styles from './write.module.css';
 
 export function PostQuestion({
   question,
+  isNeeded,
   pending,
   onAnswer,
 }: {
   question: string;
+  isNeeded: boolean;
   pending: boolean;
   onAnswer: (text: string) => void;
 }) {
@@ -26,7 +28,9 @@ export function PostQuestion({
 
   return (
     <form className={styles.asked} onSubmit={onSubmit}>
-      <p className={styles.askedFirst}>One question first</p>
+      <p className={styles.askedWhy} data-needed={isNeeded || undefined}>
+        {isNeeded ? 'One question first' : 'One question to make it better'}
+      </p>
       <p>{question}</p>
       <div className={styles.answer}>
         <Input

@@ -23,7 +23,7 @@ The provider charges you for what the agents write and read. You can see and lim
 ## 1. Get the release
 
 ```bash
-git clone --branch v0.1.9 https://github.com/duvi-ai/melos.git
+git clone --branch v0.1.10 https://github.com/duvi-ai/melos.git
 cd melos
 cp .env.example .env
 ```
@@ -34,14 +34,14 @@ Everything you can configure lives in this one file, and a comment above each li
 
 | Name                               | What to put                                                 |
 | ---------------------------------- | ----------------------------------------------------------- |
-| `MELOS_VERSION`                    | `0.1.9`                                                     |
+| `MELOS_VERSION`                    | `0.1.10`                                                    |
 | `PUBLIC_URL`                       | `https://melos.example.com`, without a slash at the end     |
 | `SECRET_KEY`, `POSTGRES_PASSWORD`  | Run `openssl rand -hex 32` once for each                    |
 | `SMTP_HOST` and the lines below it | From your email provider                                    |
 | `OWNER_EMAIL`                      | Your own address. On a new server only this one can sign in |
 | `MODEL`, `MODEL_API_KEY`           | Such as `openai:gpt-6-luna` and its key                     |
 
-We have run Melos with OpenAI, Google, Vertex AI and Ollama. Anthropic and OpenRouter are supported, but [not yet tried with a real key](https://github.com/duvi-ai/melos/issues/104).
+We have run Melos with OpenAI, Google, Vertex AI and Ollama. Anthropic and OpenRouter are supported, but [not yet tried with a real key](https://github.com/duvi-ai/melos/issues/104). The agent can also [read the web](/architecture/agent#reading-the-web) with OpenAI, Gemini and Anthropic, through their own search, which they bill with the rest.
 
 You can leave out the model for now if you just want to look around. Everything works without it except the agent. The remaining settings are described in [Settings](/reference/settings).
 
@@ -141,11 +141,11 @@ Try this once before you need it.
 
 ## Update
 
-Read the [changelog](https://github.com/duvi-ai/melos/blob/main/CHANGELOG.md) and make a backup before you begin. Then fetch the new release, writing its version in place of `0.1.9`:
+Read the [changelog](https://github.com/duvi-ai/melos/blob/main/CHANGELOG.md) and make a backup before you begin. Then fetch the new release, writing its version in place of `0.1.10`:
 
 ```bash
 git fetch --tags
-git checkout v0.1.9
+git checkout v0.1.10
 ```
 
 Change `MELOS_VERSION` in `.env` to the same version, and start it:

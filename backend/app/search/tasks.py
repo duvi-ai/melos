@@ -1,9 +1,9 @@
 from uuid import UUID
 
-from app.chat.service import EMBED_KIND as EMBED_MESSAGE_KIND
+from app.chat.service.chat import EMBED_KIND as EMBED_MESSAGE_KIND
 from app.jobs.models import Job
 from app.jobs.registry import Lane, handles
-from app.posts.service_versions import EMBED_KIND as EMBED_POST_KIND
+from app.posts.service.versions import EMBED_KIND as EMBED_POST_KIND
 from app.search import service as search
 from app.updates.service import EMBED_KIND as EMBED_UPDATE_KIND
 

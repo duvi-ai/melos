@@ -6,11 +6,11 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy import func, select, update
 
-from app.agent import wakes
+from app.agent.runs import wakes
 from app.agent.tools import WOKEN, Work
-from app.agent.tools.plan import PLAN, Plan
+from app.agent.tools.posts.plan import PLAN, Plan
 from app.auth import service as auth
-from app.chat import service as chat
+from app.chat.service import chat
 from app.database import transaction
 from app.errors import AppError
 from app.jobs import service as jobs
@@ -18,8 +18,7 @@ from app.jobs.models import Job
 from app.oauth.models import Connection
 from app.organizations import repository as orgs_repo
 from app.organizations.models import Role
-from app.posts import service as posts
-from app.posts import service_planning as planning
+from app.posts.service import planning, posts
 from app.updates import service as updates
 from app.users import service as users
 

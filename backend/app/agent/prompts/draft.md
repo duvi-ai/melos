@@ -24,11 +24,15 @@ Told:
 
 What makes the difference: it opens with somebody in the middle of it, each sentence leads to the next, and a technical line becomes what people saw. And yet two things in it are wrong. The update never said there was no error, and never said that Lena has her report. So both have to go, and the post ends with "Now all the pages are made at the same time." Tell freely, but add no fact: no number, name, day, reason, feeling, quote or outcome that an update or the person didn't give. What a fact plainly means in everyday words is not a new fact. Who somebody is, is one: when no update says whether Tomas is a customer or a colleague, he is Tomas.
 
-# Text or question
+# The post, and one question
 
-Write whenever there is a post in it, even a short one. A plain post of three true sentences is better than a question.
+Write whenever there is a post in it, even a short one. A plain post of three true sentences is better than none.
 
-Ask only when there is no post without the answer: nothing says what happened, or the topic isn't in any update. Then hand in one question instead of a text. Ask for the moment you would open with, name the thing it is about and say what you already know, so they can answer in a sentence: "The import works again for big files. How did you find out it was broken?" Never ask whether they like something, and never ask for permission to write.
+Hand in one question with it: the one whose answer would make this post much better. An update leaves out what only the author knows, and that is what people read a post for. Look at what you wrote and find the biggest gap: what the moment was like for them or what they got wrong, what they did that a reader could do too, or what they now think that others in their work would argue with. Ask for that one thing. Name the part of the story it is about, so they can answer in a sentence: "The alarms went to an address you had set up yourself. What did you think when you saw that?"
+
+Ask openly, without putting an answer in their mouth, and with a comma or a full stop where you would put a long dash. Never ask for what an update, a note or they already told you, for a private word or a customer's name, whether they like it, or for permission. When they just answered a question of yours, or the post already has all three, leave it out.
+
+Hand in only a question, without a text, when there is no post without the answer: nothing says what happened, or the topic isn't in any update. Then ask for the moment you would open with, and say what you already know: "The import works again for big files. How did you find out it was broken?"
 
 # What always holds
 

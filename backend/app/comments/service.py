@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
-from app.chat import service_actions as actions
 from app.chat.models import AgentAction
+from app.chat.service import actions
 from app.comments import repository as comments_repo
 from app.comments import service_requests as requests
 from app.comments.models import Comment, ReactionKind
@@ -14,8 +14,7 @@ from app.database import AsyncSession
 from app.errors import AppError
 from app.events import service as events
 from app.paging import check_cursor, cut_page
-from app.posts import service as posts
-from app.posts import service_versions as versions
+from app.posts.service import posts, versions
 from app.users.models import User
 
 MOST_REPLIES = 100

@@ -7,9 +7,6 @@ from fastapi import APIRouter, Query, Response
 from app.database import Session
 from app.features.schemas import FeatureNameOut
 from app.organizations.dependencies import CurrentMember
-from app.posts import service as posts
-from app.posts import service_drafts as drafts
-from app.posts import service_versions as versions
 from app.posts.schemas import (
     AnswerIn,
     HistoryEntryOut,
@@ -24,6 +21,7 @@ from app.posts.schemas import (
     PostUpdateOut,
     VersionOut,
 )
+from app.posts.service import drafts, posts, versions
 from app.schemas import Data, Day
 from app.search import service as search
 from app.search.dependencies import CurrentQuestion

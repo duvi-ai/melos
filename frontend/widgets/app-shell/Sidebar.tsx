@@ -2,8 +2,10 @@
 
 import { X } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 
+import { useSignal } from '@/features/live-updates';
 import { Avatar } from '@/shared/ui/data/Avatar';
 import styles from './AppShell.module.css';
 import { Bell } from './Bell';
@@ -25,6 +27,9 @@ export function Sidebar({
 }) {
   const panelRef = useRef<HTMLElement>(null);
   const { collapsed, openMobile, setOpenMobile } = useSidebar();
+  const router = useRouter();
+  useSignal('profile', () => router.refresh());
+  useSignal('organization', () => router.refresh());
 
   useEffect(() => {
     if (!openMobile) return;

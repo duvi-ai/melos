@@ -11,9 +11,7 @@ from app.jobs.models import Job
 from app.launches import service_parts
 from app.organizations import repository as orgs_repo
 from app.organizations.models import Role
-from app.posts import service as posts
-from app.posts import service_drafts as drafts
-from app.posts import service_planning as planning
+from app.posts.service import drafts, planning, posts
 from app.users import service as users
 
 type Headers = dict[str, str]
@@ -355,6 +353,7 @@ async def test_a_draft_names_a_part_without_a_topic(client: AsyncClient) -> None
                 update_ids=[],
                 based_on=None if opened.version is None else drafts.versions.see(opened.version),
                 question=None,
+                needs_answer=False,
             )
     [row] = (await client.get(launch, headers=owner)).json()["data"]["posts"]
     assert row["topic"] == "What the caller hears"

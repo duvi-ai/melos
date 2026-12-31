@@ -6,7 +6,7 @@ from httpx import AsyncClient
 from sqlalchemy import update
 
 from app.agent.tools import Unheard, Work, use
-from app.agent.tools.add_launch import ADD_LAUNCH
+from app.agent.tools.launches.add_launch import ADD_LAUNCH
 from app.auth import service as auth
 from app.clients.model import ToolCall
 from app.database import transaction
@@ -59,7 +59,7 @@ async def _launch(client: AsyncClient, path: str, headers: Headers) -> dict[str,
 
 async def _ask(work: Work) -> str:
     call = ToolCall("1", ADD_LAUNCH.name, LAUNCH)
-    return await use([ADD_LAUNCH], work, call, Unheard(), most_bytes=2000)
+    return (await use([ADD_LAUNCH], work, call, Unheard(), [], most_bytes=2000)).text
 
 
 async def _hold_plan(launch_id: str) -> Job:

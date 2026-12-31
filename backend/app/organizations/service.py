@@ -12,9 +12,16 @@ from app.jobs import service as jobs
 from app.organizations import repository as orgs_repo
 from app.organizations.models import ROLE_ORDER, Membership, Organization, Role, Team
 from app.paging import check_cursor, cut_page
-from app.posts import service as posts
+from app.posts.service import posts
 from app.users import service as users
 from app.users.models import User
+
+ROLE_NAMES = {
+    Role.MEMBER: "a member",
+    Role.LEAD: "a team lead, an admin or the owner",
+    Role.ADMIN: "an admin or the owner",
+    Role.OWNER: "the owner",
+}
 
 
 def has_role(member: Membership, least: Role) -> bool:
@@ -53,6 +60,15 @@ async def get_member(
     if membership is None:
         raise AppError("ORGANIZATION_NOT_FOUND", "Organization not found", 404)
     return membership
+
+
+async def require_role(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, least: Role
+) -> Membership:
+    member = await get_member(session, organization_id, user_id)
+    if not has_role(member, least):
+        raise AppError("FORBIDDEN", f"Only {ROLE_NAMES[least]} can do this", 403)
+    return member
 
 
 async def lock_member(session: AsyncSession, organization_id: UUID, user_id: UUID) -> None:

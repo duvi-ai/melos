@@ -57,16 +57,29 @@ Each line has the day, person, feature, headline and detail. Read only.
 
 ## For Melos's agent
 
-| Tool         | Input                                                                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `look_up`    | `what`: `updates`, `posts` or `chat`. Optional: `query`, `person`, `feature`, `since`, `until`, `state`, and `post_id` to read one post whole |
-| `open_skill` | `name`: `planning`, `writing`, `editing` or `launches`                                                                                        |
-| `remember`   | `note`, or `note_id` with a new `note`, or `note_id` with `forget`                                                                            |
-| `write`      | A new post: `topic` and `update_ids`. Or an old one: `post_id`. Optional: `request`, what the person wants from it                            |
-| `edit`       | `post_id`, `changes`: up to 10 of `find` and `replace`, and `summary`: what it did, in a few words, for History and the chat                  |
-| `plan`       | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`. No `reason` when the person chose the day |
-| `add_launch` | `name`, `day` and `facts`. Only for a lead, an admin or the owner                                                                             |
+| Tool                  | Input                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `look_up`             | `what`: `updates`, `posts`, `chat`, `launches`, `people` or `samples`. Optional: `query`, `person`, `feature`, `since`, `until`, `state`, and `post_id` to read one post whole |
+| `search_web`          | `question`, and up to 5 `links`. Only where [the provider can](/architecture/agent#reading-the-web)                                                                            |
+| `read_pages`          | `question` and up to 5 `links`. Only in a comment                                                                                                                              |
+| `open_skill`          | `name`: `planning`, `writing`, `editing` or `launches`                                                                                                                         |
+| `write`               | A new post: `topic` and `update_ids`. Or an old one: `post_id`. Optional: `request`, what the person wants from it                                                             |
+| `edit`                | `post_id`, `changes`: up to 10 of `find` and `replace`, and `summary`: what it did, in a few words, for History and the chat                                                   |
+| `plan`                | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`. No `reason` when the person chose the day                                  |
+| `update_post`         | `post_id` and one of `topic`, `posted` and `deleted`                                                                                                                           |
+| `comment`             | `do`: `add`, `reply`, `change`, `delete`, `done` or `reopen`, `post_id`, and then `comment_id` or `text`                                                                       |
+| `add_launch`          | `name`, `day` and `facts`                                                                                                                                                      |
+| `update_launch`       | `launch_id`, and what changes of `name`, `day` and `facts`. Or `delete`, or `plan_again`                                                                                       |
+| `update_launch_part`  | `launch_id`, `person`, and `do`: `add`, `leave_out`, or `change` with a `topic` or a `day`                                                                                     |
+| `remember`            | `note`, or `note_id` with a new `note`, or `note_id` with `forget`                                                                                                             |
+| `update_profile`      | Any of `name`, `time_zone`, `job_title`, `about`, `banned_words` and `writes_posts`. Or `add_sample`, or `delete_sample_id`                                                    |
+| `delete_update`       | `update_id`, one the person sent                                                                                                                                               |
+| `update_organization` | Any of `name`, `time_zone`, `writing_rules` and `private_words`                                                                                                                |
+| `update_member`       | `person`, and any of `role`, `team` and `job_title`                                                                                                                            |
+| `update_team`         | A new one: `name`. Or `team` with a new `name`, or with `delete`                                                                                                               |
 
-`chat` searches only the person's own. Their notes are always in front of the agent, so there is nothing to look up. `look_up` explains an empty result: which limits were on, and what to try next.
+Who may use one is the same as on the page: launches are for a lead, an admin or the owner, and the last three for an admin or the owner.
 
-The draft run has `look_up` and `save_draft`, with either `text` and `update_ids`, or `question`. It takes a `topic` too, which is used only when the post has none. A [wake](/architecture/agent#what-wakes-it) has `look_up`, `plan` and `finish`, with an optional `message`. A [request in a comment](/architecture/agent#a-request-in-a-comment) has all but `open_skill` and `add_launch`, and `answer`: `text`, optional `is_question`, and `others`, one `text` for each other `comment_id` it dealt with.
+`chat` and `samples` are only the person's own. Their notes are always in front of the agent, so there is nothing to look up. `look_up` explains an empty result: which limits were on, and what to try next.
+
+The draft run has `look_up` and `save_draft`, with `text` and `update_ids`, a `question`, or both. It takes a `topic` too, which is used only when the post has none. A [wake](/architecture/agent#what-wakes-it) has `look_up`, `plan` and `finish`, with an optional `message`. A [request in a comment](/architecture/agent#a-request-in-a-comment) has `look_up`, `read_pages`, `remember`, `plan`, `write` and `edit`, and `answer`: `text`, optional `is_question`, and `others`, one `text` for each other `comment_id` it dealt with.

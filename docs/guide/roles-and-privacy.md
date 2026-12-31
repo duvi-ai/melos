@@ -16,6 +16,8 @@ Most of Melos is open to everyone in your organization, so that people know what
 
 Admins can't see your chat, notes or writing samples in Melos. Two others handle them, though. Whoever runs the server can read its database, and the AI provider receives what your agent needs in order to answer you.
 
+When your agent looks something up on the web, it writes a question for the AI provider's own search. Your chat isn't sent along, and your agent is told to leave notes, plans and private words out of the question.
+
 Nothing is shared between two organizations on the same server.
 
 ## Roles
@@ -30,6 +32,8 @@ Everyone writes their own posts, and nobody can change the text of someone else'
 | Owner     | Manage admins and owners, delete the organization                  |
 
 An organization always has at least one owner, and nobody can change their own role.
+
+Your agent has your role. It can change what you can change, and nothing more. Inviting and removing people, connecting a coding agent and deleting the organization it leaves to you.
 
 ## When someone leaves
 

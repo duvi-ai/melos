@@ -98,6 +98,8 @@ The draft check uses plain cosine on the whole text of posts from the last 30 da
 
 At 0.85, seven of the eight are found and nothing else is. The posts were made up, so look again once there are real ones. With another model this check is off, because its numbers mean something else.
 
+**It asks, and never blocks.** Two parts of one launch, written for two people from different updates, came out at 0.85 and 0.89 later, although they told different stories. So a post over the limit is written once more, and then stays ready with a question beside it.
+
 ## Things that bite
 
 - **Two updates with a new feature's name at the same moment** must give one feature. `ON CONFLICT DO UPDATE SET updated_at` does it in one statement: it keeps the first name, and moves the feature to the top of the list.

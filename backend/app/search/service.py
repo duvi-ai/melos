@@ -7,19 +7,19 @@ from datetime import timedelta
 from typing import Protocol
 from uuid import UUID
 
-from app.chat import service as chat
-from app.chat import service_search as ranked_messages
 from app.chat.models import Message
-from app.chat.service import MessageFilters
+from app.chat.service import chat
+from app.chat.service import search as ranked_messages
+from app.chat.service.chat import MessageFilters
 from app.clients import embeddings
 from app.clients.embeddings import Vector
 from app.config import DEFAULT_EMBEDDING_MODEL, get_settings
 from app.database import AsyncSession, transaction
 from app.errors import AppError
 from app.jobs.errors import Blocked, Outside, TryLater
-from app.posts import service as posts
-from app.posts import service_search as ranked_posts
-from app.posts.service import PostFilters, PostRow
+from app.posts.service import posts
+from app.posts.service import search as ranked_posts
+from app.posts.service.posts import PostFilters, PostRow
 from app.search import repository as search_repo
 from app.updates import service as updates
 from app.updates import service_search as ranked_updates

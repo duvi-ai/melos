@@ -9,10 +9,17 @@ from app.schemas import Body, Out
 MAX_MESSAGE_LENGTH = 4000
 
 
+class Source(BaseModel):
+    url: str
+    title: str
+
+
 class Call(BaseModel):
     name: str
     arguments: dict[str, Any]
     result: str
+    sources: list[Source] = []
+    suggestions: str = ""
 
 
 class Step(BaseModel):
@@ -37,6 +44,7 @@ class ActionOut(Out):
         "post_planned",
         "post_moved",
         "launch_added",
+        "changed",
     ]
     target_id: UUID
     before: dict[str, Any] | None
@@ -51,6 +59,8 @@ class MessageOut(Out):
     reply_id: UUID | None
     failed: bool
     actions: list[ActionOut]
+    sources: list[Source]
+    suggestions: list[str]
     created_at: datetime
 
 
@@ -61,11 +71,18 @@ class MessageListOut(Out):
     next_offset_id: UUID | None
 
 
+class Thinking(BaseModel):
+    kind: Literal["thought", "step"]
+    text: str
+
+
 class WritingOut(Out):
     message_id: UUID
     number: int
     doing: str | None
     text: str
+    thinking: list[Thinking]
+    seconds: int
 
 
 class WritingNowOut(Out):

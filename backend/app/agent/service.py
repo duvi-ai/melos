@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from app.agent import repository as agent_repo
 from app.clients import model
-from app.clients.model import Message, Purpose, Reply, Tool, Usage
+from app.clients.model import Found, Message, Purpose, Reply, Thought, Tool, Usage
 from app.config import get_settings
 from app.database import AsyncSession, transaction
 from app.jobs.errors import Blocked, Outside, TryLater
@@ -74,7 +74,7 @@ async def stream(
     tools: list[Tool],
     *,
     may_use_tools: bool = True,
-) -> AsyncGenerator[str | Reply]:
+) -> AsyncGenerator[str | Thought | Reply]:
     async with (
         _record(caller, purpose) as call,
         aclosing(model.stream(purpose, messages, tools, may_use_tools=may_use_tools)) as parts,
@@ -83,6 +83,13 @@ async def stream(
             if isinstance(part, Reply):
                 call.usage = part.usage
             yield part
+
+
+async def search(caller: Caller, messages: list[Message], *, may_search: bool) -> Found:
+    async with _record(caller, Purpose.SEARCH) as call:
+        found = await model.search(messages, may_search=may_search)
+        call.usage = found.usage
+        return found
 
 
 async def answer[T: BaseModel](

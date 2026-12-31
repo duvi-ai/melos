@@ -3,9 +3,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, Response
 
-from app.chat import service as chat
-from app.chat import service_actions as actions
-from app.chat import service_writing as writing
 from app.chat.schemas import (
     ActionOut,
     MessageIn,
@@ -14,6 +11,7 @@ from app.chat.schemas import (
     WritingNowOut,
     WritingOut,
 )
+from app.chat.service import actions, chat, writing
 from app.database import Session
 from app.organizations import service as orgs
 from app.organizations.dependencies import CurrentMember
@@ -31,6 +29,8 @@ def _message(said: chat.Said) -> MessageOut:
         reply_id=message.reply_id,
         failed=said.failed,
         actions=[ActionOut.model_validate(action) for action in said.actions],
+        sources=said.sources,
+        suggestions=said.suggestions,
         created_at=message.created_at,
     )
 

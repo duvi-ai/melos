@@ -4,8 +4,8 @@ from httpx import AsyncClient
 
 from app.auth import service as auth
 from app.database import transaction
-from app.posts import service as posts
-from app.posts import service_search as ranked
+from app.posts.service import posts
+from app.posts.service import search as ranked
 from app.search import service as search
 from app.users import service as users
 

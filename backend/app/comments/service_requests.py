@@ -7,7 +7,7 @@ from app.comments.models import Comment, RequestState
 from app.database import AsyncSession
 from app.events import service as events
 from app.jobs import service as jobs
-from app.posts import service as posts
+from app.posts.service import posts
 
 ASK_KIND = "agent.comment"
 OPEN = {"seen", "working"}
