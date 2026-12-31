@@ -1,3 +1,7 @@
+---
+description: 'Rules for models, queries, transactions and migrations in Melos.'
+---
+
 # Data
 
 PostgreSQL 18 with pgvector, async SQLAlchemy 2 and Alembic. The tables are in [Data Model](/architecture/data-model).

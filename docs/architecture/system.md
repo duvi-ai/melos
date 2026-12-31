@@ -1,3 +1,7 @@
+---
+description: 'The containers Melos runs, how a request travels, and what happens when one breaks.'
+---
+
 # What Runs
 
 Six containers. The API, the worker and MCP are the same code and the same image.
@@ -15,8 +19,6 @@ flowchart TD
     W -->|signals only| R
     W --> AI[AI provider]
     W --> SMTP[Email server]
-    API --> S[(Files: a folder or S3)]
-    W --> S
 ```
 
 | Container  | Does                                                            | Reachable from the internet              |

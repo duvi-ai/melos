@@ -1,3 +1,7 @@
+---
+description: 'Why Melos is built the way it is: each decision, its sources, and what was turned down.'
+---
+
 # Decisions
 
 What we chose, what it was based on, and what we turned down. Sources were read in December 2026. To change one, open an issue with new evidence.
@@ -56,7 +60,7 @@ The two studies of posts come from companies that sell help with LinkedIn, and a
 | Which sounds like a person?           | 119 | 25    |
 | Claims that no update supports, found | 21  | 176   |
 
-The judges were models, and a model isn't a reader. Whether people agree is checked with real people in [task 19](/build/19-drafting).
+The judges were models, and a model isn't a reader. Whether people agree is checked with real people in [two weeks of real use](https://github.com/duvi-ai/melos/issues/102).
 
 ### How much of the chat a model reads
 

@@ -1,35 +1,31 @@
+---
+description: 'Every limit in Melos: text, time and amounts.'
+---
+
 # Limits
 
 Every number in one place. In code, each is a constant with a name, next to what uses it. The ones without a source are our choice. Changing one is a small pull request.
 
 ## Text
 
-| What                                                         | Most                                                                                        |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Post                                                         | 3,000 characters, [LinkedIn's limit](https://www.linkedin.com/help/linkedin/answer/a528176) |
-| Update: headline, detail                                     | 160, 600                                                                                    |
-| Feature's name                                               | 60                                                                                          |
-| Topic, angle, reason for a day                               | 80, 200, 200                                                                                |
-| Comment, quoted words                                        | 400, 160                                                                                    |
-| Note                                                         | 280                                                                                         |
-| Chat message                                                 | 4,000                                                                                       |
-| Voice sample                                                 | 3,000 each, 5 in total                                                                      |
-| About you                                                    | 1,000                                                                                       |
-| Writing rules, facts of a launch                             | 2,000, 4,000                                                                                |
-| Names of people, organizations, teams, connections, launches | 80                                                                                          |
-| Banned words, private words                                  | 100 each, 60 characters a word                                                              |
+| What                                               | Most                                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Post                                               | 3,000 characters, [LinkedIn's limit](https://www.linkedin.com/help/linkedin/answer/a528176) |
+| Update: headline, detail                           | 160, 600                                                                                    |
+| Feature's name                                     | 60                                                                                          |
+| Topic, angle, reason for a day                     | 80, 200, 200                                                                                |
+| Comment, quoted words                              | 400, 160                                                                                    |
+| Note                                               | 280                                                                                         |
+| Chat message                                       | 4,000                                                                                       |
+| Voice sample                                       | 3,000 each, 5 in total                                                                      |
+| About you                                          | 1,000                                                                                       |
+| Writing rules                                      | 2,000                                                                                       |
+| Names of people, organizations, teams, connections | 80                                                                                          |
+| Banned words, private words                        | 100 each, 60 characters a word                                                              |
 
 A post may be saved while it is too long, up to 10,000 characters, so nobody loses text. It can't be marked as posted.
 
 **How a post is counted.** LinkedIn doesn't say what one character is, and [Buffer](https://developers.buffer.com/guides/character-limits.md) and [others](https://contentin.io/blog/linkedin-post-character-limit/) disagree. We count UTF-16 units, like JavaScript's `length`, so most emoji are 2. That is the stricter way: what fits here fits either way. Nobody has tried it in LinkedIn's own box yet.
-
-## Files
-
-| What        | Most                                    |
-| ----------- | --------------------------------------- |
-| In one post | 20 images, or one video, or one graphic |
-| Image       | 10 MB. PNG, JPEG, WebP                  |
-| Video       | 200 MB. MP4                             |
 
 ## Time
 
@@ -71,7 +67,6 @@ A post may be saved while it is too long, up to 10,000 characters, so nobody los
 | Sign-in links for one address                                       | 5 an hour                                                             |
 | Replies under one comment                                           | 100                                                                   |
 | Notes of one person, because the agent reads all of them every time | 100                                                                   |
-| People in one launch                                                | 8                                                                     |
 | What a model may write in one call, for a draft                     | 8,000 tokens, 16,000, thinking included                               |
 | What a model in Ollama gets to read and write                       | 32,768 tokens, or less if it can't. `MODEL_CONTEXT_TOKENS` changes it |
 | How long Ollama gets to describe a model                            | 10 seconds                                                            |

@@ -1,3 +1,7 @@
+---
+description: 'Rules for prompts, tools and model calls in Melos, and which AI providers were tried.'
+---
+
 # AI
 
 Rules for everything that talks to a model. How the agent works is in [The Agent](/architecture/agent).
@@ -59,3 +63,49 @@ Never use a real customer's text for this in a public pull request.
 
 - Pass the model as little as it needs. More text costs more and is [read less well](https://www.trychroma.com/research/context-rot).
 - Code decides whether there is anything to do before a model is called. The morning check calls none on a good day.
+
+## Which error means what
+
+| What happened                                                         | We raise                                                     |
+| --------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 429, asked too often                                                  | `TryLater`, with the wait the provider names                 |
+| 408, 5xx, no connection, a reply that broke off, or no answer in time | `Outside`                                                    |
+| 401, 403, 404, 402, an empty account                                  | `Blocked`, with what an admin must do                        |
+| The model refused                                                     | `Refused`, which the caller shows to the person              |
+| It reached its length limit                                           | `CutOff`. Never save what came so far as if it were finished |
+| It answered with nothing, or in the wrong form twice                  | `Unfit`                                                      |
+| 400, too long                                                         | Nothing special. It is our bug                               |
+
+## Things that bite
+
+- **LangChain tries again by itself** unless `max_retries=0`. For OpenRouter that isn't enough: its own package then tries for up to an hour. It needs `retries` set to none.
+- **The packages for OpenRouter and Ollama don't raise LangChain's errors.** We looked at versions 0.3.1 and 1.2.0. Turn theirs into ours in their own files. Google's raises its network errors as they are, and says 400 for a wrong key.
+- **An empty account can look like "called too often".** OpenAI sends 429 for both. Read the code in the error. Trying again for days doesn't fill an account.
+- **`retry-after`** is on the provider's own error, not on LangChain's. It may be missing, a number, or a date.
+- **The cache marker is only for Claude.** It goes at the end of the rules, so nothing that changes may stand in them. Others cache by themselves, or not at all.
+- **Thinking counts as output.** With a tight limit a model thinks, and then has nothing left to write with.
+- **How hard to think** can be set for some models only. LangChain's profile of a model says which. If it doesn't know the model, leave the setting out. Only Gemini is different: every one since version 3 takes a level, and one LangChain doesn't know yet is newer than that. Left out, `gemini-helium` thinks at `high`.
+- **Vertex AI drops a key without a word** if it also gets a project or a location. We give it the server's identity and never a key.
+- **Finding that identity can take seconds** where there is none, so `connect` runs in a thread.
+- **The newest Gemini models are not for every project on Vertex AI.** It then refuses with a 403, and not on every call: seven of eight for `gemini-helium`, none for `gemini-3.8-flash`. One call that works proves little.
+- **Ollama drops the beginning of a text that is too long** and says nothing. Check the size before sending.
+- **A server that only speaks like OpenAI** may ignore `max_completion_tokens`. Ollama does. Send it `max_tokens`, and ask for the token counts.
+- **The model's own form of a reply** must go back unchanged within one run, because thinking is signed. `FromModel.original` carries it. Never save it: another model can't read it.
+- **`usage_metadata` is missing with some servers,** and in a stream it comes at the end. Save null, not zero.
+- **A schema answer** works differently for each provider. `with_structured_output` picks a way. Small models still get it wrong, which is what the one more try is for.
+- **Never log the messages.** [Logs](/standards/runtime#logs)
+
+## What we have tried
+
+December 2026, with `langchain-openai` 1.8.11, `-google-genai` 4.6.1, `-anthropic` 1.9.3, `-openrouter` 0.3.1 and `-ollama` 1.2.0.
+
+| Provider                   | Tried with a real model                                                    | Only its errors                                                              |
+| -------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| OpenAI, `gpt-6-luna`       | Everything. 10,411 of 10,425 tokens came from the cache on the second call |                                                                              |
+| Google, `gemini-3.8-flash` | Everything. It reported no cached tokens on two calls in a row             |                                                                              |
+| Vertex, `gemini-3.8-flash` | Everything, and a chat with tools                                          | No identity, a wrong one, no role, no network, a wrong name                  |
+| Ollama, `qwen3:1.7b`       | Writing and forms. This small model filled its tool in wrongly             |                                                                              |
+| Claude                     |                                                                            | A wrong key and no connection for real, the rest from the documented answers |
+| OpenRouter                 |                                                                            | The same                                                                     |
+
+Do you have a key for Claude or OpenRouter? [Tell us how it goes](https://github.com/duvi-ai/melos/issues/104).

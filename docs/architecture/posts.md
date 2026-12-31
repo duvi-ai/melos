@@ -1,3 +1,7 @@
+---
+description: 'How Melos keeps posts: states, versions, two changes at once, edits by the agent, and comments.'
+---
+
 # Posts
 
 A post belongs to one person. Their agent may plan and draft it, and from the moment they touch it, their words win.
@@ -95,42 +99,23 @@ Advice for the author. A comment never changes the post by itself, and never sen
 
 Nothing about the comment is rewritten, so restoring an older version finds the words again.
 
-### Asking Melos in a comment
-
-The author writes `@melos` in a comment or a reply, and Melos changes the post or answers. It comes with [task 20](/build/20-ask-in-comments).
-
-**Only the author can start it.** Someone else's `@melos` does nothing. The author who agrees replies "@melos yes, do that" under it. Otherwise anyone could change a post that carries another person's name, and spend their share of the model. GitHub draws the same line: Copilot [only answers people who may change the code](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/make-changes-to-an-existing-pr).
-
-The comment shows where it is, so nobody has to ask twice:
-
-| State               | Means                                                                                                                                   |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Seen**            | Saved, and waiting for its turn                                                                                                         |
-| **Working**         | A worker has it                                                                                                                         |
-| **Changed**         | Melos replied with what it did, with "Undo". History shows the change. When it only answered, the reply is enough and no state is shown |
-| **Needs an answer** | Melos replied with a question. The author's next reply goes on from there                                                               |
-| **Couldn't do it**  | Melos replied with the reason. Writing `@melos` again tries again                                                                       |
-
-It is a state and not a reaction, because a reaction belongs to a person and says nothing when the work fails. [Linear](https://linear.app/developers/agent-interaction) found it needs nearly the same five for the agents of others.
-
-**It sees every open comment on the post,** with names, replies and the words they are about, so "@melos handle all of these" works. It makes one change, so one Undo takes it all back, answers under each comment it dealt with, and says under the request what is left. What it can't know, it asks. Finished comments are left out.
-
-Melos never presses Done on the comment. The author does, after looking.
-
-Without `@melos`, a comment is between people. The agent still sees the open comments of the open post, with names, so "do what Kabir said" in the chat works because the author asked.
+A comment is between people. The agent still sees the open comments of the open post, with names, so "do what Kabir said" in the chat works because the author asked.
 
 ## What it learns from
 
 The draft run reads the person's last ten posts: the last version Melos made, and the version the person posted. That difference is how it learns that Riya always cuts the last line. There is no training and no score.
 
-## Launches
+## Things that bite
 
-A lead, admin or owner adds a launch with a name, a day and the facts. Melos suggests who should take part, from whose updates mention the feature. One model call gives each person a different angle, and each part becomes a normal post of theirs with a normal draft run.
-
-| What happens                                        | Result                                                                 |
-| --------------------------------------------------- | ---------------------------------------------------------------------- |
-| Someone already has a post that day                 | The part goes on another free day that week                            |
-| The facts change                                    | Parts nobody edited are written again. Authors of edited ones are told |
-| Someone is left out later, or the launch is deleted | Untouched parts are deleted. Edited ones stay as normal posts          |
-
-Whoever runs the launch can change someone's angle or day. They can't edit the text.
+- **Lock the post's row before you compare.** Otherwise two tabs both find the right version and one save is lost.
+- **Don't trim or tidy the text.** Line breaks are how people write on LinkedIn. `Body` trims by default, so turn it off for this field.
+- **A comment on words** is saved with the words the person saw, even if the post has changed since. Never refuse it for that.
+- **Use a plain `textarea`** that grows, with `useAutosize`. A LinkedIn post is plain text, so a rich editor adds weight and nothing else. Marks for comments show while reading, where the text is ordinary HTML, and pressing a comment leaves editing first. Never fake them with a layer behind the field. Move to [Tiptap](https://tiptap.dev) only when LinkedIn officially has bold, or when marks are needed while typing.
+- **The browser's own undo** breaks as soon as code sets the value. Keep a list of texts, one for each pause, for this sitting. After that, History does it.
+- **Saves must not overtake each other.** One at a time, always with the newest text. `useSaves` does that, and Copy, "I've posted it" and Delete wait in the same line. Each answer brings a new `updated_at` for `based_on`, so send it back exactly as it came: a JavaScript `Date` drops the last three digits, and the next save is refused.
+- **Leaving with unsaved text:** save when the page is hidden, with `fetch(..., { keepalive: true })`. `beforeunload` doesn't run on phones.
+- **A live signal about your own save** must not put the old text back while you type. Never replace text in a field that has the focus. Show a quiet note instead.
+- **Copying needs a real press** in Safari. Call `navigator.clipboard.writeText` in the handler, before any `await`.
+- **An input method** for Hindi or Japanese sends keys while composing. Don't save or react to Enter then. `isSendKey` shows how.
+- **Several changes at once** are all checked before the first is made. All or none.
+- **Private words** are matched as whole words, in any case. "Ram" must not match "program".

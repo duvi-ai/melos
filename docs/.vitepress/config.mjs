@@ -1,25 +1,32 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { defineConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 
 const BASE = process.env.DOCS_BASE ?? '/';
-const SITE = 'https://duvi-ai.github.io/melos';
+const SITE = 'https://docs.melos.duvi.ai';
 const REPO = 'https://github.com/duvi-ai/melos';
-const BUILD = join(import.meta.dirname, '../build');
+const ABOUT =
+  "Open source and self-hosted. Turns your team's finished work into LinkedIn posts, in each person's own voice.";
 
-const tasks = readdirSync(BUILD)
-  .filter((file) => /^\d\d-.*\.md$/.test(file))
-  .sort()
-  .map((file) => ({
-    text: readFileSync(join(BUILD, file), 'utf8').match(/^# (.+)$/m)[1],
-    link: `/build/${file.replace(/\.md$/, '')}`,
-  }));
+function addSearchTags(page) {
+  const path = page.relativePath.replace(/(^|\/)index\.md$/, '$1');
+  const address = `${SITE}/${path.replace(/\.md$/, '')}`;
+  const title = page.title.startsWith('Melos:')
+    ? page.title
+    : `${page.title} | Melos`;
+  const description = page.description || ABOUT;
+  page.frontmatter.head ??= [];
+  page.frontmatter.head.push(
+    ['link', { rel: 'canonical', href: address }],
+    ['meta', { property: 'og:url', content: address }],
+    ['meta', { property: 'og:title', content: title }],
+    ['meta', { property: 'og:description', content: description }],
+  );
+}
 
 export default withMermaid(
   defineConfig({
     title: 'Melos',
-    description: "Your team's work, told in everyone's own voice",
+    description: ABOUT,
     lang: 'en-US',
     base: BASE,
     cleanUrls: true,
@@ -29,22 +36,29 @@ export default withMermaid(
     },
     ignoreDeadLinks: 'localhostLinks',
     lastUpdated: true,
+    sitemap: { hostname: `${SITE}/` },
+    transformPageData: addSearchTags,
     appearance: 'dark',
     head: [
       ['meta', { name: 'theme-color', content: '#0d0f10' }],
       ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}logo.svg` }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { property: 'og:site_name', content: 'Melos' }],
       ['meta', { property: 'og:image', content: `${SITE}/social.png` }],
+      ['meta', { property: 'og:image:width', content: '1280' }],
+      ['meta', { property: 'og:image:height', content: '640' }],
+      [
+        'meta',
+        {
+          property: 'og:image:alt',
+          content: "Melos. Your team's work, told in everyone's own voice",
+        },
+      ],
       ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ],
     vite: {
       optimizeDeps: {
-        include: [
-          'mermaid > cytoscape-fcose',
-          'mermaid > dayjs/plugin/advancedFormat.js',
-          'mermaid > dayjs/plugin/customParseFormat.js',
-          'mermaid > dayjs/plugin/duration.js',
-          'mermaid > dayjs/plugin/isoWeek.js',
-        ],
+        include: ['mermaid'],
       },
     },
     themeConfig: {
@@ -54,27 +68,47 @@ export default withMermaid(
       socialLinks: [{ icon: 'github', link: REPO }],
       editLink: { pattern: `${REPO}/edit/main/docs/:path` },
       nav: [
-        { text: 'Getting Started', link: '/getting-started/local-setup' },
-        { text: 'Architecture', link: '/architecture/product' },
-        { text: 'Standards', link: '/standards/' },
-        { text: 'Build Plan', link: '/build/' },
+        { text: 'Guide', link: '/guide/' },
+        { text: 'Self-hosting', link: '/self-hosting/' },
+        { text: 'Contributing', link: '/contributing/' },
+        { text: 'Roadmap', link: '/contributing/roadmap' },
       ],
       sidebar: [
         {
-          text: 'Getting Started',
+          text: 'Using Melos',
           items: [
-            { text: 'Local Setup', link: '/getting-started/local-setup' },
+            { text: 'Why Melos', link: '/guide/' },
+            { text: 'How It Works', link: '/guide/how-it-works' },
+            { text: 'Getting Started', link: '/guide/getting-started' },
+            { text: 'Connecting a Coding Agent', link: '/guide/connect' },
+            { text: 'Roles and Privacy', link: '/guide/roles-and-privacy' },
+          ],
+        },
+        {
+          text: 'Running Melos',
+          items: [
+            { text: 'Self-hosting', link: '/self-hosting/' },
+            { text: 'Settings', link: '/reference/settings' },
+          ],
+        },
+        {
+          text: 'Contributing',
+          items: [
+            { text: 'Start Here', link: '/contributing/' },
+            { text: 'Local Setup', link: '/contributing/local-setup' },
+            { text: 'A Tour of the Code', link: '/contributing/tour' },
+            { text: 'Common Changes', link: '/contributing/recipes' },
             {
               text: 'Working with an AI Agent',
-              link: '/getting-started/working-with-ai',
+              link: '/contributing/working-with-ai',
             },
-            { text: 'Self-hosting', link: '/getting-started/self-hosting' },
+            { text: 'Roadmap', link: '/contributing/roadmap' },
           ],
         },
         {
           text: 'Architecture',
+          collapsed: true,
           items: [
-            { text: 'The Product', link: '/architecture/product' },
             { text: 'What Runs', link: '/architecture/system' },
             { text: 'Data Model', link: '/architecture/data-model' },
             { text: 'The Agent', link: '/architecture/agent' },
@@ -84,12 +118,12 @@ export default withMermaid(
             { text: 'Jobs', link: '/architecture/jobs' },
             { text: 'Live Updates', link: '/architecture/live-updates' },
             { text: 'Decisions', link: '/architecture/decisions' },
-            { text: 'Open Questions', link: '/architecture/open-questions' },
           ],
         },
         {
           text: 'Standards',
           link: '/standards/',
+          collapsed: true,
           items: [
             { text: 'Structure', link: '/standards/structure' },
             { text: 'HTTP', link: '/standards/http' },
@@ -104,11 +138,10 @@ export default withMermaid(
             { text: 'Writing Docs', link: '/standards/docs' },
           ],
         },
-        { text: 'Build Plan', link: '/build/', items: tasks },
         {
           text: 'Reference',
+          collapsed: true,
           items: [
-            { text: 'Settings', link: '/reference/settings' },
             { text: 'Routes', link: '/reference/routes' },
             { text: 'Tools', link: '/reference/tools' },
             { text: 'Limits', link: '/reference/limits' },

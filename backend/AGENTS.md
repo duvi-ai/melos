@@ -32,15 +32,15 @@ Copy `app/health/`. Add only the files a domain needs.
 
 ## Commands, from `backend/`
 
-| Task             | Command                                                     |
-| ---------------- | ----------------------------------------------------------- |
-| Install          | `uv sync`                                                   |
-| Lint and fix     | `uv run ruff check --fix .`                                 |
-| Types            | `uv run pyright`                                            |
-| Structure        | `uv run python scripts/check_structure.py`                  |
-| Tests            | `uv run pytest -q`                                          |
-| New migration    | `uv run alembic revision --autogenerate -m "posts"`         |
-| Run migrations   | `uv run alembic upgrade head`                               |
-| Add a dependency | `uv add "name==1.2.3"`, after the task or an issue names it |
+| Task             | Command                                             |
+| ---------------- | --------------------------------------------------- |
+| Install          | `uv sync`                                           |
+| Lint and fix     | `uv run ruff check --fix .`                         |
+| Types            | `uv run pyright`                                    |
+| Structure        | `uv run python scripts/check_structure.py`          |
+| Tests            | `uv run pytest -q`                                  |
+| New migration    | `uv run alembic revision --autogenerate -m "posts"` |
+| Run migrations   | `uv run alembic upgrade head`                       |
+| Add a dependency | `uv add "name==1.2.3"`, after an issue names it     |
 
 Read every generated migration before keeping it. Name it by number, like the ones already there.

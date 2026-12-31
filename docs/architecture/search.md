@@ -1,3 +1,7 @@
+---
+description: 'How Melos finds updates by words and meaning with PostgreSQL and pgvector.'
+---
+
 # Search and Close Updates
 
 One search answers three questions: what the agent looks up, what a person types into a search field, and which updates are close to this one. All of it is PostgreSQL.
@@ -39,7 +43,7 @@ Search from anywhere (⌘K) has no route of its own. The browser asks the lists 
 
 ## Close updates
 
-Opening an update shows up to eight others that are close to it, so a person can walk through months of work. The agent will use the same list when it [plans](/build/21-planning).
+Opening an update shows up to eight others that are close to it, so a person can walk through months of work.
 
 Comparing the raw vectors does not work. We tried it on 414 updates, 378 of them about one feature: they were all "close", because they all said "handover". What works is to take away what the feature's updates have in common, and compare what is left.
 
@@ -91,3 +95,17 @@ The draft check uses plain cosine on the whole text of posts from the last 30 da
 | Different things               | 252      | 0.38   | 0.69    |
 
 At 0.85, seven of the eight are found and nothing else is. The posts were made up, so look again once there are real ones. With another model this check is off, because its numbers mean something else.
+
+## Things that bite
+
+- **Two updates with a new feature's name at the same moment** must give one feature. `ON CONFLICT DO UPDATE SET updated_at` does it in one statement: it keeps the first name, and moves the feature to the top of the list.
+- **The first spelling of a name wins.** "call Handover" finds "Call handover" and doesn't rename it.
+- **The same update again within 24 hours** gives back the first row. Take a lock for the person first, `pg_advisory_xact_lock(hashtextextended(...))`, or two at once both save.
+- **The name of a feature isn't in the generated column,** because that can only use its own row. Search finds the features with a matching name first, and then takes their updates. An `OR` across the two tables could use no index.
+- **`websearch_to_tsquery`,** not `to_tsquery`, for what people type. The other one fails on a stray bracket.
+- **Use the `simple` configuration beside `english`.** `english` alone drops small words and bends names.
+- **A day begins at midnight in the organization's time zone.** Work out both ends in Python with `ZoneInfo`. PostgreSQL has its own list of time zones, and some names we allow aren't in it.
+- **The running average:** in the transaction that saves the vector, lock the organization's row and then the feature's, work out `average + (vector - average) / (count + 1)` in Python, and save both. Do the opposite when an update is deleted. The job can run twice, so do it only if `embedding` was still null.
+- **Make every vector's length 1** before it goes into the average, or a long one counts more.
+- **`embed()` gives a generator** of numpy arrays, and does nothing until you go through it.
+- **Questions and texts aren't embedded the same way** by some models. Use `query_embed` for a question.

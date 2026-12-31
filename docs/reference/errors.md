@@ -1,8 +1,10 @@
+---
+description: 'Every error code the Melos API can return, and when.'
+---
+
 # Errors
 
 Every `code` the API can return. Add a new one here with the change that adds it. The shape and the statuses are in [HTTP](/standards/http#errors).
-
-## Today
 
 | Code                     | Status   | When                                                                                                                           |
 | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -35,11 +37,3 @@ Every `code` the API can return. Add a new one here with the change that adds it
 | `NOTHING_ASKED`          | 409      | The question of this post was already answered                                                                                 |
 
 The website itself adds `UNAUTHORIZED` (401) when there is no session, and `UNEXPECTED_RESPONSE` when the answer isn't ours.
-
-## Planned
-
-| Code                  | Status | When                                               | Task                  |
-| --------------------- | ------ | -------------------------------------------------- | --------------------- |
-| `<THING>_NOT_FOUND`   | 404    | `MEDIA_`, `LAUNCH_`                                | Each                  |
-| `MEDIA_NOT_SUPPORTED` | 422    | Not a kind of file we take, whatever its name says | [15](/build/15-media) |
-| `MEDIA_TOO_LARGE`     | 413    |                                                    | [15](/build/15-media) |

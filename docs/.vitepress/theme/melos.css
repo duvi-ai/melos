@@ -112,3 +112,14 @@
   margin: 0;
   line-height: 1.5;
 }
+
+.dark .light-only,
+html:not(.dark) .dark-only {
+  display: none;
+}
+
+.vp-doc .light-only,
+.vp-doc .dark-only {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}

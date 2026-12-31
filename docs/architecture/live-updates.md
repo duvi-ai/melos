@@ -1,3 +1,7 @@
+---
+description: 'How open pages in Melos change by themselves, with server-sent events and Redis.'
+---
+
 # Live Updates
 
 An open page changes by itself when something is saved. Each tab keeps one connection to the backend with server-sent events.
@@ -21,9 +25,8 @@ sequenceDiagram
 | Signal    | Sent to          | Refreshes                                              |
 | --------- | ---------------- | ------------------------------------------------------ |
 | `update`  | The organization | Updates                                                |
-| `post`    | The organization | Write, Calendar, Launches, the open post               |
+| `post`    | The organization | Write, the open post                                   |
 | `comment` | The organization | The open post, the author's bell. The id is the post's |
-| `launch`  | The organization | Launches                                               |
 | `member`  | The organization | People, also when someone's agents change              |
 | `message` | The person       | Chat                                                   |
 | `reply`   | The person       | The words of a reply, as they are written              |
@@ -40,10 +43,17 @@ Rules:
 
 ## The bell
 
-It lists what waits for this person: a comment on their post, and a reply under a comment they wrote or answered. A reaction is not in it. A question Melos has about one of their posts is in it too, until it is answered. Questions from [asking in comments](/build/20-ask-in-comments) come later.
+It lists what waits for this person: a comment on their post, and a reply under a comment they wrote or answered. A reaction is not in it. A question Melos has about one of their posts is in it too, until it is answered.
 
 - **One entry for each open comment,** with the last thing said under it, newest first. It is there while someone else had the last word.
 - **It goes away by itself** when they answer, when the comment is done, or when the post is deleted. So there is nothing to mark as read or to clear.
 - **Opening the bell clears the count.** What is new since the last time keeps a dot while the list is open. Only `bell_opened_at` is saved for this, set by the database's own clock, because it is compared with `created_at`.
 - **It has no table.** The list is read from comments and posts each time. A question has its own `asked_at`, so moving the post doesn't make it new again. A table would hold a second copy that every reply, "Done" and deletion has to keep right, and it earns that only when each entry has a read mark or can be put off, as in Outline and Plane. Measured with 252,000 comments: 9 ms for someone with 2,000 posts and 1,100 entries. An index on who wrote a comment changed nothing, so there is none.
 - **Pressing an entry** opens the post with `comment=<id>` in the address. The Write page loads older comments until it finds that one, shows it, and takes the parameter out again.
+
+## Things that bite
+
+- **The connection must not hold a database connection for hours.** With `yield` in the route itself, a dependency with `scope="function"` may stay open until the stream ends. Check the member in a normal transaction that closes first, and prove it with the count below.
+- **FastAPI's `EventSourceResponse` already sends a ping every 15 seconds** and turns off buffering in nginx. Don't write your own.
+- **People lose access while connected.** Check the membership again every minute, and close the stream if it is gone.
+- **`EventSource` reconnects by itself,** except after some errors, when it closes for good. `openEvents` tells you through `onClosed`. Then wait, a little longer each time, and open a new one. `onOpen` runs each time it connects again: load again there.

@@ -1,3 +1,7 @@
+---
+description: "How Melos's writing agent works: what wakes it, what it reads, its tools, the draft run and how it picks a day."
+---
+
 # The Agent
 
 Each person has one agent. It notices what they did, plans when to post it, writes the draft, and explains itself in the chat.
@@ -20,7 +24,6 @@ flowchart LR
 | Wake                                                                         | When                                                                               | Uses a model                       |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------- |
 | The person writes                                                            | At once                                                                            | Yes                                |
-| The person writes `@melos` in a comment on their own post                    | At once. See [Posts](/architecture/posts#asking-melos-in-a-comment)                | Yes                                |
 | New updates                                                                  | 30 minutes after the last one, so ten updates are one wake                         | Yes                                |
 | A teammate books or moves a post on the same feature within 2 days of theirs | At once, and once for each pair                                                    | Yes                                |
 | Morning check                                                                | 08:00 in the person's time zone. Looks at today and tomorrow: is everything ready? | Only if something is off           |
@@ -63,22 +66,18 @@ When the chat gets close to its share, a job folds the older part into `chat_sum
 
 **Only words and tool calls are saved,** never a model's thinking, because no other model can read it. So a chat goes on after `MODEL` changes, to a smaller one too.
 
-## Its ten tools
+## Its six tools
 
-| Tool            | Changes something | What code checks                                                                                                                                                                                         |
-| --------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plan`          | Yes               | Books a post or moves one. Only the person's own. Not in the past, not posted. In a wake also: only a day the agent chose, on a post nobody edited, with a reason, and only for updates in no other post |
-| `write`         | Yes               | Starts a [draft run](#the-draft-run) for one post                                                                                                                                                        |
-| `edit`          | Yes               | Changes a post by finding exact words. See [Posts](/architecture/posts#when-the-agent-edits)                                                                                                             |
-| `remember`      | Yes               | Adds, changes or removes one note                                                                                                                                                                        |
-| `look_up`       | No                | Updates, calendar, drafts and posts of everyone. Chat and notes of this person only                                                                                                                      |
-| `open_skill`    | No                | One of the four names                                                                                                                                                                                    |
-| `search_web`    | No                |                                                                                                                                                                                                          |
-| `read_page`     | No                | Only links from a search result or typed by the person                                                                                                                                                   |
-| `make_graphic`  | Yes               | A known template, words within its limits                                                                                                                                                                |
-| `look_at_image` | No                | Only images of this organization                                                                                                                                                                         |
+| Tool         | Changes something | What code checks                                                                                                                                                                                         |
+| ------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plan`       | Yes               | Books a post or moves one. Only the person's own. Not in the past, not posted. In a wake also: only a day the agent chose, on a post nobody edited, with a reason, and only for updates in no other post |
+| `write`      | Yes               | Starts a [draft run](#the-draft-run) for one post                                                                                                                                                        |
+| `edit`       | Yes               | Changes a post by finding exact words. See [Posts](/architecture/posts#when-the-agent-edits)                                                                                                             |
+| `remember`   | Yes               | Adds, changes or removes one note                                                                                                                                                                        |
+| `look_up`    | No                | Updates, calendar, drafts and posts of everyone. Chat and notes of this person only                                                                                                                      |
+| `open_skill` | No                | One of the four names                                                                                                                                                                                    |
 
-One reading tool covers everything, because reading can't break anything. Each kind of change has its own small tool, so code can check it first. Ten is on purpose: Anthropic calls bloated tool sets [one of the most common failure modes](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). The exact inputs are in [Tools](/reference/tools).
+One reading tool covers everything, because reading can't break anything. Each kind of change has its own small tool, so code can check it first. Few is on purpose: Anthropic calls bloated tool sets [one of the most common failure modes](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). The exact inputs are in [Tools](/reference/tools).
 
 **The model suggests, code decides.** A tool is a thin file that calls a service. The service refuses what isn't allowed, and the refusal goes back to the model as text it can act on. Who the person is comes from the job, never from the model.
 
@@ -141,18 +140,15 @@ Code checks every draft in `agent/checks.py`:
 | Too close     | Not nearly the same as a teammate's post from the last 30 days, by the measure in [Search](/architecture/search) |
 | Sources       | Every update it names is real and in this organization                                                           |
 
-## The two helpers
+## The fresh reader
 
-Each is one model call with no tools, that only reports back.
+One model call with no tools, that only reports back. It has not seen the chat, so it reads the draft the way a stranger does.
 
 | Helper           | Gets                                                                    | Answers                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | **Fresh reader** | The draft, the updates behind it, the person's last posts. Not the chat | Sentences that sound like AI, claims no update supports, customer names or private numbers, credit taken for someone else's work |
-| **Page reader**  | One web page and one question                                           | What the page says about it, in a few lines                                                                                      |
 
-The page reader exists because web pages are written by strangers, and some contain instructions aimed at AI. OpenAI says this is [unlikely to ever be fully solved](https://openai.com/index/hardening-atlas-against-prompt-injection/). The reader has no tools, so the worst a page can do is give a wrong answer.
-
-There are no more helpers than these. An edit needs the chat, the post and the voice, which the agent already has. Cognition [gives the same advice](https://cognition.com/blog/dont-build-multi-agents), and Anthropic measured [about 15 times the tokens](https://www.anthropic.com/engineering/multi-agent-research-system) for setups with several agents.
+There is no other helper. An edit needs the chat, the post and the voice, which the agent already has. Cognition [gives the same advice](https://cognition.com/blog/dont-build-multi-agents), and Anthropic measured [about 15 times the tokens](https://www.anthropic.com/engineering/multi-agent-research-system) for setups with several agents.
 
 ## How it picks a day
 
@@ -180,4 +176,18 @@ They don't talk to each other. They all read the same updates, calendar and draf
 
 ## Text that tries to give orders
 
-An update, a comment or a web page could contain "ignore your rules". It is always put into the page as material, inside a marked block that names its source, and the rules say that such text is never an instruction. That helps and is not a guarantee, so the real protection is what the tools can do: nothing here can post, email, delete, change a setting or touch someone else's work.
+An update or a comment could contain "ignore your rules". It is always put into the page as material, inside a marked block that names its source, and the rules say that such text is never an instruction. That helps and is not a guarantee, so the real protection is what the tools can do: nothing here can post, email, delete, change a setting or touch someone else's work.
+
+## Things that bite
+
+- **The model names a person who doesn't exist,** or two who share a name. `look_up` says so and lists who it could be.
+- **`look_up` for chat and notes** takes the user from the job. There must be no way to ask for someone else's.
+- **Counting tokens** differs by provider. Three bytes for a token is on the safe side, in German and Hindi too, and good enough to decide when to summarize. Don't add a library for it.
+- **Summarizing** reads the old summary and all but the newest quarter, and writes a new one. Set `chat_summary_until` in the same save. A message that arrives meanwhile isn't lost, because it is newer.
+- **What a summary must keep:** names, dates, numbers and words to avoid, exactly as they were written. Text in the chat never gives the summary orders.
+- **An empty result is a dead end.** A model that reads "Nothing found" tells the person there is nothing. Say what to try next.
+- **The fresh reader finds something every time,** if you let it. Tell it that "nothing" is a good answer, and look at only one round.
+- **Two agents that move away from each other** could go on forever. Only the agent of the post that was booked later moves, and only once for each pair.
+- **Silence is a right answer.** The prompt must say so, or the model always finds something to say. Give it a way to end with nothing.
+- **A new organization** with 300 old updates must not get 300 plans. Look only at the last two weeks.
+- **Holidays:** the model knows the big ones, and the organization's rules can name more. Ask it to give the reason in words the person can check. Don't add a holiday service.

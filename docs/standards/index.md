@@ -1,3 +1,7 @@
+---
+description: 'The twelve rules of the Melos code, for people and for AI agents.'
+---
+
 # Standards
 
 The rules for people and for AI agents. Every rule here is one we would reject a pull request over.
@@ -17,7 +21,7 @@ The rules for people and for AI agents. Every rule here is one we would reject a
 | 11  | **Docs change with the code**                         | A wrong page is worse than none, and AI agents build from these                                             |
 | 12  | **Never write a secret down**                         | This repo is public, and so is its history. [Security](./security)                                          |
 
-`npm run check` enforces what a script can. [Working with an AI Agent](/getting-started/working-with-ai) says what it can't.
+`npm run check` enforces what a script can. [Working with an AI Agent](/contributing/working-with-ai) says what it can't.
 
 ## In detail
 
