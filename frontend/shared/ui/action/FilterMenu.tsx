@@ -1,9 +1,9 @@
 'use client';
 
 import { Check, ListFilter } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 
-import { anchorBelow } from '@/shared/lib/anchor';
+import { useAnchored } from '@/shared/lib/use-anchored';
 import { Input } from '@/shared/ui/field/Input';
 import styles from './FilterMenu.module.css';
 import { IconButton } from './IconButton';
@@ -26,16 +26,7 @@ export function FilterMenu({
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    function follow() {
-      if (menu.current) anchorBelow(menu.current, trigger.current);
-    }
-    window.addEventListener('resize', follow);
-    return () => window.removeEventListener('resize', follow);
-  }, [open]);
+  const anchor = useAnchored(trigger);
 
   return (
     <>
@@ -53,14 +44,9 @@ export function FilterMenu({
         aria-label="Filter"
         className={styles.menu}
         id={menuId}
-        onBeforeToggle={(event) => {
-          if (event.newState === 'open')
-            anchorBelow(event.currentTarget, trigger.current);
-        }}
+        onBeforeToggle={anchor}
         onToggle={(event) => {
-          const opened = event.newState === 'open';
-          setOpen(opened);
-          if (opened)
+          if (event.newState === 'open')
             event.currentTarget
               .querySelector<HTMLElement>('[aria-pressed="true"]')
               ?.focus();

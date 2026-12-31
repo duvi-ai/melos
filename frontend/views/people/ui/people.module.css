@@ -12,6 +12,11 @@
   color: var(--color-text-muted);
 }
 
+.detail {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .error {
   padding-bottom: var(--space-3);
 }

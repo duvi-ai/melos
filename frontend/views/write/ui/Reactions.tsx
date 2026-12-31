@@ -6,6 +6,7 @@ import {
   type ReactionKind,
 } from '@/entities/comment';
 import { anchorBelowStart } from '@/shared/lib/anchor';
+import { useAnchored } from '@/shared/lib/use-anchored';
 import styles from './comments.module.css';
 
 function hasReacted(reaction: Reaction, personId: string): boolean {
@@ -69,6 +70,8 @@ export function ReactionPicker({
   trigger: RefObject<HTMLElement | null>;
   onChoose: (kind: ReactionKind, reacted: boolean) => void;
 }) {
+  const anchor = useAnchored(trigger, anchorBelowStart);
+
   return (
     <div
       id={id}
@@ -76,10 +79,7 @@ export function ReactionPicker({
       role="group"
       aria-label="React"
       popover="auto"
-      onBeforeToggle={(event) => {
-        if (event.newState === 'open')
-          anchorBelowStart(event.currentTarget, trigger.current);
-      }}
+      onBeforeToggle={anchor}
       onToggle={(event) => {
         if (event.newState === 'open')
           event.currentTarget.querySelector('button')?.focus();
