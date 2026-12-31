@@ -4,20 +4,19 @@ from uuid import UUID, uuid4
 import pytest
 from httpx import AsyncClient
 
-from app.agent import checks, drafts, edits
-from app.agent.edits import Change
+from app.agent.runs import drafts
 from app.agent.tools import Work
-from app.agent.tools.edit import EDIT, Edit
-from app.agent.tools.write import WRITE, Write
+from app.agent.tools.posts.edit import EDIT, Edit
+from app.agent.tools.posts.write import WRITE, Write
+from app.agent.words import checks, edits
+from app.agent.words.edits import Change
 from app.auth import service as auth
-from app.chat import service as chat
-from app.chat import service_actions as actions
+from app.chat.service import actions, chat
 from app.database import transaction
 from app.errors import AppError
 from app.jobs import service as jobs
-from app.posts import service as posts
-from app.posts import service_drafts
-from app.posts import service_versions as versions
+from app.posts.service import drafts as post_drafts
+from app.posts.service import posts, versions
 from app.users import service as users
 
 type Headers = dict[str, str]
@@ -158,7 +157,7 @@ async def test_a_refused_edit_is_only_in_history(client: AsyncClient) -> None:
             summary="Named the customer",
         ),
     )
-    assert "private" in said
+    assert "private" in str(said)
     opened = (await client.get(f"{path}/posts/{post_id}", headers=headers)).json()["data"]
     assert opened["version"]["text"] == "A customer called."
     history = (await client.get(f"{path}/posts/{post_id}/history", headers=headers)).json()["data"]
@@ -178,7 +177,7 @@ async def test_a_question_rings_and_its_answer_starts_the_draft(client: AsyncCli
 
     async with transaction() as session:
         await jobs.delete_waiting_for_member(session, organization_id, user_id)
-        assert await service_drafts.ask(
+        assert await post_drafts.ask(
             session, organization_id, user_id, post_id, "What did they hear?", based_on=None
         )
     rung = (await client.get(f"{path}/bell", headers=headers)).json()["data"]["entries"]
@@ -215,7 +214,7 @@ async def test_a_draft_never_replaces_what_the_person_typed(client: AsyncClient)
             session, organization_id, user_id, post_id, "Typed meanwhile.", based_on=seen
         )
     async with transaction() as session:
-        saved = await service_drafts.save(
+        saved = await post_drafts.save(
             session,
             organization_id,
             user_id,
@@ -225,6 +224,7 @@ async def test_a_draft_never_replaces_what_the_person_typed(client: AsyncClient)
             update_ids=[],
             based_on=seen,
             question=None,
+            needs_answer=False,
         )
     assert not saved.is_current
     after = (await client.get(f"{path}/posts/{post_id}", headers=headers)).json()["data"]

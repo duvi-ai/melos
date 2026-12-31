@@ -62,6 +62,35 @@ The two studies of posts come from companies that sell help with LinkedIn, and a
 
 The judges were models, and a model isn't a reader. Whether people agree is checked with real people in [two weeks of real use](https://github.com/duvi-ai/melos/issues/102).
 
+### A draft thinks little
+
+We wrote the same posts from made-up updates with `gemini-3.8-flash` at both levels, in January 2027.
+
+| Thinking | One draft takes   | The posts                                                 |
+| -------- | ----------------- | --------------------------------------------------------- |
+| `medium` | 32 to 156 seconds | It looked up the same things again and again              |
+| `low`    | 5 to 25 seconds   | As good or better, by reading them side by side ourselves |
+
+What helped against made-up claims wasn't more thinking but a better fresh reader. It now knows the organization's name, and is told that a made-up reason hides in the sentence that says why something broke. It found 4 of 5 such claims instead of 2, and marked nothing wrongly in 15 runs, instead of 4. These are few cases, and only one model.
+
+### A draft first, and a question beside it
+
+Before, a missing detail stopped the draft, and people found a question where they expected a post. Now they get the post and one question beside it. Something to react to is easier than an empty page, and whoever has no time can still post.
+
+### The provider's own web search
+
+| Turned down                                                  | Because                                                                                                |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Our own fetcher with a search service, as first planned      | One more key and bill for everyone who hosts it, and a page reader to keep safe                        |
+| A search running all the time beside the agent's other tools | Whole pages would sit in the call that has the tools for changing things. Now only a short answer does |
+| A button or a setting                                        | Whether a question needs the web is easy to judge                                                      |
+
+The price: what is found differs by provider, and OpenRouter and Ollama have none. LangChain's package for OpenRouter drops the sources, and an answer without its sources can't be checked.
+
+### The agent may change what its person may change
+
+Turned down: asking "Shall I?" before each change, because the person has just asked for it. A card with Undo costs nothing when it was right. Turned down too: a separate list of rights for the agent. It would be a second copy of the rules, and one of them would be wrong one day.
+
 ### How much of the chat a model reads
 
 A fixed 12,000 tokens was the first plan. It threw away most of what today's models can read, and was still too much for a small local one. A share of what the model can read fits both. It isn't all of it, because reading gets worse and slower with length, and 200,000 is where we stop.
@@ -82,6 +111,8 @@ Turned down: a vector database. One organization has thousands of items, and [pg
 | [Onyx](https://github.com/onyx-dot-app/onyx/tree/main/backend/onyx), an AI app                    | Separate folders for tools, skills, prompts, MCP and sign-in for agents                                                      |
 | [FastAPI best practices](https://github.com/zhanymkanov/fastapi-best-practices)                   | Grouping by type "didn't scale well for our monolith"                                                                        |
 | [FastAPI's own template](https://github.com/fastapi/full-stack-fastapi-template)                  | Grouped by type. A small starter                                                                                             |
+
+**Folders only where a domain is big.** Polar keeps even large domains flat. Here a domain with three or more services has a `service/` and a `repository/` folder, because six files that all start with `service_` hide what they are about. Smaller ones stay flat, so nobody opens a folder to find one file.
 
 `oauth/` sits beside `mcp/`, not inside it, as in both Polar and Onyx. Signing in is not part of the tools.
 

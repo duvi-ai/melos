@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Any
 
 import google.auth
 from google.auth.exceptions import DefaultCredentialsError, GoogleAuthError, TransportError
@@ -40,6 +41,10 @@ def connect(name: str, purpose: Purpose) -> BaseChatModel:
     )
     gemini.set_thinking(model, limits)
     return model
+
+
+def list_web_tools(name: str, *, may_search: bool) -> list[dict[str, Any]]:
+    return gemini.list_web_tools(name, may_search=may_search)
 
 
 def read_error(error: Exception) -> Exception | None:

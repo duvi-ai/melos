@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import AsyncGenerator, Generator
 from contextlib import aclosing, contextmanager
+from dataclasses import replace
 from types import ModuleType
 from typing import Any
 
@@ -22,6 +23,7 @@ from app.clients.model.errors import (
 from app.clients.model.types import (
     LIMITS,
     Answer,
+    Found,
     FromModel,
     FromPerson,
     FromTool,
@@ -29,6 +31,8 @@ from app.clients.model.types import (
     Purpose,
     Reply,
     Rules,
+    Source,
+    Thought,
     Tool,
     ToolCall,
     Usage,
@@ -39,6 +43,7 @@ from app.jobs.errors import Blocked, Outside
 __all__ = [
     "Answer",
     "CutOff",
+    "Found",
     "FromModel",
     "FromPerson",
     "FromTool",
@@ -47,15 +52,19 @@ __all__ = [
     "Refused",
     "Reply",
     "Rules",
+    "Source",
+    "Thought",
     "Tool",
     "ToolCall",
     "Unfit",
     "Unusable",
     "Usage",
     "answer",
+    "can_read_web",
     "estimate_tokens",
     "read_room",
     "read_window",
+    "search",
     "stream",
 ]
 
@@ -144,7 +153,7 @@ async def read_room(purpose: Purpose) -> int:
 
 async def stream(
     purpose: Purpose, messages: list[Message], tools: list[Tool], *, may_use_tools: bool = True
-) -> AsyncGenerator[str | Reply]:
+) -> AsyncGenerator[str | Thought | Reply]:
     provider, name = _pick()
     with _explain(provider):
         connected, ready = await _prepare(
@@ -161,6 +170,26 @@ async def stream(
         async with aclosing(parts):
             async for part in parts:
                 yield part
+
+
+def can_read_web() -> bool:
+    provider, name = _pick()
+    return bool(provider.list_web_tools(name, may_search=False))
+
+
+async def search(messages: list[Message], *, may_search: bool) -> Found:
+    provider, name = _pick()
+    with _explain(provider):
+        connected, ready = await _prepare(provider, name, Purpose.SEARCH, messages, [])
+        message, found = await calls.search(
+            connected,
+            ready,
+            provider.list_web_tools(name, may_search=may_search),
+            seconds=LIMITS[Purpose.SEARCH].seconds,
+        )
+    return replace(
+        found, suggestions=google.read_suggestions(message) if provider is google else ""
+    )
 
 
 async def answer[T: BaseModel](

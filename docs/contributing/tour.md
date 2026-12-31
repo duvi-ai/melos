@@ -51,7 +51,7 @@ The update and its two jobs are saved in a single transaction, so either all of 
 
 The jobs are picked up by the worker, `backend/app/worker.py`. It runs the same code as the API and does everything that would keep a person waiting. The first job leads to `backend/app/search/tasks.py`, which works out what the update means so that people can find it later in their own words.
 
-Half an hour later the second job leads to `backend/app/agent/tasks.py`, and from there to `wakes.py`, where Riya's agent decides whether this would make a good post. [The Agent](/architecture/agent) describes how.
+Half an hour later the second job leads to `backend/app/agent/tasks.py`, and from there to `agent/runs/wakes.py`, where Riya's agent decides whether this would make a good post. [The Agent](/architecture/agent) describes how.
 
 Workers are allowed to crash. If one disappears in the middle of a job, another one notices and starts it again, and [Jobs](/architecture/jobs) explains how it does that without doing anything twice.
 

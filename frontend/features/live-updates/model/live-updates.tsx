@@ -16,6 +16,8 @@ import { apiFetch } from '@/shared/api/browser';
 import { openEvents } from '@/shared/api/events';
 
 const KINDS = [
+  'organization',
+  'profile',
   'member',
   'update',
   'post',

@@ -87,8 +87,9 @@ export function PostEditor({
   const field = useRef<PostTextHandle>(null);
   const old = tab === 'history' && !editing ? chosen : null;
   const isWriting = post.is_writing && !editing;
+  const isNeeded = post.state === 'question';
   const question =
-    post.state === 'question' && !post.is_writing && !editing
+    post.state !== 'posted' && !post.is_writing && !editing
       ? post.question
       : null;
 
@@ -214,9 +215,22 @@ export function PostEditor({
     if (changedElsewhere) return 'This post also changed somewhere else.';
     if (unsaved) return 'Saving…';
     if (isWriting) return 'Melos is writing this';
-    if (question) return '';
+    if (question && isNeeded) return '';
     if (post.state === 'posted') return 'Posted';
     return seen ? 'Saved' : '';
+  }
+
+  function asked() {
+    if (!question || old) return null;
+    return (
+      <PostQuestion
+        key={question}
+        question={question}
+        isNeeded={isNeeded}
+        pending={request.pending}
+        onAnswer={answer}
+      />
+    );
   }
 
   function words() {
@@ -277,15 +291,9 @@ export function PostEditor({
         }
       >
         <PostCard post={post}>
-          {question && !old && (
-            <PostQuestion
-              key={question}
-              question={question}
-              pending={request.pending}
-              onAnswer={answer}
-            />
-          )}
+          {isNeeded && asked()}
           {words()}
+          {!isNeeded && asked()}
         </PostCard>
         {old ? (
           <SeenSaveBar
@@ -305,7 +313,7 @@ export function PostEditor({
             onUndo={canUndo(steps, text) ? () => step(undo(steps, text)) : null}
             onRedo={canRedo(steps, text) ? () => step(redo(steps)) : null}
             onToggle={toggleEditing}
-            onCopy={question ? null : () => void copy()}
+            onCopy={question && isNeeded ? null : () => void copy()}
             onPosted={
               copied && post.state !== 'posted'
                 ? () => void changeState('posted')

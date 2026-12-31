@@ -2,6 +2,18 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
+## 0.1.10
+
+- **Melos writes first and asks beside it.** You get a draft right away, with one question whose answer would make it better. Answer it, or post without it.
+- **Ask for nearly anything in the chat.** Melos can change your posts, comments, launches and profile, and for an admin the organization, its teams and people. It has your role and nothing more. Every change is a card, most of them with Undo, and open pages follow at once.
+- **It reads the web.** Ask what a competitor charges or paste a link, and the pages it used stand under the answer. This works with OpenAI, Gemini and Anthropic, through their own search, and there is nothing to set up. In a comment, `@melos` can check your post against a page you link. Ollama and OpenRouter can't.
+- **See it think.** The chat shows what Melos is thinking and doing while it works, and folds it away once the reply starts. OpenAI's models show only the steps.
+- Drafts come much faster: 5 to 25 seconds instead of up to two and a half minutes, measured with Gemini 3.8 Flash.
+- `@melos` looks around less before it answers a comment, so it gets stuck less often.
+- Made-up reasons in a draft are found more often, and good sentences are no longer marked by mistake.
+- A draft close to a colleague's post stays ready and asks which part is yours. Before, it was held back.
+- A reply in the chat now reads about twice as much text as before, because the agent can do more. Providers charge less for the part that repeats.
+
 ## 0.1.9
 
 - **A new launch says what Melos is doing.** It reads your team's updates, says whose work it is deciding from, and the posts appear by themselves. Before, there were only grey lines.

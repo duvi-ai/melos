@@ -3,8 +3,8 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from app.agent import launching
-from app.agent.launching import Candidate, Part
+from app.agent.runs import launching
+from app.agent.runs.launching import Candidate, Part
 from app.database import transaction
 from app.launches import service_parts
 from app.oauth.models import Connection

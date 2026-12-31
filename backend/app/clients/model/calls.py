@@ -19,12 +19,15 @@ from pydantic import BaseModel
 from app.clients.model.errors import FAILED, CutOff, Refused, Unfit
 from app.clients.model.types import (
     Answer,
+    Found,
     FromModel,
     FromPerson,
     FromTool,
     Message,
     Reply,
     Rules,
+    Source,
+    Thought,
     Tool,
     ToolCall,
     Usage,
@@ -151,7 +154,7 @@ async def stream(
     *,
     choice: Any,
     seconds: int,
-) -> AsyncGenerator[str | Reply]:
+) -> AsyncGenerator[str | Thought | Reply]:
     ready = (
         model.bind_tools([_to_schema(tool) for tool in tools], tool_choice=choice)
         if tools
@@ -167,11 +170,39 @@ async def stream(
             if chunk is None:
                 break
             whole = chunk if whole is None else whole + chunk
+            thought = "".join(
+                block.get("reasoning", "")
+                for block in chunk.content_blocks
+                if block["type"] == "reasoning"
+            )
+            if thought:
+                yield Thought(thought)
             if chunk.text:
                 yield str(chunk.text)
     if whole is None:
         raise Outside(FAILED)
     yield _to_reply(cast("AIMessage", message_chunk_to_message(whole)))
+
+
+def _list_sources(message: AIMessage) -> list[Source]:
+    cited = [
+        (mark.get("url"), mark.get("title"))
+        for block in message.content_blocks
+        if block["type"] == "text"
+        for mark in block.get("annotations", [])
+        if mark["type"] == "citation"
+    ]
+    titles = {url: title or url for url, title in cited if url}
+    return [Source(url, title) for url, title in titles.items()]
+
+
+async def search(
+    model: BaseChatModel, messages: list[BaseMessage], tools: list[dict[str, Any]], *, seconds: int
+) -> tuple[AIMessage, Found]:
+    async with asyncio.timeout(seconds):
+        message = cast("AIMessage", await model.bind_tools(tools).ainvoke(messages))
+    reply = _to_reply(message)
+    return message, Found(reply.message.text, _list_sources(message), "", reply.usage)
 
 
 async def answer[T: BaseModel](

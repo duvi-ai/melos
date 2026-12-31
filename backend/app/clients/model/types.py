@@ -11,6 +11,7 @@ class Purpose(StrEnum):
     READ = "read"
     PLAN = "plan"
     SUMMARY = "summary"
+    SEARCH = "search"
 
 
 @dataclass(frozen=True)
@@ -18,14 +19,16 @@ class Limits:
     thinking: Literal["low", "medium"]
     output_tokens: int
     seconds: int
+    shows_thinking: bool = False
 
 
 LIMITS = {
-    Purpose.CHAT: Limits(thinking="low", output_tokens=8_000, seconds=120),
-    Purpose.DRAFT: Limits(thinking="medium", output_tokens=16_000, seconds=300),
+    Purpose.CHAT: Limits(thinking="medium", output_tokens=8_000, seconds=120, shows_thinking=True),
+    Purpose.DRAFT: Limits(thinking="low", output_tokens=16_000, seconds=300),
     Purpose.READ: Limits(thinking="low", output_tokens=8_000, seconds=120),
     Purpose.PLAN: Limits(thinking="medium", output_tokens=16_000, seconds=180),
     Purpose.SUMMARY: Limits(thinking="low", output_tokens=16_000, seconds=300),
+    Purpose.SEARCH: Limits(thinking="low", output_tokens=8_000, seconds=60),
 }
 
 
@@ -88,6 +91,25 @@ class Usage:
             cache_write_tokens=add(self.cache_write_tokens, other.cache_write_tokens),
             output_tokens=add(self.output_tokens, other.output_tokens),
         )
+
+
+@dataclass(frozen=True)
+class Thought:
+    text: str
+
+
+@dataclass(frozen=True)
+class Source:
+    url: str
+    title: str
+
+
+@dataclass(frozen=True)
+class Found:
+    text: str
+    sources: list[Source]
+    suggestions: str
+    usage: Usage
 
 
 @dataclass(frozen=True)

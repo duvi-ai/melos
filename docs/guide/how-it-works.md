@@ -27,6 +27,8 @@ The agent writes the post and tells Riya in the chat which day it chose, and why
 ![Riya's post in Melos, with a comment from Tomas under it and the chat beside it](/screens/write-light.png){.light-only}
 ![Riya's post in Melos, with a comment from Tomas under it and the chat beside it](/screens/write-dark.png){.dark-only}
 
+Under it stands a question: how did anyone find out? She answers in one sentence, and the draft gets a better beginning.
+
 Riya can type over the draft, or ask for a change in the chat, such as a shorter ending. The agent then changes that part and leaves the rest alone. Tomas has read the draft too, and his comment says that he is fine with being named. Colleagues can comment, but only Riya can change her post. Earlier versions are kept under **History**.
 
 ## 4. You publish it

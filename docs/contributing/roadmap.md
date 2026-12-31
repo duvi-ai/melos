@@ -4,17 +4,16 @@ description: 'What comes next in Melos: images, video, graphics and more, each w
 
 # Roadmap
 
-Today Melos turns updates into drafts, plans them around each other, shows them in a calendar, shares a launch out between several people, and keeps comments and history. Next come posts that are more than text.
+Today Melos turns updates into drafts, plans them around each other, shows them in a calendar, shares a launch out between several people, keeps comments and history, and reads the web when you ask. Next come posts that are more than text.
 
 The table shows them in the order we expect to build them. Behind each name is an issue with the plan and the questions that are still open. If you would like to build one, or if you need one sooner than the others, please tell us there, because that is how we decide what comes first.
 
-| Next                                                                    | What it brings                                     |
-| ----------------------------------------------------------------------- | -------------------------------------------------- |
-| [Images and video](https://github.com/duvi-ai/melos/issues/94)          | Add pictures or a video to a post                  |
-| [Reading the web](https://github.com/duvi-ai/melos/issues/97)           | The agent can check a fact or read a link you send |
-| [Graphics](https://github.com/duvi-ai/melos/issues/98)                  | A simple picture made from the words of a post     |
-| [A plugin for Claude Code](https://github.com/duvi-ai/melos/issues/100) | Connect in one step                                |
-| [Version 1.0](https://github.com/duvi-ai/melos/issues/101)              | The first release we announce                      |
+| Next                                                                    | What it brings                                 |
+| ----------------------------------------------------------------------- | ---------------------------------------------- |
+| [Images and video](https://github.com/duvi-ai/melos/issues/94)          | Add pictures or a video to a post              |
+| [Graphics](https://github.com/duvi-ai/melos/issues/98)                  | A simple picture made from the words of a post |
+| [A plugin for Claude Code](https://github.com/duvi-ai/melos/issues/100) | Connect in one step                            |
+| [Version 1.0](https://github.com/duvi-ai/melos/issues/101)              | The first release we announce                  |
 
 While we work on these, three people are going to [use Melos for two weeks](https://github.com/duvi-ai/melos/issues/102) in their normal working life. What they tell us may well change the order. Everything that is already finished is in the [changelog](https://github.com/duvi-ai/melos/blob/main/CHANGELOG.md).
 

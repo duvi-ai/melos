@@ -45,9 +45,26 @@ export type LaunchAdded = ActionBase & {
   after: { name: string; day: string };
 };
 
+export type Changed = ActionBase & {
+  kind: 'changed';
+  before: { fields: Record<string, unknown> } | null;
+  after: {
+    page:
+      | 'post'
+      | 'profile'
+      | 'settings'
+      | 'people'
+      | 'launch'
+      | 'launches'
+      | 'updates';
+    title: string;
+    text: string;
+  };
+};
+
 export type PostAction = PostWritten | PostChanged | PostPlanned | PostMoved;
 
-export type Action = NoteAction | PostAction | LaunchAdded;
+export type Action = NoteAction | PostAction | LaunchAdded | Changed;
 
 export type Message = {
   id: string;
@@ -56,6 +73,8 @@ export type Message = {
   reply_id: string | null;
   failed: boolean;
   actions: Action[];
+  sources: { url: string; title: string }[];
+  suggestions: string[];
   created_at: string;
 };
 
@@ -69,8 +88,13 @@ export type Writing = {
   number: number;
   doing: string | null;
   text: string;
+  thinking: { kind: 'thought' | 'step'; text: string }[];
+  seconds: number;
 };
 
-export type WritingPiece = Omit<Writing, 'message_id'> & { clear: boolean };
+export type WritingPiece = Omit<Writing, 'message_id' | 'thinking'> & {
+  clear: boolean;
+  thought: string;
+};
 
 export const MOST_MESSAGE_CHARACTERS = 4000;

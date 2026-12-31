@@ -14,14 +14,24 @@ Look up the updates behind it, and the ones around them: the best detail is ofte
 - **What the author got wrong.** Owning up is the strongest thing a post can hold, so never soften it and never hide it.
 - **The exact number:** 4,100 pupils, five tries, 19:40.
 
+## Know what kind of post it is
+
+The posts that people read to the end and answer are one of three kinds. Take the one the facts carry, and leave the other two:
+
+- **The author had something at stake.** They got it wrong, found out late or changed their mind. Stay with that moment, and say what it was like if they told you.
+- **The reader can use it.** Say exactly what was done, so that somebody with the same problem could do it tomorrow, and give the number that shows it worked.
+- **The author takes a side.** They believe something others in their work don't, and what happened is the reason. The side has to be theirs, from what they said or a note, never yours.
+
+When none of them is there, it is a small piece of news, and it stays short.
+
 ## Tell it
 
 1. **Open in the middle of it.** The first line is all most people see. It holds the moment, the mistake, what somebody said, or the news itself, short enough for one breath. How things used to work is background, and comes after it.
 2. **Go in the order it happened.** What it was like, what they found, what they did. Say "I" for what the author did and name whoever did the rest.
 3. **Explain a hard word by what people saw.** "Every row opened its own connection" needs "so 200 rows were fine and 4,000 were not".
-4. **Stop when the story stops.** The last line is one more fact, or what is true now. A line that says what it all means, what it taught or what matters takes the ending away from the reader, so cut it.
+4. **Stop when the story stops.** The last line is one more fact, or what is true now. A line that says what it all means, what it taught or what matters takes the ending away from the reader, so cut it, unless the author said it themselves.
 
-Short paragraphs, often one sentence. With a real story, 100 to 250 words. With one small fact, three or four sentences, because padding shows. Never over 3,000 characters.
+Short paragraphs, often one sentence. With a real story, 100 to 250 words, and it usually comes out too short because the scene is missing: who was there, what they saw first, what they tried, what it turned out to be. Use every fact that belongs to the story before you stop. With one small fact, three or four sentences, because padding shows. Never over 3,000 characters.
 
 ## Only what is true
 

@@ -28,6 +28,7 @@ ROOT_FILES = {
 }  # fmt: skip
 SQL_ROLES = {"repository", "models", "database"}
 SPLIT_ROLES = {"service", "repository"}
+FOLDERS_FROM = 3
 ACROSS_ORGANIZATIONS = "_everywhere"
 CLIENT_PACKAGES = {
     "aiosmtplib", "anthropic", "fastembed", "google", "httpx", "httpx2", "langchain", "ollama",
@@ -47,12 +48,27 @@ def imports(tree: ast.AST) -> Iterator[tuple[int, str]]:
 
 
 def role(path: Path) -> str:
+    if path.parent.name in SPLIT_ROLES:
+        return path.parent.name
     first, _, topic = path.stem.partition("_")
     return first if topic and first in SPLIT_ROLES else path.stem
 
 
 def is_domain_file(path: Path) -> bool:
-    return path.name in DOMAIN_FILES or role(path) in SPLIT_ROLES
+    inside = path.relative_to(APP).parts[1:]
+    if len(inside) == 1:
+        return path.name in DOMAIN_FILES or role(path) in SPLIT_ROLES
+    return len(inside) == 2 and inside[0] in SPLIT_ROLES
+
+
+def check_folders(domain: Path) -> Iterator[tuple[int, str]]:
+    services = [path for path in domain.rglob("*.py") if role(path) == "service"]
+    needs_folders = sum(path.name != "__init__.py" for path in services) >= FOLDERS_FROM
+    for name in sorted(SPLIT_ROLES):
+        if needs_folders and any(domain.glob(f"{name}*.py")):
+            yield 1, f"has {FOLDERS_FROM} or more services, so {name} is a folder"
+        if not needs_folders and (domain / name).is_dir():
+            yield 1, f"has fewer than {FOLDERS_FROM} services, so {name} is a file"
 
 
 def check_place(path: Path) -> Iterator[tuple[int, str]]:
@@ -63,7 +79,7 @@ def check_place(path: Path) -> Iterator[tuple[int, str]]:
         return
     if folder not in DOMAINS | PARTS:
         yield 1, f"is in app/{folder}/, which is not a known folder"
-    if folder in DOMAINS and (len(inside) > 1 or not is_domain_file(path)):
+    if folder in DOMAINS and not is_domain_file(path):
         yield 1, f"is not one of the files a domain may have: {', '.join(sorted(DOMAIN_FILES))}"
 
 
@@ -145,10 +161,13 @@ def check(path: Path) -> Iterator[tuple[int, str]]:
 def main() -> int:
     folders = (APP, ROOT / "alembic", ROOT / "scripts", ROOT / "tests")
     files = [path for folder in folders for path in sorted(folder.rglob("*.py"))]
+    domains = [APP / name for name in sorted(DOMAINS) if (APP / name).is_dir()]
+    found = [(path, sorted(set(check(path)))) for path in files]
+    found += [(domain, list(check_folders(domain))) for domain in domains]
     problems = [
         f"{path.relative_to(ROOT)}:{line} {message}"
-        for path in files
-        for line, message in sorted(set(check(path)))
+        for path, lines in found
+        for line, message in lines
     ]
     print("\n".join(problems) or f"Structure: {len(files)} files, all pass.")
     return 1 if problems else 0

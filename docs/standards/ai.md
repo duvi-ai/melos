@@ -90,6 +90,9 @@ Never use a real customer's text for this in a public pull request.
 - **The newest Gemini models are not for every project on Vertex AI.** It then refuses with a 403, and not on every call: seven of eight for `gemini-helium`, none for `gemini-3.8-flash`. One call that works proves little.
 - **Ollama drops the beginning of a text that is too long** and says nothing. Check the size before sending.
 - **A server that only speaks like OpenAI** may ignore `max_completion_tokens`. Ollama does. Send it `max_tokens`, and ask for the token counts.
+- **OpenAI's summaries of thinking** need a verified organization. Asking for one without that is a 400 for the whole call, so we leave it out.
+- **Sources of a web search:** LangChain gives the sources of each provider in one form, as `citation` annotations in `content_blocks`. Its package for OpenRouter drops them.
+- **Google asks for its strip of searches to be shown** with an answer from a Gemini API key. Take it from `grounding_metadata` and change nothing in it.
 - **The model's own form of a reply** must go back unchanged within one run, because thinking is signed. `FromModel.original` carries it. Never save it: another model can't read it.
 - **`usage_metadata` is missing with some servers,** and in a stream it comes at the end. Save null, not zero.
 - **A schema answer** works differently for each provider. `with_structured_output` picks a way. Small models still get it wrong, which is what the one more try is for.
@@ -107,5 +110,7 @@ December 2026, with `langchain-openai` 1.8.11, `-google-genai` 4.6.1, `-anthropi
 | Ollama, `qwen3:1.7b`       | Writing and forms. This small model filled its tool in wrongly             |                                                                              |
 | Claude                     |                                                                            | A wrong key and no connection for real, the rest from the documented answers |
 | OpenRouter                 |                                                                            | The same                                                                     |
+
+The web, January 2027: `gemini-3.8-flash` and `gpt-5.4-mini` searched, opened the pages they were given and named their sources. For Claude we only checked what we send and how we read the documented answer.
 
 Do you have a key for Claude or OpenRouter? [Tell us how it goes](https://github.com/duvi-ai/melos/issues/104).

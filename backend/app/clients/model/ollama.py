@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Any
 
 import httpx
 import ollama
@@ -42,6 +43,10 @@ async def check_size(name: str, purpose: Purpose, tokens: int) -> None:
     window = await read_window(name)
     if tokens + LIMITS[purpose].output_tokens > window:
         raise Blocked(f"The model in MODEL can only read {window} tokens. Choose one with more")
+
+
+def list_web_tools(_: str, *, may_search: bool) -> list[dict[str, Any]]:
+    return []
 
 
 def read_error(error: Exception) -> Exception | None:

@@ -298,16 +298,21 @@ textarea.text:focus {
   line-height: var(--line-height-body);
 }
 
-.asked + .text {
+.asked + .text,
+.text + .asked {
   margin-top: var(--space-5);
   padding-top: var(--space-5);
   border-top: var(--border-hairline-width) solid var(--color-border-soft);
 }
 
-.askedFirst {
-  color: var(--color-warning-text);
+.askedWhy {
+  color: var(--color-text-muted);
   font-size: var(--font-size-small);
   line-height: var(--line-height-small);
+}
+
+.askedWhy[data-needed] {
+  color: var(--color-warning-text);
 }
 
 .answer {

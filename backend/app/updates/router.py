@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query, Response
 from app.database import Session
 from app.features.schemas import FeatureNameOut
 from app.organizations.dependencies import CurrentMember
-from app.posts import service as posts
+from app.posts.service import posts
 from app.schemas import Data, Day
 from app.search import service as search
 from app.search.dependencies import CurrentQuestion

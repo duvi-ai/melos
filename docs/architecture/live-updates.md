@@ -22,16 +22,18 @@ sequenceDiagram
 
 **A signal carries only a kind and an id, never content.** Permission is therefore checked on the normal request, and a signal can't leak anything. The one exception is a chat reply while it is being written, sent word by word to the one person reading it.
 
-| Signal    | Sent to          | Refreshes                                              |
-| --------- | ---------------- | ------------------------------------------------------ |
-| `update`  | The organization | Updates                                                |
-| `post`    | The organization | Write, Calendar, Launches, the open post               |
-| `comment` | The organization | The open post, the author's bell. The id is the post's |
-| `launch`  | The organization | Launches                                               |
-| `member`  | The organization | People, also when someone's agents change              |
-| `message` | The person       | Chat                                                   |
-| `reply`   | The person       | The words of a reply, as they are written              |
-| `note`    | The person       | Profile                                                |
+| Signal         | Sent to          | Refreshes                                              |
+| -------------- | ---------------- | ------------------------------------------------------ |
+| `update`       | The organization | Updates                                                |
+| `post`         | The organization | Write, Calendar, Launches, the open post               |
+| `comment`      | The organization | The open post, the author's bell. The id is the post's |
+| `launch`       | The organization | Launches                                               |
+| `member`       | The organization | People, also when someone's agents change              |
+| `message`      | The person       | Chat                                                   |
+| `reply`        | The person       | The words of a reply and its thinking, as they come    |
+| `note`         | The person       | Profile                                                |
+| `profile`      | The person       | Profile, the name in the sidebar                       |
+| `organization` | The organization | People, Settings, the name in the sidebar              |
 
 Rules:
 

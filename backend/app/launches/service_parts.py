@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from datetime import date, timedelta
 from uuid import UUID
 
-from app.chat import service as chat
+from app.chat.service import chat
 from app.database import AsyncSession
 from app.errors import AppError
 from app.launches import repository as launches_repo
@@ -12,10 +12,9 @@ from app.launches.models import Launch
 from app.launches.service import OpenLaunch
 from app.organizations import service as orgs
 from app.organizations.models import Membership
-from app.posts import service as posts
-from app.posts import service_drafts as drafts
-from app.posts import service_launches as launch_posts
 from app.posts.models import Post
+from app.posts.service import drafts, posts
+from app.posts.service import launches as launch_posts
 from app.users import service as users
 
 MOST_PARTS = 8

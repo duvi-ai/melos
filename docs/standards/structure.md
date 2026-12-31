@@ -41,7 +41,7 @@ backend/
 │   ├── features/ updates/ posts/ launches/ comments/ bell/
 │   ├── chat/ notes/ search/ events/ health/
 │   │
-│   ├── agent/          loop, context, checks, prompts, skills, tools, tasks
+│   ├── agent/          loop, runs, page, words, tools, prompts, skills
 │   ├── mcp/            the server and its three tools
 │   ├── oauth/          sign-in for coding agents
 │   ├── jobs/           the queue
@@ -66,6 +66,17 @@ A domain has these files and no others. Start with the ones you need.
 | `models.py`       | SQLAlchemy models                            |                                                    |
 | `dependencies.py` | FastAPI dependencies                         |                                                    |
 | `tasks.py`        | Job handlers, each calling a service         | Holds a rule                                       |
+
+**A domain with three or more services has folders** instead, `service/` and `repository/`, with one file for each topic. The main one has the name of the domain, and `__init__.py` stays empty:
+
+```text
+posts/
+├── router.py  schemas.py  models.py
+├── service/       posts, drafts, versions, planning, launches, search
+└── repository/    posts, versions, planning
+```
+
+With one or two, it stays flat: `service.py` and `service_parts.py`. The checker refuses a mix of both.
 
 No `utils.py`, `helpers.py` or `common.py`. A function belongs to the domain whose words it uses.
 
@@ -129,7 +140,7 @@ sequenceDiagram
 
 - The router turns the model into its schema: `Data(data=PostOut.model_validate(post))`.
 - Every function takes `session` first. In the data of an organization, `organization_id` comes next.
-- Functions, not classes. A service is a module: `from app.posts import service as posts`.
+- Functions, not classes. A service is a module: `from app.notes import service as notes`, or `from app.posts.service import posts, versions`.
 
 ### Who may call whom
 
@@ -140,14 +151,14 @@ sequenceDiagram
 | `repository.py`                                         | The database. It may join another domain's table to read, never to write |
 | `clients/`                                              | The outside. It knows nothing about posts or people                      |
 
-A domain never imports `agent/` or `mcp/`. Only `health/` may ask `agent/` how it is doing. When a new chat message needs a reply, `chat/service.py` adds a job named `agent.reply`, and `agent/tasks.py` handles it.
+A domain never imports `agent/` or `mcp/`. Only `health/` may ask `agent/` how it is doing. When a new chat message needs a reply, `chat/service/chat.py` adds a job named `agent.reply`, and `agent/tasks.py` handles it.
 
 Two services must never import each other, and a function import doesn't hide the circle. These are settled:
 
 - `organizations/` calls `auth/`, `users/`, `posts/` and `jobs/`. None of them calls it back.
 - `posts/` calls neither `organizations/` nor `updates/`, because both lead back to it. What it needs from their tables, its repository reads.
 - `comments/` calls `posts/`, which knows nothing about comments.
-- `launches/` calls `posts/`, `chat/` and `organizations/`. A part is a post, so `posts/` keeps the rules for it in `service_launches.py` and knows a launch only by its id.
+- `launches/` calls `posts/`, `chat/` and `organizations/`. A part is a post, so `posts/` keeps the rules for it in `service/launches.py` and knows a launch only by its id.
 - `bell/` has no table. Its repository reads comments and posts, and `organizations/` saves when it was opened. Nothing calls it.
 - `search/` calls `updates/` and `posts/`. Neither calls it back: they add a job, and `search/tasks.py` handles it.
 - `profiles/` calls `organizations/`. What is private goes with the membership in the database, so leaving needs no call to `profiles/`, `notes/` or `chat/`.
@@ -161,17 +172,20 @@ A repository function that really works across organizations, such as a cleaning
 agent/
 ├── service.py          calls a model and records it
 ├── loop.py             call the model, run its tools, repeat
-├── context.py          builds what it sees
-├── checks.py           checks a text before it is saved
-├── drafts.py           the draft run
-├── edits.py            changes a text by finding exact words
-├── readers.py          the fresh reader
-├── wakes.py            what it does when nobody asked: planning, moving, the morning
-├── launching.py        shares out a launch
 ├── tasks.py            the jobs that start all of it
+├── runs/               one file for each kind of run
+│   ├── reply.py        answers in the chat
+│   ├── drafts.py       writes a post
+│   ├── mentions.py     answers an @melos in a comment
+│   ├── wakes.py        when nobody asked: planning, moving, the morning
+│   ├── launching.py    shares out a launch
+│   └── summary.py      folds the older chat
+├── page/               what it sees: context.py, views.py, texts.py
+├── words/              checks.py, edits.py, and readers.py, the fresh reader
+├── tools/              one file per tool, in the groups below
+│   └── reading/ posts/ launches/ person/ organization/ endings/
 ├── prompts/*.md        the rules, and one file for each kind of call
-├── skills/*.md         planning, writing, editing, launches
-└── tools/*.py          one file per tool
+└── skills/*.md         planning, writing, editing, launches
 ```
 
 ## The frontend
@@ -190,8 +204,8 @@ Each layer imports only from the ones below it. Inside a slice: `ui/`, `model/` 
 
 ## Adding something new
 
-| You need                        | Do                                                                                                                                                            |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A new domain or part            | Ask. Then change `check_structure.py`, this page and [System](/architecture/system) together                                                                  |
-| A new file at the top of `app/` | Ask. It is nearly always a domain                                                                                                                             |
-| A file over 400 lines           | Split `service.py` or `repository.py` by what it is about: `service_history.py`, `repository_history.py`. The checker knows these names. Never `service_2.py` |
+| You need                        | Do                                                                                                                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A new domain or part            | Ask. Then change `check_structure.py`, this page and [System](/architecture/system) together                                                                                            |
+| A new file at the top of `app/` | Ask. It is nearly always a domain                                                                                                                                                       |
+| A file over 400 lines           | Split `service.py` or `repository.py` by what it is about: `service_history.py`, `repository_history.py`. From the third service on, [a folder](#inside-a-domain). Never `service_2.py` |

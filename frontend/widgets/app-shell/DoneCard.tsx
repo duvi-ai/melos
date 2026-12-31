@@ -1,5 +1,6 @@
 import type {
   Action,
+  Changed,
   NoteAction,
   PostAction,
   PostWritten,
@@ -24,6 +25,16 @@ const WRITTEN_TITLES: Record<
   asked: 'Needs an answer',
   kept_aside: 'Kept in History, because you changed the post',
   failed: 'Unable to write this post',
+};
+
+const PAGES: Record<Changed['after']['page'], (id: string) => string> = {
+  post: (id) => withSearchParams('/write', { post: id }),
+  profile: () => '/profile',
+  settings: () => '/settings',
+  people: () => '/people',
+  launch: (id) => `/launches/${id}`,
+  launches: () => '/launches',
+  updates: () => '/updates',
 };
 
 function titleOf(action: PostAction): string {
@@ -78,6 +89,16 @@ export function DoneCard({ action }: { action: Action }) {
           href={`/launches/${action.target_id}`}
         >
           {`${action.after.name}, ${longDayLabel(action.after.day)}`}
+        </ActionCard>
+      );
+    case 'changed':
+      return (
+        <ActionCard
+          title={action.undone_at ? 'Undone' : action.after.title}
+          href={PAGES[action.after.page](action.target_id)}
+          lines
+        >
+          {action.after.text}
         </ActionCard>
       );
     default:

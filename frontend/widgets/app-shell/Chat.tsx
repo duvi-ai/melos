@@ -10,6 +10,7 @@ import {
   ChatTurn,
   Composer,
   FailedTurn,
+  TurnSources,
   TurnTools,
 } from '@/features/chat';
 import { byDay } from '@/shared/lib/by-day';
@@ -24,6 +25,7 @@ import { useMessages } from './messages-context';
 function canUndo({ kind, before, after, undone_at }: Action): boolean {
   if (undone_at) return false;
   if (kind === 'post_planned' || kind === 'post_moved') return true;
+  if (kind === 'changed') return before !== null;
   return (
     (kind === 'post_written' || kind === 'post_changed') &&
     Boolean(before.version_id && after?.version_id)
@@ -54,7 +56,7 @@ function Thread() {
     .reverse()
     .flatMap(({ day, at, items }) => [
       <DayDivider key={day} at={at} />,
-      ...items.reverse().map(({ id, role, text, actions, failed }) =>
+      ...items.reverse().map(({ id, role, text, failed, ...message }) =>
         role === 'person' ? (
           <ChatTurn key={id} role="user" content={text}>
             {failed && (
@@ -70,15 +72,21 @@ function Thread() {
             key={replyKey(keys.get(id) ?? id)}
             role="agent"
             content={text}
+            thinking={chat.written[keys.get(id) ?? '']?.thinking}
+            seconds={chat.written[keys.get(id) ?? '']?.seconds}
           >
-            {actions.map((action) => (
+            {message.actions.map((action) => (
               <DoneCard key={action.id} action={action} />
             ))}
+            <TurnSources
+              sources={message.sources}
+              suggestions={message.suggestions}
+            />
             <TurnTools
               text={text}
               pending={chat.undoing}
               error={chat.undoFailed?.id === id ? chat.undoFailed.text : null}
-              onUndo={undoIn(id, actions)}
+              onUndo={undoIn(id, message.actions)}
             />
           </ChatTurn>
         ),
@@ -100,6 +108,8 @@ function Thread() {
         role="agent"
         content={chat.writing?.text ?? ''}
         doing={chat.writing?.doing}
+        thinking={chat.writing?.thinking}
+        seconds={chat.writing?.seconds}
         writing
       />,
     );

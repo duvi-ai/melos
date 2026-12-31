@@ -5,12 +5,22 @@ from time import monotonic
 from typing import Any
 
 from app.agent import service as agent
+from app.agent.page.texts import read_prompt
 from app.agent.service import Caller
-from app.agent.texts import read_prompt
-from app.agent.tools import AgentTool, Audience, Work, use
+from app.agent.tools import AgentTool, Audience, Result, Work, use
 from app.chat.schemas import Call, Step
 from app.clients import model
-from app.clients.model import FromModel, FromPerson, FromTool, Message, Purpose, Reply, Tool, Usage
+from app.clients.model import (
+    FromModel,
+    FromPerson,
+    FromTool,
+    Message,
+    Purpose,
+    Reply,
+    Thought,
+    Tool,
+    Usage,
+)
 from app.clients.model.calls import BYTES_PER_TOKEN
 from app.config import get_settings
 
@@ -53,6 +63,8 @@ async def _ask(
             async for part in parts:
                 if isinstance(part, Reply):
                     answered = part.message
+                elif isinstance(part, Thought):
+                    await audience.think(part.text)
                 else:
                     await audience.add(part)
     except model.Unfit:
@@ -110,20 +122,26 @@ async def run(
 
         most_bytes = min(most_result, left // (2 * len(calls))) * BYTES_PER_TOKEN
         results = [
-            await use(tools, work, call, audience, most_bytes=most_bytes)
+            await use(tools, work, call, audience, sent, most_bytes=most_bytes)
             if ending or monotonic() < out_of_time_at
-            else OUT_OF_TIME
+            else Result(OUT_OF_TIME)
             for call in calls
         ]
         used = list(zip(calls, results, strict=True))
         was_empty = False
-        sent += [answered, *(FromTool(call.id, said) for call, said in used)]
+        sent += [answered, *(FromTool(call.id, result.text) for call, result in used)]
         steps.append(
             Step(
                 text=answered.text,
                 calls=[
-                    Call(name=call.name, arguments=call.arguments, result=said)
-                    for call, said in used
+                    Call(
+                        name=call.name,
+                        arguments=call.arguments,
+                        result=result.text,
+                        sources=result.sources,
+                        suggestions=result.suggestions,
+                    )
+                    for call, result in used
                 ],
             )
         )

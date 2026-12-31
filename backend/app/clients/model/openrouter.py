@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Any
 
 import httpx
 from langchain_core.language_models import BaseChatModel
@@ -34,6 +35,10 @@ def connect(name: str, purpose: Purpose) -> BaseChatModel:
     if limits.thinking in (model.profile or {}).get("reasoning_effort_levels", []):
         model.reasoning = {"effort": limits.thinking}
     return model
+
+
+def list_web_tools(_: str, *, may_search: bool) -> list[dict[str, Any]]:
+    return []
 
 
 def read_error(error: Exception) -> Exception | None:

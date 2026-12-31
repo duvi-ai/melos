@@ -2,6 +2,7 @@ export { messagePagePath, messagesPath, undoPath } from './api/path';
 export {
   MOST_MESSAGE_CHARACTERS,
   type Action,
+  type Changed,
   type Message,
   type MessagePage,
   type NoteAction,
