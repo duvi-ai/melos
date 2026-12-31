@@ -39,9 +39,15 @@ export type PostMoved = ActionBase & {
   after: { day: string; reason: string };
 };
 
+export type LaunchAdded = ActionBase & {
+  kind: 'launch_added';
+  before: null;
+  after: { name: string; day: string };
+};
+
 export type PostAction = PostWritten | PostChanged | PostPlanned | PostMoved;
 
-export type Action = NoteAction | PostAction;
+export type Action = NoteAction | PostAction | LaunchAdded;
 
 export type Message = {
   id: string;

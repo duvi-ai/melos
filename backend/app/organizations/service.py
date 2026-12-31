@@ -17,6 +17,10 @@ from app.users import service as users
 from app.users.models import User
 
 
+def has_role(member: Membership, least: Role) -> bool:
+    return ROLE_ORDER[Role(member.role)] >= ROLE_ORDER[least]
+
+
 def check_role_grant(actor_role: Role, target_role: Role) -> None:
     if actor_role is Role.OWNER:
         return

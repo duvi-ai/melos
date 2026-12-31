@@ -59,12 +59,12 @@ async def write_draft(job: Job) -> None:
     await drafts.write(work, post_id, job.held_by, answered=job.payload["answered"])
 
 
-async def _tell_not_planned(session: AsyncSession, job: Job) -> None:
+async def _tell_launch(session: AsyncSession, job: Job) -> None:
     if job.organization_id is not None:
         launches.tell(session, job.organization_id, UUID(job.payload["launch_id"]))
 
 
-@handles(launches.PLAN_KIND, lane=Lane.PLAN, on_stop=_tell_not_planned)
+@handles(launches.PLAN_KIND, lane=Lane.PLAN, on_stop=_tell_launch, on_wait=_tell_launch)
 async def plan_launch(job: Job) -> None:
     if job.organization_id is None or job.user_id is None or job.held_by is None:
         return

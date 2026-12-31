@@ -12,7 +12,12 @@ import { Field } from '@/shared/ui/field/Field';
 import { Input } from '@/shared/ui/field/Input';
 import { Textarea } from '@/shared/ui/field/Textarea';
 import { FormDialog } from '@/shared/ui/overlay/FormDialog';
-import { FACTS_HINT, MOST_FACTS, MOST_NAME } from '../model/limits';
+import {
+  FACTS_HINT,
+  FILLED_HINT,
+  MOST_FACTS,
+  MOST_NAME,
+} from '../model/limits';
 
 const MOST_SUGGESTED = 5;
 
@@ -30,6 +35,7 @@ export function NewLaunchDialog({
   const [name, setName] = useState('');
   const [day, setDay] = useState(today);
   const [facts, setFacts] = useState('');
+  const [found, setFound] = useState('');
   const { pending, error, run, clear } = useRequest();
 
   async function suggestFacts() {
@@ -46,7 +52,9 @@ export function NewLaunchDialog({
     const headlines = page?.updates
       .slice(0, MOST_SUGGESTED)
       .map(({ headline }) => headline);
-    if (headlines) setFacts((typed) => typed || headlines.join('\n'));
+    if (!headlines?.length) return;
+    setFound(headlines.join('\n'));
+    setFacts((typed) => typed || headlines.join('\n'));
   }
 
   async function plan() {
@@ -98,7 +106,7 @@ export function NewLaunchDialog({
       <Field
         label="What’s true about it"
         htmlFor={`${id}-facts`}
-        hint={FACTS_HINT}
+        hint={facts && facts === found ? FILLED_HINT : FACTS_HINT}
       >
         <Textarea
           id={`${id}-facts`}

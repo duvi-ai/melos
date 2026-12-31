@@ -69,6 +69,10 @@ LangChain's own retries are off. Only the queue retries, or a job would be tried
 
 **A job that stops can say so.** `@handles(..., on_stop=...)` runs in the transaction that stops it, also when its last worker died, so the open page hears of it. "Try again" starts the same job over with `jobs.restart`.
 
+**A job that waits for its next try can say so too.** `@handles(..., on_wait=...)` runs in the transaction that puts it back, so the page can say when Melos tries again. "Try now" is `jobs.start_now`, which moves that time to now and leaves a running job alone.
+
+**A long job can say how far it is.** `jobs.add_to_payload` adds to the payload of the job a worker holds, such as the ids of the people a launch is shared out among. A worker that lost its hold can't.
+
 A stopped job is shown where it belongs: "Unable to reply. Try again." beside the message, never a spinner that doesn't end. `python -m app.cli jobs` lists waiting and stopped ones.
 
 ## Rules for writing one

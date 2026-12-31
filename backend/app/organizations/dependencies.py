@@ -8,7 +8,7 @@ from app.auth.dependencies import CurrentUser
 from app.database import Session
 from app.errors import AppError
 from app.organizations import service as orgs
-from app.organizations.models import ROLE_ORDER, Membership, Role
+from app.organizations.models import Membership, Role
 
 
 async def get_current_member(
@@ -24,7 +24,7 @@ CurrentMember = Annotated[Membership, Depends(get_current_member)]
 
 def require(role: Role) -> Callable[[Membership], Coroutine[Any, Any, Membership]]:
     async def check(member: CurrentMember) -> Membership:
-        if ROLE_ORDER[Role(member.role)] < ROLE_ORDER[role]:
+        if not orgs.has_role(member, role):
             raise AppError("FORBIDDEN", "Your role cannot do this", 403)
         return member
 

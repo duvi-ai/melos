@@ -76,12 +76,14 @@ export function SettingsCard({
 }
 
 export function SettingRow({
+  mark,
   label,
   description,
   children,
   align = 'center',
   full,
 }: {
+  mark?: ReactNode;
   label?: ReactNode;
   description?: ReactNode;
   children?: ReactNode;
@@ -94,6 +96,7 @@ export function SettingRow({
       data-align={align}
       data-full={full || undefined}
     >
+      {mark}
       {(label || description) && (
         <div className={styles.rowMain}>
           {label && <span className={styles.rowLabel}>{label}</span>}

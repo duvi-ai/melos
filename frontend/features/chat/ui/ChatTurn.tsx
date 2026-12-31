@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Markdown } from '@/shared/ui/data/Markdown';
+import { Dots } from '@/shared/ui/status/Dots';
 import { settleMarkdown } from '../model/settle-markdown';
 import styles from './thread.module.css';
 
@@ -28,11 +29,7 @@ export function ChatTurn({
       )}
       {writing && !content && (
         <span className={styles.typing}>
-          <span aria-hidden="true" className={styles.dots}>
-            <i />
-            <i />
-            <i />
-          </span>
+          <Dots />
           {doing}
         </span>
       )}

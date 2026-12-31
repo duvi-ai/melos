@@ -18,3 +18,41 @@
   stroke-width: 5.1;
   stroke-linecap: round;
 }
+
+.face[data-mood] {
+  width: 2rem;
+  height: 2rem;
+}
+
+.face[data-mood] .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink var(--motion-duration-blink) infinite;
+}
+
+.face[data-mood='busy'] .eyes {
+  animation: look var(--motion-duration-look) ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,
+  96%,
+  100% {
+    transform: none;
+  }
+  98% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes look {
+  0%,
+  12%,
+  100% {
+    transform: translateX(-5px);
+  }
+  45%,
+  58% {
+    transform: translateX(5px);
+  }
+}

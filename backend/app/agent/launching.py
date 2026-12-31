@@ -210,6 +210,14 @@ async def plan(work: Work, launch_id: UUID, token: str) -> None:
                 session, opened, Question(launch.name, asked.vector)
             )
             messages = await _build(session, work, opened, candidates)
+            await launches.tell_considered(
+                session,
+                work.organization_id,
+                launch_id,
+                work.job_id,
+                token,
+                [candidate.user_id for candidate in candidates],
+            )
         taken = {post.topic.casefold() for post, _, _ in opened.posts}
         caller = Caller(work.organization_id, work.user_id)
         parts = await _choose(caller, messages, candidates, taken) if candidates else []

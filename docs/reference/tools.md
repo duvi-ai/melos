@@ -65,7 +65,8 @@ Each line has the day, person, feature, headline and detail. Read only.
 | `write`      | A new post: `topic` and `update_ids`. Or an old one: `post_id`. Optional: `request`, what the person wants from it                            |
 | `edit`       | `post_id`, `changes`: up to 10 of `find` and `replace`, and `summary`: what it did, in a few words, for History and the chat                  |
 | `plan`       | A new post: `topic`, `angle`, `day`, `reason`, `update_ids`. Or a move: `post_id`, `day`, `reason`. No `reason` when the person chose the day |
+| `add_launch` | `name`, `day` and `facts`. Only for a lead, an admin or the owner                                                                             |
 
 `chat` searches only the person's own. Their notes are always in front of the agent, so there is nothing to look up. `look_up` explains an empty result: which limits were on, and what to try next.
 
-The draft run has `look_up` and `save_draft`, with either `text` and `update_ids`, or `question`. It takes a `topic` too, which is used only when the post has none. A [wake](/architecture/agent#what-wakes-it) has `look_up`, `plan` and `finish`, with an optional `message`. A [request in a comment](/architecture/agent#a-request-in-a-comment) has all but `open_skill`, and `answer`: `text`, optional `is_question`, and `others`, one `text` for each other `comment_id` it dealt with.
+The draft run has `look_up` and `save_draft`, with either `text` and `update_ids`, or `question`. It takes a `topic` too, which is used only when the post has none. A [wake](/architecture/agent#what-wakes-it) has `look_up`, `plan` and `finish`, with an optional `message`. A [request in a comment](/architecture/agent#a-request-in-a-comment) has all but `open_skill` and `add_launch`, and `answer`: `text`, optional `is_question`, and `others`, one `text` for each other `comment_id` it dealt with.

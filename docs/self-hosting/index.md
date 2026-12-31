@@ -23,7 +23,7 @@ The provider charges you for what the agents write and read. You can see and lim
 ## 1. Get the release
 
 ```bash
-git clone --branch v0.1.8 https://github.com/duvi-ai/melos.git
+git clone --branch v0.1.9 https://github.com/duvi-ai/melos.git
 cd melos
 cp .env.example .env
 ```
@@ -34,7 +34,7 @@ Everything you can configure lives in this one file, and a comment above each li
 
 | Name                               | What to put                                                 |
 | ---------------------------------- | ----------------------------------------------------------- |
-| `MELOS_VERSION`                    | `0.1.8`                                                     |
+| `MELOS_VERSION`                    | `0.1.9`                                                     |
 | `PUBLIC_URL`                       | `https://melos.example.com`, without a slash at the end     |
 | `SECRET_KEY`, `POSTGRES_PASSWORD`  | Run `openssl rand -hex 32` once for each                    |
 | `SMTP_HOST` and the lines below it | From your email provider                                    |
@@ -141,11 +141,11 @@ Try this once before you need it.
 
 ## Update
 
-Read the [changelog](https://github.com/duvi-ai/melos/blob/main/CHANGELOG.md) and make a backup before you begin. Then fetch the new release, writing its version in place of `0.1.8`:
+Read the [changelog](https://github.com/duvi-ai/melos/blob/main/CHANGELOG.md) and make a backup before you begin. Then fetch the new release, writing its version in place of `0.1.9`:
 
 ```bash
 git fetch --tags
-git checkout v0.1.8
+git checkout v0.1.9
 ```
 
 Change `MELOS_VERSION` in `.env` to the same version, and start it:

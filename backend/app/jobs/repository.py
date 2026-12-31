@@ -2,9 +2,9 @@ from datetime import date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ARRAY, Text, bindparam, case, delete, func, select, text, update
+from sqlalchemy import ARRAY, Text, bindparam, case, cast, delete, func, select, text, update
+from sqlalchemy.dialects.postgresql import JSONB, Insert, insert
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
-from sqlalchemy.dialects.postgresql import Insert, insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -259,43 +259,32 @@ async def restart_job(session: AsyncSession, organization_id: UUID, once_key: st
     )
 
 
-async def list_stopped_keys(
-    session: AsyncSession, organization_id: UUID, once_keys: list[str]
-) -> set[str]:
-    result = await session.scalars(
-        select(Job.once_key).where(
+async def start_waiting_job(
+    session: AsyncSession, organization_id: UUID, once_key: str
+) -> str | None:
+    return await session.scalar(
+        update(Job)
+        .where(
             Job.organization_id == organization_id,
-            Job.once_key.in_(once_keys),
-            Job.state == "stopped",
+            Job.once_key == once_key,
+            Job.state == "waiting",
+            Job.run_at > func.now(),
         )
+        .values(run_at=func.now(), updated_at=func.now())
+        .returning(Job.lane)
     )
-    return {key for key in result if key is not None}
 
 
-async def list_known_keys_everywhere(session: AsyncSession, once_keys: list[str]) -> set[str]:
-    if not once_keys:
-        return set()
-    result = await session.scalars(
-        select(Job.once_key).where(
-            Job.once_key == func.any(bindparam("keys", once_keys, type_=ARRAY(Text)))
-        )
+async def add_to_payload(
+    session: AsyncSession, job_id: UUID, token: str, values: dict[str, Any]
+) -> bool:
+    result = await session.execute(
+        update(Job)
+        .where(Job.id == job_id, Job.state == "running", Job.held_by == token)
+        .values(payload=Job.payload.op("||")(cast(values, JSONB)), updated_at=func.now())
+        .returning(Job.id)
     )
-    return {key for key in result if key is not None}
-
-
-async def list_active_locks(
-    session: AsyncSession, organization_id: UUID, kind: str, lane: str, lock_keys: list[str]
-) -> set[str]:
-    result = await session.scalars(
-        select(Job.lock_key).where(
-            Job.organization_id == organization_id,
-            Job.kind == kind,
-            Job.lane == lane,
-            Job.lock_key.in_(lock_keys),
-            Job.state.in_(("waiting", "running")),
-        )
-    )
-    return {key for key in result if key is not None}
+    return result.scalar_one_or_none() is not None
 
 
 async def stop_expired_everywhere(session: AsyncSession, tries: dict[str, int]) -> list[Job]:

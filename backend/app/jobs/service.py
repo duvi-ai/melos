@@ -6,6 +6,7 @@ from uuid import UUID
 from app.database import AsyncSession
 from app.jobs import registry
 from app.jobs import repository as jobs_repo
+from app.jobs import repository_keys as keys_repo
 from app.jobs.errors import HoldLost
 from app.jobs.models import Job
 
@@ -101,23 +102,34 @@ async def require_finish(session: AsyncSession, job_id: UUID, token: str) -> Non
         raise HoldLost(f"Hold lost for job {job_id}")
 
 
+async def add_to_payload(
+    session: AsyncSession, job_id: UUID, token: str, values: dict[str, Any]
+) -> None:
+    if not await jobs_repo.add_to_payload(session, job_id, token, values):
+        raise HoldLost(f"Hold lost for job {job_id}")
+
+
 async def release(
     session: AsyncSession,
-    job_id: UUID,
+    job: Job,
     token: str,
     *,
     refund_attempt: bool = False,
     delay_seconds: float | None = None,
     error: str | None = None,
 ) -> bool:
-    return await jobs_repo.release_job(
+    released = await jobs_repo.release_job(
         session,
-        job_id,
+        job.id,
         token,
         refund_attempt=refund_attempt,
         delay_seconds=delay_seconds,
         error=error,
     )
+    handler = registry.lookup(job.kind)
+    if released and delay_seconds is not None and handler is not None and handler.on_wait:
+        await handler.on_wait(session, job)
+    return released
 
 
 async def _tell_stopped(session: AsyncSession, job: Job) -> None:
@@ -140,17 +152,31 @@ async def restart(session: AsyncSession, organization_id: UUID, once_key: str) -
     return lane is not None
 
 
+async def start_now(session: AsyncSession, organization_id: UUID, once_key: str) -> bool:
+    lane = await jobs_repo.start_waiting_job(session, organization_id, once_key)
+    if lane is not None:
+        await jobs_repo.notify(session, lane)
+    return lane is not None
+
+
+async def get_by_keys(
+    session: AsyncSession, organization_id: UUID, once_keys: list[str]
+) -> dict[str, Job]:
+    found = await keys_repo.list_by_keys(session, organization_id, once_keys)
+    return {job.once_key: job for job in found if job.once_key is not None}
+
+
 async def list_stopped(
     session: AsyncSession, organization_id: UUID, once_keys: list[str]
 ) -> set[str]:
-    return await jobs_repo.list_stopped_keys(session, organization_id, once_keys)
+    return await keys_repo.list_stopped_keys(session, organization_id, once_keys)
 
 
 async def list_active_locks(
     session: AsyncSession, organization_id: UUID, kind: str, lock_keys: list[str]
 ) -> set[str]:
     lane = registry.get(kind).lane.value
-    return await jobs_repo.list_active_locks(session, organization_id, kind, lane, lock_keys)
+    return await keys_repo.list_active_locks(session, organization_id, kind, lane, lock_keys)
 
 
 async def reclaim_expired(session: AsyncSession) -> int:
@@ -173,7 +199,7 @@ async def enqueue_clock_jobs(session: AsyncSession) -> int:
     ]
     for kind, find_due in registry.list_timed():
         due = await find_due(session)
-        known = await jobs_repo.list_known_keys_everywhere(session, [one.once_key for one in due])
+        known = await keys_repo.list_known_keys_everywhere(session, [one.once_key for one in due])
         added += [
             await add(
                 session,

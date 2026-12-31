@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Self
 from uuid import UUID
 
@@ -6,6 +6,7 @@ from pydantic import Field, model_validator
 
 from app.posts.schemas import PostRowOut
 from app.schemas import Body, Day, Line, Out, Text
+from app.users.schemas import PersonOut
 
 LaunchName = Annotated[Line, Field(min_length=1, max_length=80)]
 Facts = Annotated[Text, Field(min_length=1, max_length=2000)]
@@ -46,6 +47,8 @@ class LaunchOut(Out):
     facts: str
     is_planning: bool
     has_failed: bool
+    retry_at: datetime | None
+    considered: list[PersonOut]
     posts: list[PostRowOut]
 
 

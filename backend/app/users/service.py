@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -14,6 +15,12 @@ def normalize_email(email: str) -> str:
 
 async def get_by_id(session: AsyncSession, user_id: UUID) -> User | None:
     return await users_repo.get_by_id(session, user_id)
+
+
+async def get_by_ids(session: AsyncSession, user_ids: Sequence[UUID]) -> dict[UUID, User]:
+    if not user_ids:
+        return {}
+    return {user.id: user for user in await users_repo.list_by_ids(session, user_ids)}
 
 
 async def read_today(session: AsyncSession, user_id: UUID) -> date:

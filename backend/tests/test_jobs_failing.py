@@ -8,10 +8,12 @@ from sqlalchemy import delete, func, select, update
 from app.database import AsyncSession, transaction
 from app.jobs import registry, runner
 from app.jobs import service as jobs
-from app.jobs.errors import Blocked, Final, Outside, TryLater
+from app.jobs.errors import Blocked, Final, HoldLost, Outside, TryLater
 from app.jobs.models import Job
 from app.jobs.registry import Lane
 from app.organizations import repository as orgs_repo
+from app.organizations import service as orgs
+from app.users import service as users
 
 
 async def _clear_jobs(kind: str) -> None:
@@ -200,4 +202,59 @@ async def test_expired_hold_at_max_attempts_stops_instead_of_requeueing() -> Non
     assert stopped.held_until is None
     assert stopped.error == "Hold expired"
     assert told == [job_id]
+    await _clear_jobs(kind)
+
+
+async def test_a_waiting_try_is_told_and_can_start_now() -> None:
+    kind = f"test.waits.{uuid4().hex[:8]}"
+    told = asyncio.Event()
+    async with transaction() as session:
+        people = [
+            await users.create_if_missing(session, f"waits-{uuid4().hex[:8]}@example.com")
+            for _ in range(2)
+        ]
+        ours, theirs = [
+            (await orgs.create_organization(session, person, name="Waits"))[0].id
+            for person in people
+        ]
+
+    async def tell(_: AsyncSession, job: Job) -> None:
+        assert job.kind == kind
+        told.set()
+
+    @registry.handles(kind, lane=Lane.PLAN, on_wait=tell)
+    async def handle(job: Job) -> None:
+        assert job.held_by is not None
+        async with transaction() as session:
+            await jobs.add_to_payload(session, job.id, job.held_by, {"seen": job.attempts})
+        if job.attempts == 1:
+            raise Outside("timeout")
+
+    async with transaction() as session:
+        job = await jobs.add(session, kind, organization_id=ours, payload={"id": 1}, once_key=kind)
+        assert job is not None
+
+    stop = asyncio.Event()
+    worker = asyncio.create_task(runner.run(stop))
+    try:
+        async with asyncio.timeout(10):
+            await told.wait()
+        waiting = await _wait_for_state(job.id, "waiting")
+        assert waiting.payload == {"id": 1, "seen": 1}
+        assert waiting.run_at > datetime.now(UTC) + timedelta(seconds=10)
+        async with transaction() as session:
+            assert not await jobs.start_now(session, theirs, kind)
+        async with transaction() as session:
+            assert await jobs.start_now(session, ours, kind)
+        done = await _wait_for_state(job.id, "done")
+    finally:
+        stop.set()
+        await worker
+
+    assert done.payload == {"id": 1, "seen": 2}
+    async with transaction() as session:
+        assert not await jobs.start_now(session, ours, kind)
+    with pytest.raises(HoldLost):
+        async with transaction() as session:
+            await jobs.add_to_payload(session, job.id, "someone else", {"seen": 3})
     await _clear_jobs(kind)

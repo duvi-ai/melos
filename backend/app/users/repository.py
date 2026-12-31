@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import exists, func, select, update
@@ -10,6 +11,11 @@ from app.users.models import User
 async def get_by_id(session: AsyncSession, user_id: UUID) -> User | None:
     result = await session.execute(select(User).where(User.id == user_id))
     return result.scalar_one_or_none()
+
+
+async def list_by_ids(session: AsyncSession, user_ids: Sequence[UUID]) -> list[User]:
+    result = await session.scalars(select(User).where(User.id.in_(user_ids)))
+    return list(result)
 
 
 async def get_by_email(session: AsyncSession, email: str) -> User | None:

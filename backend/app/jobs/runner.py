@@ -56,7 +56,7 @@ async def _renew_loop(
 
 
 async def _release_safely(
-    job_id: UUID,
+    job: Job,
     token: str,
     *,
     refund_attempt: bool,
@@ -66,7 +66,7 @@ async def _release_safely(
     async with transaction() as session:
         await jobs.release(
             session,
-            job_id,
+            job,
             token,
             refund_attempt=refund_attempt,
             delay_seconds=delay_seconds,
@@ -87,7 +87,7 @@ async def _retry_or_stop(job: Job, token: str, lane: Lane, error: Exception) -> 
         return
     delay = _retry_delay(lane, job.attempts)
     await _release_safely(
-        job.id, token, refund_attempt=False, delay_seconds=delay, error=message[:500]
+        job, token, refund_attempt=False, delay_seconds=delay, error=message[:500]
     )
     logger.warning(
         "job retry job_id=%s kind=%s attempt=%d delay=%.1f", job.id, job.kind, job.attempts, delay
@@ -121,14 +121,14 @@ async def _execute_job(job: Job) -> None:
             with contextlib.suppress(asyncio.CancelledError, Exception):
                 await asyncio.shield(work)
         with contextlib.suppress(Exception):
-            await asyncio.shield(_release_safely(job.id, token, refund_attempt=True))
+            await asyncio.shield(_release_safely(job, token, refund_attempt=True))
         raise
     except TryLater as exc:
         if handler.lane is Lane.NOW:
             await _retry_or_stop(job, token, handler.lane, exc)
             return
         delay = exc.after.total_seconds() if exc.after is not None else DEFAULT_TRY_LATER_SECONDS
-        await _release_safely(job.id, token, refund_attempt=True, delay_seconds=max(0.0, delay))
+        await _release_safely(job, token, refund_attempt=True, delay_seconds=max(0.0, delay))
         logger.warning("job deferred job_id=%s kind=%s delay=%.1f", job.id, job.kind, delay)
     except Blocked as exc:
         if handler.lane is Lane.NOW:
@@ -136,7 +136,7 @@ async def _execute_job(job: Job) -> None:
             logger.error("job blocked job_id=%s kind=%s", job.id, job.kind)
         else:
             await _release_safely(
-                job.id,
+                job,
                 token,
                 refund_attempt=True,
                 delay_seconds=BLOCKED_WAIT_SECONDS,

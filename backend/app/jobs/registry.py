@@ -44,7 +44,7 @@ class Due:
 
 
 type FindDue = Callable[["AsyncSession"], Coroutine[Any, Any, list[Due]]]
-type StopHandler = Callable[["AsyncSession", "Job"], Coroutine[Any, Any, None]]
+type Listener = Callable[["AsyncSession", "Job"], Coroutine[Any, Any, None]]
 
 
 @dataclass(frozen=True)
@@ -54,7 +54,8 @@ class RegisteredHandler:
     repeats: bool
     daily: bool
     function: Handler
-    on_stop: StopHandler | None
+    on_stop: Listener | None
+    on_wait: Listener | None
     find_due: FindDue | None
 
 
@@ -74,7 +75,8 @@ def handles(
     lane: Lane,
     repeats: bool = False,
     daily: bool = False,
-    on_stop: StopHandler | None = None,
+    on_stop: Listener | None = None,
+    on_wait: Listener | None = None,
     find_due: FindDue | None = None,
 ) -> Callable[[Handler], Handler]:
     def decorator(function: Handler) -> Handler:
@@ -88,6 +90,7 @@ def handles(
             daily=daily,
             function=function,
             on_stop=on_stop,
+            on_wait=on_wait,
             find_due=find_due,
         )
         return function

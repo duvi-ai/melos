@@ -21,6 +21,23 @@
   overflow-wrap: anywhere;
 }
 
+.parts[data-arrived] {
+  animation: arrive var(--motion-duration-reveal) var(--motion-ease-standard);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+.doing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .menu {
   position: relative;
 }
