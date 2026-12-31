@@ -2,7 +2,7 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
-## Unreleased
+## 0.1.6
 
 - **Calendar shows who posts what, and when.** One column for each day, with the person, the topic and the status, for any week. Drag a post of yours to another day, or use "Move to" in its menu, which also works on a phone and with the keyboard. Everyone else sees it move at once.
 - **The map of updates shows more of how work hangs together.** Thin lines join updates that are close to each other, and small dots show what comes after them. Pressing one walks there, and those still close stay where they were. Long text scrolls inside the card.
