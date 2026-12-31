@@ -4,17 +4,7 @@ import { isAdminRole } from '@/entities/session';
 import { readCurrent } from '@/entities/session/server';
 import { readTeams } from '@/entities/team/server';
 import { readSearchText } from '@/shared/lib/search-text';
-import { PeopleView, type PeopleTab } from '@/views/people';
-
-function openTab(
-  asked: string | string[] | undefined,
-  manages: boolean,
-  teams: number,
-): PeopleTab {
-  if (asked === 'invites' && manages) return 'invites';
-  if (asked === 'teams' && (manages || teams > 0)) return 'teams';
-  return 'everyone';
-}
+import { PeopleView } from '@/views/people';
 
 export default async function PeoplePage({
   searchParams,
@@ -36,7 +26,6 @@ export default async function PeoplePage({
       key={organization.id}
       organization={organization}
       personId={me.id}
-      tab={openTab(params.tab, manages, teams.length)}
       members={members}
       teams={teams}
       invites={invites}

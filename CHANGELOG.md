@@ -2,6 +2,12 @@
 
 What changed in each release, for people who run Melos. A new major version means you have to do something by hand, and says what.
 
+## 0.1.1
+
+- Opening a post, and the tabs beside it, no longer wait for the server each time. The tabs on People don't either.
+- You can send several chat messages in a row. They appear at once and arrive in order. One that didn't get through stays in the chat with "Try again", and is never there twice.
+- Write has one filter button for all posts, deleted posts and everyone's posts. Its columns line up.
+
 ## 0.1.0
 
 The first release, and an early one. It is for trying Melos with your own team.

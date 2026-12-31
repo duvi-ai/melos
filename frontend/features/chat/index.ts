@@ -11,4 +11,4 @@ export { ChatDock } from './ui/ChatDock';
 export { ChatPanel } from './ui/ChatPanel';
 export { ChatTurn } from './ui/ChatTurn';
 export { Composer } from './ui/Composer';
-export { FailedReply } from './ui/FailedReply';
+export { FailedTurn } from './ui/FailedTurn';

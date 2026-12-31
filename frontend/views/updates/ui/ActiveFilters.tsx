@@ -1,10 +1,9 @@
-import { X } from 'lucide-react';
-
 import type { Feature } from '@/entities/feature';
 import type { MemberPage } from '@/entities/member';
 import type { UpdateFilters, UpdatePage } from '@/entities/update';
 import { DATE_RANGE_PRESET_LABELS } from '@/shared/lib/date-range';
 import type { SearchChange } from '@/shared/lib/search-param';
+import { FilterTags } from '@/shared/ui/data/FilterTags';
 import styles from './updates.module.css';
 
 function personLabel(
@@ -57,18 +56,10 @@ export function ActiveFilters({
 
   return (
     <div className={styles.tags}>
-      {active.map(({ name, label }) => (
-        <button
-          key={name}
-          type="button"
-          className={styles.tag}
-          aria-label={`Remove filter ${label}`}
-          onClick={() => onChange({ [name]: null })}
-        >
-          <span className={styles.tagLabel}>{label}</span>
-          <X aria-hidden="true" />
-        </button>
-      ))}
+      <FilterTags
+        tags={active}
+        onRemove={(name) => onChange({ [name]: null })}
+      />
     </div>
   );
 }

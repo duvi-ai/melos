@@ -4,9 +4,11 @@ import { useSearchParams } from 'next/navigation';
 
 import type { HistoryPage, Post } from '@/entities/post';
 import { withSearchParams } from '@/shared/lib/search-param';
+import { ListMore } from '@/shared/ui/data/ListMore';
 import { Tabs } from '@/shared/ui/layout/Tabs';
 import { SIDE_TABS, type SideTab } from '../model/side-tab';
 import type { Comments } from '../model/use-comments';
+import { useHistory } from '../model/use-history';
 import { CommentList } from './CommentList';
 import { PostDetails } from './PostDetails';
 import { PostHistory, type SeenSave } from './PostHistory';
@@ -47,29 +49,33 @@ export function PostSide({
 }) {
   const params = useSearchParams();
   const own = post.person.id === personId;
+  const past = useHistory(
+    organizationId,
+    post.id,
+    history,
+    own,
+    tab === 'history',
+  );
   const open = comments.threads.filter(({ done_at }) => !done_at).length;
 
   return (
     <aside className={styles.side} aria-label="About this post">
-      <div className={styles.tabs}>
-        <Tabs
-          label="About this post"
-          placement="pane"
-          scroll={false}
-          current={tab}
-          tabs={SIDE_TABS.filter((key) => own || key !== 'history').map(
-            (key) => ({
-              key,
-              label: LABELS[key],
-              count: key === 'comments' ? open : undefined,
-              href: withSearchParams(`/write?${params.toString()}`, {
-                post: post.id,
-                tab: key,
-              }),
+      <Tabs
+        label="About this post"
+        placement="pane"
+        current={tab}
+        tabs={SIDE_TABS.filter((key) => own || key !== 'history').map(
+          (key) => ({
+            key,
+            label: LABELS[key],
+            count: key === 'comments' ? open : undefined,
+            href: withSearchParams(`/write?${params.toString()}`, {
+              post: post.id,
+              tab: key,
             }),
-          )}
-        />
-      </div>
+          }),
+        )}
+      />
       {tab === 'details' && (
         <PostDetails post={post} today={today} onMove={onMove} />
       )}
@@ -83,15 +89,25 @@ export function PostSide({
           onSelect={onSelect}
         />
       )}
-      {tab === 'history' && history && onSee && (
+      {tab === 'history' && past.page && onSee && (
         <PostHistory
           organizationId={organizationId}
           postId={post.id}
           person={post.person}
-          first={history}
+          first={past.page}
           seenId={seenId}
           onSee={onSee}
         />
+      )}
+      {tab === 'history' && !past.page && (
+        <div className={styles.body}>
+          <ListMore
+            more
+            pending={!past.failed}
+            error={past.failed ? 'Unable to load the history.' : null}
+            onMore={past.retry}
+          />
+        </div>
       )}
     </aside>
   );

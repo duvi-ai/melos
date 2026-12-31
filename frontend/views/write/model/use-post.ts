@@ -129,7 +129,7 @@ export function usePost(
   useEffect(() => {
     if (given.current === first) return;
     given.current = first;
-    void reload();
+    if (first !== now.current.post) void reload();
   });
 
   async function act(call: () => Promise<Post>) {

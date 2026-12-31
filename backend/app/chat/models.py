@@ -45,6 +45,14 @@ class Message(Timestamped, Base):
             "user_id",
             postgresql_where=text("role = 'person' AND reply_id IS NULL"),
         ),
+        Index(
+            "uq_messages_send_key",
+            "organization_id",
+            "user_id",
+            "send_key",
+            unique=True,
+            postgresql_where=text("send_key IS NOT NULL"),
+        ),
         Index("ix_messages_search", "search", postgresql_using="gin"),
         Index(
             "ix_messages_org_unembedded",
@@ -62,6 +70,7 @@ class Message(Timestamped, Base):
     role: Mapped[MessageRole] = mapped_column(Text, nullable=False)
     post_id: Mapped[UUID | None]
     reply_id: Mapped[UUID | None]
+    send_key: Mapped[UUID | None]
     refused: Mapped[bool] = mapped_column(server_default=text("false"), nullable=False)
     steps: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, server_default=text("'[]'::jsonb"), nullable=False, deferred=True

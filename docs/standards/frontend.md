@@ -54,6 +54,14 @@ The page and the layout both call `readCurrent()` for the person and their organ
 
 The list then keeps going in the browser with `useCursorPage`, and `ListMore` loads the next page when it scrolls into view.
 
+## Opening something inside a page
+
+A server can be 300 ms away, so opening a post, an update or a tab is not a navigation. The address changes, the page stays, and it asks only for what it doesn't have yet.
+
+- **A link stays a link.** `InPageLink` puts its address in the browser with `pushState`, so Back, reload and "open in a new tab" work. The page reads the address with `useSearchParams`. `Tabs` uses it.
+- **The server fills the first one.** After that, `useOpenedPosts` keeps what was opened, loads a post when you point at it, and loads it again if a signal came in meanwhile. The old one stays on screen until the new one is there.
+- **Never `router.push` for a change inside a page.** Filters and search are the exception, because the server answers them.
+
 ## Changing
 
 ```tsx

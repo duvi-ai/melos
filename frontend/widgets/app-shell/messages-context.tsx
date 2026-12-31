@@ -23,6 +23,7 @@ import { timeOf } from '@/shared/lib/calendar';
 import { coalesce } from '@/shared/lib/coalesce';
 import { useCursorPage } from '@/shared/lib/use-cursor-page';
 import { useRequest } from '@/shared/lib/use-request';
+import { useSends } from './use-sends';
 import { useWriting } from './use-writing';
 
 function merge(newest: Message[], items: Message[]): Message[] {
@@ -45,23 +46,31 @@ function useMessagesState(organizationId: string, first: MessagePage) {
     fallbackError: 'Unable to load older messages. Try again.',
   });
   const { writing, load: loadWriting } = useWriting(organizationId);
-  const sender = useRequest();
   const retrier = useRequest();
-  const [sending, setSending] = useState<string | null>(null);
-  const [sentCount, setSentCount] = useState(0);
   const [seenUntil, setSeenUntil] = useState(0);
   const [answeredBefore] = useState(
     () => first.messages.find(({ role }) => role === 'agent')?.id,
   );
 
+  const flight = useRef<(() => void) | null>(null);
+  const { sends, isSending, sentCount, send, sendAgain } = useSends(
+    path,
+    about?.postId ?? null,
+    (message) =>
+      update((shown) =>
+        shown.some(({ id }) => id === message.id) ? shown : [message, ...shown],
+      ),
+    () => flight.current?.(),
+  );
+
   const receive = useEffectEvent((page: MessagePage) => {
+    if (isSending()) return;
     const oldest = page.messages.at(-1)?.id ?? '';
     const reachesShown = !page.has_more || items.some(({ id }) => id >= oldest);
     if (reachesShown) update((shown) => merge(page.messages, shown));
     else setSeed(page);
   });
 
-  const flight = useRef<(() => void) | null>(null);
   useEffect(() => {
     flight.current = coalesce(async () => {
       try {
@@ -100,30 +109,6 @@ function useMessagesState(organizationId: string, first: MessagePage) {
       .catch(() => null);
   }, [open, hasNew, newest, path]);
 
-  async function send(content: string) {
-    setSending(content);
-    setSentCount((count) => count + 1);
-    const result = await sender.run(
-      () =>
-        apiFetch<Message>(path, {
-          method: 'POST',
-          body: JSON.stringify({
-            text: content,
-            ...(about && { post_id: about.postId }),
-          }),
-        }),
-      'Unable to send. Try again.',
-    );
-    setSending(null);
-    if (result.ok)
-      update((shown) =>
-        shown.some(({ id }) => id === result.value.id)
-          ? shown
-          : [result.value, ...shown],
-      );
-    return result.ok;
-  }
-
   async function retry(messageId: string) {
     const result = await retrier.run(
       () => apiFetch<Message>(`${path}/${messageId}/retry`, { method: 'POST' }),
@@ -148,10 +133,10 @@ function useMessagesState(organizationId: string, first: MessagePage) {
     heard: answered?.id === answeredBefore ? undefined : answered,
     hasNew: hasNew && !open,
     about,
-    sending,
+    sends,
     sentCount,
-    sendError: sender.error,
     send,
+    sendAgain,
     retry,
     retrying: retrier.pending,
     retryError: retrier.error,

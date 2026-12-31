@@ -29,6 +29,7 @@ import { usePost } from '../model/use-post';
 import { EditorBar } from './EditorBar';
 import { PostCard } from './PostCard';
 import { PostClash } from './PostClash';
+import { PostFrame } from './PostFrame';
 import type { SeenSave } from './PostHistory';
 import { PostSide } from './PostSide';
 import { PostText, type PostTextHandle } from './PostText';
@@ -155,18 +156,16 @@ export function PostEditor({
 
   if (other)
     return (
-      <div className={styles.main}>
-        <div className={styles.post}>
-          <PostClash
-            before={seen?.text ?? ''}
-            mine={text}
-            other={other}
-            onMine={actions.keepMine}
-            onOther={actions.keepOther}
-            onBoth={actions.keepBoth}
-          />
-        </div>
-      </div>
+      <PostFrame head={<h2 className={styles.topic}>{topicOf(post)}</h2>}>
+        <PostClash
+          before={seen?.text ?? ''}
+          mine={text}
+          other={other}
+          onMine={actions.keepMine}
+          onOther={actions.keepOther}
+          onBoth={actions.keepBoth}
+        />
+      </PostFrame>
     );
 
   const menu: RowMenuItem[] = [
@@ -229,9 +228,9 @@ export function PostEditor({
 
   return (
     <>
-      <div className={styles.main}>
-        <div className={styles.post}>
-          <div className={styles.top}>
+      <PostFrame
+        head={
+          <>
             <input
               className={styles.topic}
               aria-label="Topic"
@@ -249,43 +248,42 @@ export function PostEditor({
               }}
             />
             <RowMenu label="More" items={menu} />
-          </div>
-          <PostCard post={post}>{words()}</PostCard>
-          {old ? (
-            <SeenSaveBar
-              seen={old}
-              pending={request.pending}
-              onRestore={
-                old.save.text === text ? null : () => void restore(old.save.id)
-              }
-            />
-          ) : (
-            <EditorBar
-              status={error ?? status()}
-              text={text}
-              editing={editing}
-              pending={request.pending}
-              onRetry={error ? () => void actions.saveNow() : null}
-              onUndo={
-                canUndo(steps, text) ? () => step(undo(steps, text)) : null
-              }
-              onRedo={canRedo(steps, text) ? () => step(redo(steps)) : null}
-              onToggle={toggleEditing}
-              onCopy={() => void copy()}
-              onPosted={
-                copied && post.state !== 'posted'
-                  ? () => void changeState('posted')
-                  : null
-              }
-            />
-          )}
-          {request.error && (
-            <p className={styles.failed} role="alert">
-              {request.error}
-            </p>
-          )}
-        </div>
-      </div>
+          </>
+        }
+      >
+        <PostCard post={post}>{words()}</PostCard>
+        {old ? (
+          <SeenSaveBar
+            seen={old}
+            pending={request.pending}
+            onRestore={
+              old.save.text === text ? null : () => void restore(old.save.id)
+            }
+          />
+        ) : (
+          <EditorBar
+            status={error ?? status()}
+            text={text}
+            editing={editing}
+            pending={request.pending}
+            onRetry={error ? () => void actions.saveNow() : null}
+            onUndo={canUndo(steps, text) ? () => step(undo(steps, text)) : null}
+            onRedo={canRedo(steps, text) ? () => step(redo(steps)) : null}
+            onToggle={toggleEditing}
+            onCopy={() => void copy()}
+            onPosted={
+              copied && post.state !== 'posted'
+                ? () => void changeState('posted')
+                : null
+            }
+          />
+        )}
+        {request.error && (
+          <p className={styles.failed} role="alert">
+            {request.error}
+          </p>
+        )}
+      </PostFrame>
       <PostSide
         organizationId={organizationId}
         personId={personId}

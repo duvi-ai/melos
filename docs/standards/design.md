@@ -107,7 +107,7 @@ Hover and press change the colour, never the size or place.
 
 **Lists** have one row shape: who, what, status. The whole row is the button. More loads as you scroll, with no "Show more".
 
-**The list on Write** shows last week and the five after it, by week. Yours or Everyone, and search, stand above it. All posts and Deleted are quiet links under it. On a narrow screen the list and the post are two pages, with back in the header.
+**The list on Write** shows last week and the five after it, by week. Search and one filter button stand on top of it: planned, all or deleted posts, and yours or everyone's. One line runs under the tops of all three columns, and their texts start where the page's title starts. An empty list says so once. On a narrow screen the list and the post are two pages, with back in the header.
 
 **Settings pages** (Profile, Connections, People, Settings) are one centred column, 768 wide. A group is a heading, at most one line under it, and one card. Adding something is the card's last row.
 
@@ -136,11 +136,11 @@ Hover and press change the colour, never the size or place.
 - The field for a new comment stays at the bottom edge, on phones too, and the newest comment is right above it, as in the chat. Older ones load upwards, and finished ones are folded away at the top.
 - Pressing a card marks its words in the post and opens the field for a reply inside it. There is no Reply button.
 
-**The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen. While it works, one quiet line says what it is doing, and what it changed is a small card under the reply. The box says which post it is about. A dot on the button means it wrote and you haven't looked. If you scrolled up to read, nothing pulls you down.
+**The chat** opens beside the page, never instead of it. Your words are in a card on the right, and replies are plain text on the left. On a phone it fills the screen. You can send the next message before the last one is answered, and one that didn't get through says "Not sent" with "Try again". While it works, one quiet line says what it is doing, and what it changed is a small card under the reply. The box says which post it is about. A dot on the button means it wrote and you haven't looked. If you scrolled up to read, nothing pulls you down.
 
 **The Updates page** is a feed, newest first, grouped by day, in plain rows with thin lines. One row: the person, the feature, the time, the headline. Pressing it opens it in place, with the detail and what you can do with it. "Close updates" leads to the map, a page of its own: this one in the middle, the closest ones around it, and the next press walks on. In a small or low window the same list stands under each other.
 
-**Search and filters** of a page sit in its top bar: one search field and one filter button (`FilterMenu`). Filters in use show as tags above the list, and pressing a tag removes it.
+**Search and filters** of a page sit in its top bar, or on top of the list when the page has columns: one search field and one filter button (`FilterMenu`). Filters in use show as tags above the list, and pressing a tag removes it.
 
 **Search from anywhere** opens with ⌘K, Ctrl K or Search at the top of the menu. It lists pages at once, and posts, updates and people from the third letter on: five of each, then "See all in" that page. Before you type, it shows what you opened last in this tab. It only finds and opens things. A page keeps its own search field, because that one narrows the list you are reading.
 

@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import undefer
 
-from app.chat.models import ActionKind, AgentAction, Message, MessageRole
+from app.chat.models import ActionKind, AgentAction, Message
 
 SEARCH_WORDS = ("simple", "english")
 
@@ -25,23 +25,57 @@ def _own(organization_id: UUID, user_id: UUID) -> list[ColumnElement[bool]]:
     return [Message.organization_id == organization_id, Message.user_id == user_id]
 
 
-async def add_message(
+async def add_sent(
     session: AsyncSession,
     organization_id: UUID,
     user_id: UUID,
     *,
-    role: MessageRole,
     text: str,
-    post_id: UUID | None = None,
-    steps: list[dict[str, Any]] | None = None,
+    post_id: UUID | None,
+    send_key: UUID | None,
+) -> Message | None:
+    return await session.scalar(
+        insert(Message)
+        .values(
+            organization_id=organization_id,
+            user_id=user_id,
+            role="person",
+            text=text,
+            post_id=post_id,
+            send_key=send_key,
+        )
+        .on_conflict_do_nothing(
+            index_elements=["organization_id", "user_id", "send_key"],
+            index_where=Message.send_key.is_not(None),
+        )
+        .returning(Message)
+    )
+
+
+async def get_sent(
+    session: AsyncSession, organization_id: UUID, user_id: UUID, send_key: UUID | None
+) -> Message:
+    return (
+        await session.scalars(
+            select(Message).where(*_own(organization_id, user_id), Message.send_key == send_key)
+        )
+    ).one()
+
+
+async def add_reply(
+    session: AsyncSession,
+    organization_id: UUID,
+    user_id: UUID,
+    *,
+    text: str,
+    steps: list[dict[str, Any]],
 ) -> Message:
     message = Message(
         organization_id=organization_id,
         user_id=user_id,
-        role=role,
+        role="agent",
         text=text,
-        post_id=post_id,
-        steps=steps or [],
+        steps=steps,
     )
     session.add(message)
     await session.flush()
