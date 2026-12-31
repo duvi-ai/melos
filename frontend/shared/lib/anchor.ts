@@ -1,5 +1,7 @@
 const GAP = 6;
 
+type Place = (panel: HTMLElement, trigger: HTMLElement | null) => void;
+
 function sizeOf(panel: HTMLElement): { width: number; height: number } {
   const { display, visibility } = panel.style;
   panel.style.visibility = 'hidden';
@@ -46,9 +48,25 @@ export function anchorBelow(panel: HTMLElement, trigger: HTMLElement | null) {
   panel.style.right = `${Math.max(GAP, right)}px`;
 }
 
-export function anchorAbove(panel: HTMLElement, trigger: HTMLElement | null) {
-  const rect = trigger?.getBoundingClientRect();
-  if (!rect) return;
-  panel.style.bottom = `${window.innerHeight - rect.top + GAP}px`;
-  panel.style.left = `${Math.max(GAP, rect.left)}px`;
+export function keepAnchored(
+  panel: HTMLElement,
+  trigger: HTMLElement | null,
+  place: Place,
+): () => void {
+  const follow = () => place(panel, trigger);
+  const followScroll = (event: Event) => {
+    if (!(event.target instanceof Node && panel.contains(event.target)))
+      follow();
+  };
+  const sizes = new ResizeObserver(follow);
+  for (let box = trigger; box; box = box.parentElement) sizes.observe(box);
+  window.addEventListener('resize', follow);
+  window.addEventListener('scroll', followScroll, true);
+  follow();
+
+  return () => {
+    sizes.disconnect();
+    window.removeEventListener('resize', follow);
+    window.removeEventListener('scroll', followScroll, true);
+  };
 }

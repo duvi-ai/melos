@@ -1,9 +1,10 @@
 'use client';
 
 import { Bell as BellIcon } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 
 import { anchorBelow, anchorBelowStart } from '@/shared/lib/anchor';
+import { useAnchored } from '@/shared/lib/use-anchored';
 import { IconButton } from '@/shared/ui/action/IconButton';
 import { ListMore } from '@/shared/ui/data/ListMore';
 import { EmptyState } from '@/shared/ui/layout/EmptyState';
@@ -18,18 +19,11 @@ export function Bell({ place }: { place: 'sidebar' | 'header' }) {
   const panelId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
   const bell = useBell();
-  const anchor = place === 'sidebar' ? anchorBelowStart : anchorBelow;
-
-  useEffect(() => {
-    if (!open) return;
-    function follow() {
-      if (panel.current) anchor(panel.current, trigger.current);
-    }
-    window.addEventListener('resize', follow);
-    return () => window.removeEventListener('resize', follow);
-  }, [open, anchor]);
+  const anchor = useAnchored(
+    trigger,
+    place === 'sidebar' ? anchorBelowStart : anchorBelow,
+  );
 
   return (
     <div className={styles.bell} data-place={place}>
@@ -55,14 +49,9 @@ export function Bell({ place }: { place: 'sidebar' | 'header' }) {
         popover="auto"
         role="group"
         aria-label="Notifications"
-        onBeforeToggle={(event) => {
-          if (event.newState === 'open')
-            anchor(event.currentTarget, trigger.current);
-        }}
+        onBeforeToggle={anchor}
         onToggle={(event) => {
-          const opened = event.newState === 'open';
-          setOpen(opened);
-          if (!opened) {
+          if (event.newState !== 'open') {
             bell.close();
             return;
           }

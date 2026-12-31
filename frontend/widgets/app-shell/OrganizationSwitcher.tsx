@@ -7,6 +7,7 @@ import { useId, useRef, useState } from 'react';
 import { ROLE_LABELS, type MyOrganization } from '@/entities/session';
 import { chooseOrganization, createOrganization } from '@/features/auth';
 import { anchorBelowStart } from '@/shared/lib/anchor';
+import { useAnchored } from '@/shared/lib/use-anchored';
 import { firstLetter } from '@/shared/lib/first-letter';
 import { useWrite } from '@/shared/lib/use-write';
 import { FormError } from '@/shared/ui/form/FormError';
@@ -25,6 +26,7 @@ export function OrganizationSwitcher({
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const anchor = useAnchored(trigger, anchorBelowStart);
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const { pending, error, run } = useWrite();
@@ -62,10 +64,7 @@ export function OrganizationSwitcher({
         role="group"
         aria-label="Organization"
         aria-busy={pending || undefined}
-        onBeforeToggle={(event) => {
-          if (event.newState === 'open')
-            anchorBelowStart(event.currentTarget, trigger.current);
-        }}
+        onBeforeToggle={anchor}
         onToggle={(event) => {
           if (event.newState === 'open')
             event.currentTarget.querySelector('button')?.focus();

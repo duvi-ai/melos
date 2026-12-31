@@ -117,7 +117,7 @@ Hover and press change the colour, never the size or place.
 **Settings pages** (Profile, Connections, People, Settings) are one centred column, 768 wide. A group is a heading, at most one line under it, and one card. Adding something is the card's last row.
 
 - **What you type there saves by itself** when you leave the field, with a quiet "Saved" beside its name. Only a dialog has a Save button. If it can't be saved, the text stays and the reason stands under the field.
-- **A person's row on People** says who they are, their job, their team and the coding agents they connected, or "No agent yet". It never wraps, so every row has the same height: two agents and then "+2", and on a narrow screen one agent, on a line of its own. Pressing it shows everything in full. Everyone sees the names, and only the person sees the rest on Connections.
+- **A person's row on People** says who they are, their job, their team and the coding agents they connected, or "No agent yet". It is plain text that wraps onto a second line, so nothing is hidden behind a press. Everyone sees the names, and only the person sees the rest on Connections.
 - **A list of words** is one field with the words inside it. Enter or a comma adds one, × or Backspace removes it.
 - **A longer text of your own,** such as a note, is a row of two lines at most. Pressing it opens it in a dialog, with Delete on the left.
 - **No setting for what the agent can judge itself,** such as days and pace. Consent is a setting, because it is never a guess.

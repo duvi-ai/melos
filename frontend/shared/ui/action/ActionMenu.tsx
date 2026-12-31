@@ -3,7 +3,7 @@
 import { Ellipsis } from 'lucide-react';
 import { useId, useRef, type ReactNode } from 'react';
 
-import { anchorBelow } from '@/shared/lib/anchor';
+import { useAnchored } from '@/shared/lib/use-anchored';
 import styles from './ActionMenu.module.css';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
@@ -29,6 +29,7 @@ export function ActionMenu({
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const anchor = useAnchored(trigger);
   const shared = {
     ref: trigger,
     disabled,
@@ -51,10 +52,7 @@ export function ActionMenu({
         aria-label={label}
         className={styles.menu}
         id={menuId}
-        onBeforeToggle={(event) => {
-          if (event.newState === 'open')
-            anchorBelow(event.currentTarget, trigger.current);
-        }}
+        onBeforeToggle={anchor}
         onToggle={(event) => {
           if (event.newState === 'open')
             event.currentTarget.querySelector('button')?.focus();
