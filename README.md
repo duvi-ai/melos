@@ -22,6 +22,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/duvi-ai/melos" alt="Licence: AGPL-3.0"></a>
 </p>
 
+<p align="center">
+  <a href="https://www.producthunt.com/posts/melos"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1394877&theme=dark"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1394877&theme=light" alt="Melos on Product Hunt" width="250" height="54"></picture></a>
+</p>
+
 Melos helps a whole team write about its work on LinkedIn. Your coding agents report what was finished, Melos drafts a post for the person who did it, and that person edits and publishes it.
 
 <picture>
